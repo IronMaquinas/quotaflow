@@ -9,7 +9,7 @@ const pode = (req) => perfisDe(req).some((p) => PODE.includes(p));
 const quem = async (req) => { const u = (await supabase.from('usuarios').select('*').eq('id', req.userId)).data?.[0]; return { id: req.userId, nome: u?.nome || null }; };
 const responder = (fn) => async (req, res) => {
   try { if (!pode(req)) return res.status(409).json({ erro: 'Seu perfil não acessa o pátio' }); const r = await fn(req); if (r?.status) return res.status(r.status).json({ erro: r.erro }); res.json(r); }
-  catch (e) { console.error('❌ [patio]', e.message); res.status(500).json({ erro: e.message }); }
+  catch (e) { console.error('❌ [patio]', e.message); res.status(500).json({ erro: 'Erro interno — veja o log do servidor' }); } // Q9: sem detalhe interno
 };
 router.get('/', responder((req) => P.listar(supabase, req.tenantId, { status: req.query.status || 'no_patio', busca: req.query.busca, cliente: req.query.cliente })));
 router.get('/clientes', responder(async (req) => ({ clientes: (await require('../services/clientes').listar(supabase, req.tenantId)).map((c) => ({ id: c.id, nome: c.nome, razao_social: c.razao_social || null, documento: c.documento || null })) })));

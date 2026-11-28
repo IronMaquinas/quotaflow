@@ -12,6 +12,7 @@ async function q(p) { const { data, error } = await p; if (error) throw new Erro
 const sem081 = (e) => /patio_bens|does not exist|schema cache/i.test(String(e?.message || e));
 const txt = (v, n = 160) => String(v ?? '').trim().slice(0, n);
 const serieNorm = (v) => txt(v, 80).toUpperCase().replace(/\s+/g, ' ');
+const mesmaSerie = (a, b) => { const k = (v) => serieNorm(v).replace(/[^A-Z0-9]/g, ''); return !!k(a) && k(a) === k(b); }; // Q9: "ABC-123" = "abc 123" = "ABC123" na checagem de duplicado
 const data10 = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : null);
 const hojeBR = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
 const BUCKET = 'documentos'; const MAX_FOTOS = 12; const LIMITE = 8 * 1024 * 1024;
@@ -66,7 +67,7 @@ async function listar(supabase, tenantId, { status = 'no_patio', busca = '', cli
 async function detalhe(supabase, tenantId, id) {
   const b = /^\d+$/.test(String(id)) ? (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId).eq('id', id)))[0] : null;
   if (!b) return { status: 404, erro: 'Equipamento não encontrado' };
-  const mesmos = (b.numero_serie ? await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId)) : []).filter((x) => x.id !== b.id && serieNorm(x.numero_serie) === serieNorm(b.numero_serie))
+  const mesmos = (b.numero_serie ? await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId)) : []).filter((x) => x.id !== b.id && mesmaSerie(x.numero_serie, b.numero_serie))
     .sort((x, y) => String(y.entrada_em).localeCompare(String(x.entrada_em))).map((x) => ({ id: x.id, numero: x.numero, cliente_nome: x.cliente_nome, entrada_em: x.entrada_em, saida_em: x.saida_em, status: x.status }));
   let at = null; if (b.saida_at_id) { try { at = (await q(supabase.from('execucoes').select('*').eq('tenant_id', tenantId).eq('id', b.saida_at_id)))[0] || null; } catch { /* ok */ } }
   let areaInfo = null; if (b.area_id) { try { const a = (await q(supabase.from('patio_areas').select('*').eq('tenant_id', tenantId).eq('id', b.area_id)))[0]; if (a) areaInfo = { id: a.id, nome: a.nome }; } catch { /* sem 084 */ } }
@@ -83,7 +84,7 @@ async function entrada(supabase, tenantId, quem = {}, body = {}) {
   const clienteNome = cliente ? (cliente.nome || cliente.razao_social) : txt(body.cliente_nome);
   if (!clienteNome) return { status: 400, erro: 'Escolha o cliente dono do equipamento' };
   try {
-    const dup = (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId))).find((b) => ativo(b) && serieNorm(b.numero_serie) === serie);
+    const dup = (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId))).find((b) => ativo(b) && mesmaSerie(b.numero_serie, serie));
     if (dup) return { status: 409, erro: dup.status === 'pre_entrada' ? `O nº de série ${serie} tem pré-entrada (${dup.numero} · ${dup.cliente_nome}) — abra ela e confirme a chegada em vez de lançar de novo.` : `O nº de série ${serie} já está no pátio (${dup.numero} · ${dup.cliente_nome}). Dê a saída dele antes de uma nova entrada.`, existente_id: dup.id };
     const chave = String(body.nf_entrada_chave || '').replace(/\D/g, '');
     if (chave && chave.length !== 44) return { status: 400, erro: 'A chave da NF tem 44 dígitos' };
@@ -101,7 +102,7 @@ async function entrada(supabase, tenantId, quem = {}, body = {}) {
 
 async function editar(supabase, tenantId, id, body = {}, quem = {}) {
   const b = (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId).eq('id', id)))[0]; if (!b) return { status: 404, erro: 'Equipamento não encontrado' };
-  if (b.status === 'pre_entrada') { if (body.descricao !== undefined && !txt(body.descricao)) return { status: 400, erro: 'Descreva o equipamento' }; if (body.numero_serie !== undefined) { const sr = serieNorm(body.numero_serie); if (sr) { const dup = (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId))).find((x) => x.id !== b.id && ativo(x) && serieNorm(x.numero_serie) === sr); if (dup) return { status: 409, erro: `O nº de série ${sr} ${NOME[dup.status]} (${dup.numero})` }; } } }
+  if (b.status === 'pre_entrada') { if (body.descricao !== undefined && !txt(body.descricao)) return { status: 400, erro: 'Descreva o equipamento' }; if (body.numero_serie !== undefined) { const sr = serieNorm(body.numero_serie); if (sr) { const dup = (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId))).find((x) => x.id !== b.id && ativo(x) && mesmaSerie(x.numero_serie, sr)); if (dup) return { status: 409, erro: `O nº de série ${sr} ${NOME[dup.status]} (${dup.numero})` }; } } }
   const upd = {}; if (b.status === 'pre_entrada') { if (body.descricao !== undefined) upd.descricao = txt(body.descricao); if (body.numero_serie !== undefined) upd.numero_serie = serieNorm(body.numero_serie) || null; if (body.previsto_em !== undefined) upd.previsto_em = data10(body.previsto_em); }
   for (const k of ['local_patio', 'obs', 'identificacao', 'nf_entrada_numero', 'fabricante', 'modelo', 'ano']) if (body[k] !== undefined) upd[k] = txt(body[k], k === 'obs' ? 1000 : 80) || null;
   if (body.area_m2 !== undefined) { const a = area(body.area_m2); if (Number.isNaN(a)) return { status: 400, erro: 'Área em m² inválida' }; upd.area_m2 = a; }
@@ -207,7 +208,7 @@ async function preEntradas(supabase, tenantId, quem = {}, body = {}) {
       if (!txt(it.descricao)) return { status: 400, erro: `Linha ${i + 1}: descreva o equipamento` };
       const sr = serieNorm(it.numero_serie); if (!sr) continue;
       if (vistos.has(sr)) return { status: 409, erro: `O nº de série ${sr} aparece duas vezes na lista` }; vistos.add(sr);
-      const dup = todos.find((b) => ativo(b) && serieNorm(b.numero_serie) === sr); if (dup) return { status: 409, erro: `O nº de série ${sr} ${NOME[dup.status]} (${dup.numero} · ${dup.cliente_nome})` };
+      const dup = todos.find((b) => ativo(b) && mesmaSerie(b.numero_serie, sr)); if (dup) return { status: 409, erro: `O nº de série ${sr} ${NOME[dup.status]} (${dup.numero} · ${dup.cliente_nome})` };
     }
     const criados = [];
     for (const it of itens) {
@@ -226,7 +227,7 @@ async function confirmarChegada(supabase, tenantId, quem = {}, id, body = {}) {
   const b = (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId).eq('id', id)))[0]; if (!b) return { status: 404, erro: 'Equipamento não encontrado' };
   if (b.status !== 'pre_entrada') return { status: 409, erro: 'Este equipamento já teve a chegada confirmada' };
   const serie = serieNorm(body.numero_serie ?? b.numero_serie); if (!serie) return { status: 400, erro: 'Confira e informe o nº de série da plaqueta' };
-  const dup = (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId))).find((x) => x.id !== b.id && ativo(x) && serieNorm(x.numero_serie) === serie);
+  const dup = (await q(supabase.from('patio_bens').select('*').eq('tenant_id', tenantId))).find((x) => x.id !== b.id && ativo(x) && mesmaSerie(x.numero_serie, serie));
   if (dup) return { status: 409, erro: `O nº de série ${serie} ${NOME[dup.status]} (${dup.numero} · ${dup.cliente_nome})` };
   const quando = data10(body.entrada_em) || hojeBR(); if (quando > hojeBR()) return { status: 400, erro: 'A data de entrada não pode ser no futuro' };
   const upd = { status: 'no_patio', numero_serie: serie, entrada_em: quando, recebido_por: txt(body.recebido_por, 80) || quem.nome || null, atualizado_em: new Date().toISOString() };

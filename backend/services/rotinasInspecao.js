@@ -105,7 +105,9 @@ async function removerRotina(supabase, tenantId, id) {
 async function locar(supabase, tenantId, quem, equipId, body = {}) {
   const e = (await q(supabase.from('equipamentos').select('*').eq('tenant_id', tenantId).eq('id', equipId)))[0];
   if (!e) return { status: 404, erro: 'Equipamento não encontrado' };
-  if (e.situacao === 'locado' && e.locacao_id) return { status: 400, erro: 'O equipamento já está locado — encerre a locação atual antes' };
+  if (e.situacao === 'locado' && e.locacao_id) return { status: 409, erro: 'O equipamento já está locado — encerre a locação atual antes' }; // Q9: 409
+  if (e.bloqueado) return { status: 409, erro: `🔒 ${e.tag || e.nome} está BLOQUEADO por inspeção — libere em 🔍 Inspeções antes de locar` }; // Q9: não loca equipamento bloqueado
+  if (e.ativo === false || e.ativo === 0) return { status: 409, erro: `${e.tag || e.nome} está inativo` }; // Q9
   if (body.contrato_id) { // 14b.3: locação dentro de um contrato (CL-…) — cliente, obra e contato vêm do contrato
     const c = (await q(supabase.from('locacao_contratos').select('*').eq('tenant_id', tenantId).eq('id', body.contrato_id)))[0];
     if (!c || c.status !== 'ativo') return { status: 400, erro: 'Contrato não encontrado ou encerrado' };

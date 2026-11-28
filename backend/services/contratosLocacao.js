@@ -200,7 +200,9 @@ async function encerrar(supabase, tenantId, quem, id, body = {}) {
   }
   const { error } = await supabase.from('locacao_contratos').update({ status: 'encerrado', fim_real: fim, encerrado_por_nome: quem.usuarioNome || null }).eq('id', c.id).eq('tenant_id', tenantId);
   if (error) throw new Error(error.message);
-  return { ok: true, sem_contrato: await acessosSemContratoAtivo(supabase, tenantId, c.id) };
+  // Q9: medição do contrato ainda não aprovada → avisa (o último ciclo continua precisando ser medido e enviado)
+  let pend = []; try { pend = (await q(supabase.from('locacao_medicoes').select('*').eq('tenant_id', tenantId).eq('contrato_id', c.id))).filter((m) => m.status !== 'aprovada').map((m) => `${String(m.inicio).split('-').reverse().join('/')} (${m.status})`); } catch (_) { /* sem a 062 */ }
+  return { ok: true, sem_contrato: await acessosSemContratoAtivo(supabase, tenantId, c.id), medicoes_pendentes: pend, ...(pend.length ? { aviso: `Contrato encerrado. Medição(ões) ainda não aprovada(s) pelo cliente: ${pend.join(', ')} — acompanhe na aba 📏 Medição.` } : {}) };
 }
 async function acessosSemContratoAtivo(supabase, tenantId, contratoId) {
   const vinc = await q(supabase.from('locacao_contrato_usuarios').select('*').eq('tenant_id', tenantId));

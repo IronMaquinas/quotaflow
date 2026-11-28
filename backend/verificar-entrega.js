@@ -159,15 +159,15 @@ const ESPERADO = {
   'migrations/041_inspecoes_tipos_links.sql': 'ddfd59d129a129f0ac2c3f7aef9f62aa', // etapa 14b.1 (novo)
   'front:TelaInspecaoPublica.jsx': '41f4af3384a6db56d3d13dcb0081f6d3', // etapa 14b.1 (novo)
   'routes/equipamentos.js': '2e379d0637f0c8501cbfbad41898ef30', // etapa 14b.1.1
-  'services/rotinasInspecao.js': 'dbe9cdd03fedea23d456261559056e7c', // etapa 18zj
+  'services/rotinasInspecao.js': '0fc6f58853bc5a77253e5b27d06ce2ca', // etapa Q9
   'migrations/042_inspecoes_rotinas_locacao.sql': 'bf32500014ddf3f779f1fa29ead5feb9', // etapa 14b.2 (novo)
   'front:RotinasLocacao.jsx': '8bba6c8bb586ff7298f6e0d0b13f8b9b', // etapa 18c.4
   'front:gerarRelatorioCumprimento.js': 'd4b916c75f0a4290ccd9c96bf170ed90', // etapa 14c.1
-  'services/contratosLocacao.js': '938f1050e04982726d59981b566731d5', // etapa 18zc.6
+  'services/contratosLocacao.js': '4a6c7ab47747010b7a460c6ec94f114c', // etapa Q9
   'routes/contratos.js': 'e246fcf655fc68e03d945af65881ad27', // etapa 18zf.4
   'routes/locatario.js': 'ef7e500d9afdf40a4d5090df88883405', // etapa 18p
   'migrations/043_contratos_locatario.sql': 'f25735b281aa176b4c31c3cc2bf283ed', // etapa 14b.3 (novo)
-  'front:TelaContratos.jsx': '0e2369c6aff740e4652522c14ba26c4c', // etapa 18zf.4
+  'front:TelaContratos.jsx': '2220f5f344fd9dd17899458849038916', // etapa Q9
   'front:TelaLocatario.jsx': 'aaef90fe093619b958fd876017ce4480', // etapa 18zc.6
   'services/clientes.js': '9714283f0013553dc96a48b75b6734cf', // etapa 14b.3.1 (novo)
   'migrations/044_clientes.sql': '446d1a52049aea19938d36cc2b01653d', // etapa 14b.3.1 (novo)
@@ -322,8 +322,8 @@ const ESPERADO = {
   'front:FichaCte.jsx': '1545e475b3f1293bea31b1d2689b9af8', // etapa 18g.4
   'front:gerarFichaCte.js': '82698d98c06a303fe9be9cd02c20cdc3', // etapa 18g.3 (novo)
   'front:ModalMeuPerfil.jsx': '3ebeaea85df76f80b004a23dffe5844b', // etapa 18g.6
-  'services/patio.js': '61ece7fe277f4d2afc8537bf548eef58', // etapa 18zi
-  'routes/patio.js': '6e5a265dc676b2e42b990ca463135f4d', // etapa 18zi
+  'services/patio.js': '4db54ad62ef9bbbcc2cebba394a7cdf0', // etapa Q9
+  'routes/patio.js': 'b3248566aa0ee3563f94aeef543b4ba2', // etapa Q9
   'migrations/081_patio_cliente.sql': '87e9b488918410bef16457f63160a911', // etapa 18z.1
   'front:TelaPatio.jsx': 'bada379e2a27f9c9bd7a791969772f4a', // etapa 18zi
   'migrations/082_patio_pre_entrada.sql': 'c7585555fe91ee8573f9f6077540c0dc', // etapa 18z.1 (novo)
@@ -516,13 +516,13 @@ const ESPERADO = {
   'migrations/135_compras_historico_media.sql': 'aad0fd04a6d20d454b99270b42f08832', // etapa Q8 (novo)
 };
 
-// Antes de copiar a etapa Q8 — base: Q7b (3e49ad6)
+// Antes de copiar a etapa Q9 — base: Q8 (344b610)
 const ANTES = {
-  'services/comprasHistorico.js': 'edfe8f87bd7b70bd17cead9a49b6a81e',
-  'services/pedidosVenda.js': '7f030e831162dcac2f230aac4d5882d0',
-  'services/execucoes.js': 'b5640ad301623354467e8e00112a01e9',
-  'front:PainelComprasItem.jsx': '46047ee02cfa83af274bfc428ee9cedb',
-  'front:TelaCotacoesNovaComAbas.jsx': '31af7d64e0e1a9d7110cebf3b70f93f7',
+  'services/rotinasInspecao.js': 'dbe9cdd03fedea23d456261559056e7c',
+  'services/contratosLocacao.js': '938f1050e04982726d59981b566731d5',
+  'services/patio.js': '61ece7fe277f4d2afc8537bf548eef58',
+  'routes/patio.js': '6e5a265dc676b2e42b990ca463135f4d',
+  'front:TelaContratos.jsx': '0e2369c6aff740e4652522c14ba26c4c',
 };
 
 const RAIZ = process.cwd();
@@ -560,7 +560,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q8)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q9)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);
