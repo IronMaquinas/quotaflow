@@ -53,7 +53,7 @@ export default function PainelComprasItem({ itemId, C }) {
       {ok && <div style={{ fontSize: 11, color: C.success, marginBottom: 6 }}>✓ {ok}</div>}
       {erro && <div style={{ fontSize: 11, color: C.danger, marginBottom: 6 }}>⚠ {erro}</div>}
       <div style={{ fontSize: 11, color: C.textSub || C.muted, marginBottom: 4 }}>
-        Lead time usado no planejamento: <b style={{ color: C.text }}>{plan.dias != null ? `${plan.dias} dia(s)` : "não informado"}</b>{plan.origem ? ` — ${origem[plan.origem]}` : ""}.
+        Lead time usado no planejamento: <b style={{ color: C.text }}>{plan.dias != null ? `${plan.dias} dia(s)` : "não informado"}</b>{plan.origem ? ` — ${origem[plan.origem]}` : ""}{plan.leads?.length > 1 ? (plan.regra === "ultima_maior" ? ` (a última entrega, ${plan.leads[0]} d, foi mais longa que a média das ${plan.leads.length} últimas: ${plan.leads.join(", ")} d)` : ` (média das ${plan.leads.length} últimas entregas: ${plan.leads.join(", ")} d)`) : ""}.
       </div>
       <div style={{ fontSize: 10.5, color: C.muted, marginBottom: 8, lineHeight: 1.45 }}>
         Aqui é só o prazo de entrega do item. A folga para cotar ({d.folga_dias} dia(s)) é um padrão da empresa, definido em 📅 Calendário → Planos, e só entra no
@@ -62,6 +62,9 @@ export default function PainelComprasItem({ itemId, C }) {
       {u ? (
         <div style={{ ...box, marginBottom: 8 }}>
           <div style={{ fontSize: 11, fontWeight: 600, color: C.text }}>Última compra: {brl(u.valor)} · {u.fornecedor_nome || "fornecedor"}</div>
+          {ref?.preco_referencia?.media_3 != null && ref?.preco_referencia?.variacao_pct != null && ( // Q8
+            <div style={{ fontSize: 10, color: C.muted, marginTop: 3 }}>Média das 3 últimas: {brl(ref.preco_referencia.media_3)} · última {ref.preco_referencia.variacao_pct > 0 ? "+" : ""}{String(ref.preco_referencia.variacao_pct).replace(".", ",")}% vs a média</div>
+          )}
           <div style={{ fontSize: 10, color: C.muted, marginTop: 3 }}>
             {u.lead_time_dias != null ? `Entregue em ${u.lead_time_dias} dia(s) após a aprovação` : "Lead time não calculado"}{u.em ? ` · recebida em ${dt(u.em)}` : ""}{u.numero_oc ? ` · ${u.numero_oc}` : ""}
           </div>

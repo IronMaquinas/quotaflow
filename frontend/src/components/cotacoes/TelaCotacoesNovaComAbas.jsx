@@ -845,8 +845,9 @@ const handleAbrirCotacao = async (cotacao) => {
                                 const r = item.referencia; const pr = r.preco_referencia; const u = r.ultima;
                                 const dt = (d) => (d ? new Date(d).toLocaleDateString("pt-BR") : "");
                                 const partes = [];
-                                if (pr?.valor != null) partes.push(`Referência ${fmtBRL(pr.valor)} (${pr.origem === "ultima_compra" ? `última compra${pr.fornecedor_nome ? ` · ${pr.fornecedor_nome}` : ""}` : "catálogo"}${pr.em ? ` · ${dt(pr.em)}` : ""})`);
-                                if (u?.lead_time_dias != null) partes.push(`entregue em ${u.lead_time_dias} dia(s)${u.fornecedor_nome ? ` por ${u.fornecedor_nome}` : ""}`);
+                                if (pr?.valor != null) partes.push(`Referência ${fmtBRL(pr.valor)} (${pr.origem === "ultima_compra" ? `última compra${pr.fornecedor_nome ? ` · ${pr.fornecedor_nome}` : ""}` : "catálogo"}${pr.em ? ` · ${dt(pr.em)}` : ""})${pr.media_3 != null && pr.variacao_pct != null ? ` · média 3: ${fmtBRL(pr.media_3)} (${pr.variacao_pct > 0 ? "+" : ""}${pr.variacao_pct}%)` : ""}`);
+                                if (r.lead_time?.origem === "aprendido" && r.lead_time?.dias != null) partes.push(`lead time ${r.lead_time.dias} dia(s)${r.lead_time.leads?.length > 1 ? ` (últimas: ${r.lead_time.leads.join(", ")} d)` : ""}`); // Q8
+                                else if (u?.lead_time_dias != null) partes.push(`entregue em ${u.lead_time_dias} dia(s)${u.fornecedor_nome ? ` por ${u.fornecedor_nome}` : ""}`);
                                 else if (r.lead_time_informado != null) partes.push(`lead time informado ${r.lead_time_informado} dia(s)`);
                                 return partes.length ? <div style={{ fontSize: 10.5, color: C.muted, marginBottom: 6 }}>⏱ {partes.join(" · ")}</div> : null;
                               })()}

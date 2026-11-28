@@ -351,6 +351,8 @@ async function mudarStatus(supabase, tenantId, quem, id, { acao, motivo } = {}) 
   const agora = new Date().toISOString(); let upd; let txt;
   if (acao === 'iniciar') {
     if (ex.status !== 'programada') return { status: 409, erro: 'Só uma AT programada pode ser iniciada' };
+    { const pvI = (await q(supabase.from('pedidos_venda').select('*').eq('tenant_id', tenantId).eq('id', ex.pv_id)))[0]; // Q8
+      if (pvI?.status === 'cancelado') return { status: 409, erro: `O pedido ${pvI.numero} foi cancelado — cancele esta AT` }; }
     if (!ex.motorista_id) return { status: 409, erro: 'Defina o motorista antes de iniciar' };
     const eqs = await q(supabase.from('equipamentos').select('*').eq('tenant_id', tenantId));
     const bloq = (ex.conjunto || []).map((c) => eqs.find((e) => String(e.id) === String(c.id))).find((e) => e?.bloqueado);
@@ -364,6 +366,8 @@ async function mudarStatus(supabase, tenantId, quem, id, { acao, motivo } = {}) 
     const m = texto(motivo, 500); if (!m || m.length < 10) return { status: 400, erro: 'Descreva o motivo do cancelamento (mínimo 10 caracteres)' };
     upd = { status: 'cancelada', cancelada_em: agora, cancelada_motivo: m }; txt = `✕ ${ex.numero} cancelada: ${m} — o trecho volta para "a programar"`;
   } else if (acao === 'reabrir') {
+    { const pvR = (await q(supabase.from('pedidos_venda').select('*').eq('tenant_id', tenantId).eq('id', ex.pv_id)))[0]; // Q8: pedido cancelado não volta a ter AT ativa
+      if (pvR?.status === 'cancelado') return { status: 409, erro: `O pedido ${pvR.numero} foi cancelado — a AT não pode ser reaberta` }; }
     if (ex.status === 'cancelada') {
       const meus = new Set((ex.itens || []).map((i) => String(i.id)));
       const outra = (await q(supabase.from('execucoes').select('*').eq('tenant_id', tenantId).eq('pv_id', ex.pv_id))).find((e) => e.status !== 'cancelada' && String(e.id) !== String(ex.id) && (e.itens || []).some((i) => meus.has(String(i.id))));

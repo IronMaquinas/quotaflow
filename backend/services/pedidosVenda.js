@@ -155,10 +155,21 @@ async function cancelar(supabase, tenantId, quem, id, { motivo } = {}) {
   if (pv.status === 'cancelado') return { pv };
   const m = texto(motivo, 500); if (!m || m.length < 10) return { status: 400, erro: 'Descreva o motivo do cancelamento (mínimo 10 caracteres)' };
   if ((pv.grupos || []).some((g) => (g.itens || []).some((i) => ['em_execucao', 'concluido'].includes(i.status)))) return { status: 409, erro: 'Há itens em execução ou concluídos — cancele só os itens que faltam' };
+  // Q8: AT em execução impede; AT programada é cancelada junto e rascunho é descartado (antes ficavam ativas — o motorista
+  // continuava com o link e a AT podia ser iniciada num pedido cancelado)
+  const E = require('./execucoes');
+  const ats = (await q(supabase.from('execucoes').select('*').eq('tenant_id', tenantId).eq('pv_id', pv.id)));
+  const rodando = ats.filter((a) => a.status === 'em_execucao');
+  if (rodando.length) return { status: 409, erro: `${rodando.map((a) => a.numero).join(', ')} em execução — conclua ou cancele a AT antes de cancelar o pedido` };
   const { data, error } = await supabase.from('pedidos_venda').update({ status: 'cancelado', cancelado_motivo: m, atualizado_em: new Date().toISOString() }).eq('id', pv.id).eq('tenant_id', tenantId).select();
   if (error) throw new Error(error.message);
-  await atividade(supabase, tenantId, quem, { bid_id: pv.bid_id, cliente_id: pv.cliente_id, tipo: 'evento', texto: `🧾 ${pv.numero} cancelado: ${m}` });
-  return { pv: data[0] };
+  const encerradas = [];
+  for (const a of ats) {
+    if (a.status === 'programada') { const r = await E.mudarStatus(supabase, tenantId, quem, a.id, { acao: 'cancelar', motivo: `Pedido ${pv.numero} cancelado: ${m}` }); if (!r?.erro) encerradas.push(a.numero); }
+    else if (a.status === 'rascunho') { const r = await E.descartar(supabase, tenantId, quem, a.id); if (!r?.erro) encerradas.push(`${a.numero} (rascunho)`); }
+  }
+  await atividade(supabase, tenantId, quem, { bid_id: pv.bid_id, cliente_id: pv.cliente_id, tipo: 'evento', texto: `🧾 ${pv.numero} cancelado: ${m}${encerradas.length ? ` · AT cancelada(s): ${encerradas.join(', ')}` : ''}` });
+  return { pv: data[0], ats_canceladas: encerradas };
 }
 
 // ─── aditivo pelo link ───────────────────────────────────────────────────────
