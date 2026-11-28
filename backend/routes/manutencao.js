@@ -301,6 +301,7 @@ router.post('/planos/:id/gerar', exigirEdicao, async (req, res) => {
       if (e.code === 'sem_modelo') return res.status(400).json({ erro: e.message, codigo: 'sem_modelo' });
       throw e;
     }
+    if (r.criadas.length && plano.responsavel_id) await avisarResponsavel(req.tenantId, plano.responsavel_id, { chave: `plano:${plano.id}:gerou:${r.criadas.map((c) => c.id).join(',')}`, titulo: `🔧 ${r.criadas.length} OS do plano "${plano.nome}" para você`, texto: r.criadas.map((c) => `${c.numero} (${String(c.data_os || c.data).split('-').reverse().join('/')})`).join(', ').slice(0, 160) }, await usuarioAtual(req)); // Q6
     res.status(201).json({ ...r, mensagem: `${r.criadas.length} OS criada(s)${r.puladas ? `, ${r.puladas} já existia(m)` : ''}` });
   } catch (err) { erro500(res, 'gerar', err); }
 });
@@ -374,6 +375,7 @@ router.post('/responsaveis/transferir', exigirTransferencia, async (req, res) =>
           descricao: desc, dados: { de, para }, criado_por: quem.id, criado_por_nome: quem.nome })));
       } catch (_) {}
     }
+    await avisarResponsavel(req.tenantId, para, { chave: `transf:${de}:${para}:${Date.now()}`, titulo: `🔧 ${alvo.os.length} OS e ${alvo.planos.length} plano(s) passaram para você`, texto: `De ${v.uDe.nome || 'outro responsável'}${quem.nome ? ` · por ${quem.nome}` : ''}` }, quem); // Q6
     res.json({ ok: true, planos: alvo.planos.length, os: alvo.os.length,
       mensagem: `${alvo.planos.length} plano(s) e ${alvo.os.length} OS transferidos para ${v.uPara.nome}` });
   } catch (err) { if (erroMigration(res, err)) return; erro500(res, 'transferir', err); }
@@ -404,8 +406,15 @@ router.put('/os/:id/responsavel', exigirTransferencia, async (req, res) => {
       await supabase.from('chamado_eventos').insert([{ tenant_id: req.tenantId, chamado_id: os.id, tipo: 'transferencia_responsavel',
         descricao: desc, dados: { de: os.responsavel_id || null, para, motivo: obs || null }, criado_por: quem.id, criado_por_nome: quem.nome }]);
     } catch (_) {}
+    await avisarResponsavel(req.tenantId, para, { chave: `os:${os.id}:resp`, titulo: `🔧 ${os.numero} agora é sua`, texto: `${os.servico_nome || os.descricao || ''}${obs ? ` — ${obs}` : ''}`.slice(0, 160), link: { tela: 'ordem_servico', id: os.id } }, quem); // Q6
     res.json({ ok: true, responsavel_id: para, responsavel: uPara.nome, mensagem: `${os.numero} agora é de ${uPara.nome}` });
   } catch (err) { if (erroMigration(res, err)) return; erro500(res, 'os/responsavel', err); }
 });
+
+// Q6: 🔔 ao novo responsável (nunca a quem fez a ação)
+async function avisarResponsavel(tenantId, usuarioId, { chave, titulo, texto = null, link = { tela: 'ordem_servico' } }, quem) {
+  try { await require('../services/notificacoes').avisarUsuarios(supabase, tenantId, [usuarioId], { tipo: 'os_responsavel', chave, titulo, texto, link }, { exceto: quem?.id ?? null }); }
+  catch (e) { console.error('⚠️ [manutenção] 🔔:', e.message); }
+}
 
 module.exports = router;

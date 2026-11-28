@@ -1553,6 +1553,12 @@ router.delete("/chamados/:id", tenantMiddleware, async (req, res) => {
       return res.status(404).json({ erro: "Chamado não encontrado" });
     }
 
+    // Q6: excluir só OS/RC "vazia" — com horas, material, RM ou RC derivada o histórico some (use Cancelar)
+    const impede = await require("../services/osFluxo").podeExcluir(DB, req.tenantId, chamado);
+    if (impede.length) {
+      return res.status(409).json({ erro: `${chamado.numero} não pode ser excluída: ${impede.join("; ")}. Use "Cancelar" — o histórico fica guardado.` });
+    }
+
     // Deletar chamado (os itens serão deletados em cascata via ON DELETE CASCADE)
     await DB.delete("chamados", id, req.tenantId);
 
@@ -1624,6 +1630,33 @@ router.put("/chamados/:id", tenantMiddleware, async (req, res) => {
       return res.status(400).json({
         erro: `${chamado.numero} está cancelada desde ${new Date(chamado.cancelada_em).toLocaleString('pt-BR')} — não pode ser editada`
       });
+    }
+
+    // Q6: a trava da RC em cotação vinha DEPOIS de gravar o cabeçalho (equipamento, descrição e datas mudavam mesmo com o erro)
+    if (chamado.bloqueado_em) {
+      return res.status(409).json({
+        erro: `${chamado.numero} está em cotação desde ${new Date(chamado.bloqueado_em).toLocaleString('pt-BR')} e não pode mais ser editada. Para alterações, contate o comprador.`
+      });
+    }
+    // Q6: item com material aplicado não pode ser cancelado nem ficar com quantidade menor que a aplicada;
+    // serviço com horas lançadas não pode ser cancelado (cancele as sessões antes)
+    {
+      const atuais = await DB.select("chamado_itens", { chamado_id: id, tenant_id: tenantId }, tenantId);
+      const porId = Object.fromEntries(atuais.map((it) => [String(it.id), it]));
+      const problemas = [];
+      for (const novo of itens) {
+        const ant = porId[String(Number(novo.id))]; if (!ant || !Number.isInteger(Number(novo.id))) continue;
+        const cancela = ant.status !== "cancelado" && novo.status === "cancelado";
+        if (ant.tipo === "material") {
+          const apl = parseFloat(ant.quantidade_aplicada) || 0;
+          if (apl > 0 && cancela) problemas.push(`${ant.item_nome}: tem ${apl} aplicado — reverta antes de cancelar`);
+          else if (apl > 0 && novo.quantidade !== undefined && (parseFloat(novo.quantidade) || 0) < apl) problemas.push(`${ant.item_nome}: a quantidade não pode ficar abaixo do aplicado (${apl})`);
+        } else if (ant.tipo === "servico" && cancela) {
+          const h = await calcularHorasApontadasItem(ant.id, tenantId);
+          if (h.totalSessoes > 0) problemas.push(`${ant.item_nome}: tem ${h.total} h lançadas — cancele as sessões antes`);
+        }
+      }
+      if (problemas.length) return res.status(409).json({ erro: `Não foi possível salvar: ${problemas.join("; ")}` });
     }
 
     // Atualiza dados do chamado
@@ -1761,11 +1794,7 @@ router.put("/chamados/:id", tenantMiddleware, async (req, res) => {
   } catch (err) {
     console.error("❌ ERRO CRÍTICO ao atualizar chamado:", err.message);
     console.error("❌ Stack trace:", err.stack);
-    res.status(500).json({
-      erro: err.message,
-      stack: err.stack,
-      detalhe: "Erro ao processar atualização"
-    });
+    res.status(500).json({ erro: err.message, detalhe: "Erro ao processar atualização" }); // Q6: sem o stack para o navegador
   }
 });
 
@@ -3282,11 +3311,13 @@ router.post("/chamados/:id/apontamentos", tenantMiddleware, async (req, res) => 
     }, tenantId);
     if (!item) return res.status(404).json({ erro: "Item de serviço não encontrado nesta OS" });
     if (item.tipo !== "servico") return res.status(400).json({ erro: "Apontamento só se aplica a itens do tipo serviço" });
+    if (item.status === "cancelado") return res.status(409).json({ erro: `O serviço "${item.item_nome}" está cancelado — não aceita horas` }); // Q6
+    { const ruim = validarHorasSessao({ hD, hN, hE, hXD, hXN, data_inicio_real, data_fim_real }); if (ruim) return res.status(400).json({ erro: ruim }); } // Q6
 
     // Guards de estado
     const osAp = await DB.selectOne("chamados", { id: chamadoId, tenant_id: tenantId }, tenantId);
-    if (osAp?.concluida_em) return res.status(400).json({ erro: `${osAp.numero} está concluída — não aceita apontamentos` });
-    if (osAp?.cancelada_em) return res.status(400).json({ erro: `${osAp.numero} está cancelada — não aceita apontamentos` });
+    if (osAp?.concluida_em) return res.status(409).json({ erro: `${osAp.numero} está concluída — não aceita apontamentos` });
+    if (osAp?.cancelada_em) return res.status(409).json({ erro: `${osAp.numero} está cancelada — não aceita apontamentos` });
 
     if (data_inicio_real && data_fim_real && new Date(data_fim_real) < new Date(data_inicio_real)) {
       return res.status(400).json({ erro: "data_fim_real não pode ser anterior a data_inicio_real" });
@@ -3879,7 +3910,13 @@ router.post("/chamados/:id/materiais/:itemId/marcar-nao-aplicado", tenantMiddlew
         && sri.status !== 'cancelado';
     }).map(sri => ({ id: sri.id }));
 
+    // Q6: se a RM já foi APROVADA o saldo tinha saído do estoque — cancelar a linha não devolvia nada (o texto dizia "saldo devolvido")
+    const devolvidos = [];
+    const uNA = await usuarioAtual(req, tenantId);
     for (const rm of rmLinks) {
+      const linha = todosRmItens.find((x) => String(x.id) === String(rm.id));
+      const cab = retiradasPorId[linha?.solicitacao_retirada_id];
+      if (linha && cab) { const d = await require("../services/osFluxo").devolverRetirada(DB, tenantId, { rm: cab, linha, motivo: motivo || "não aplicado na OS", usuario: uNA }); if (d) devolvidos.push(`${d.quantidade} ${d.item}`); }
       await DB.update("solicitacao_retirada_itens", rm.id, {
         status: "cancelado",
         motivo_cancelamento: motivo || "Marcado como não aplicado na OS",
@@ -3894,8 +3931,10 @@ router.post("/chamados/:id/materiais/:itemId/marcar-nao-aplicado", tenantMiddlew
       ok: true,
       item: { id: itemId, status_aplicacao: "nao_aplicado" },
       rmCanceladas: rmLinks.length,
-      mensagem: rmLinks.length > 0
-        ? `Item marcado como não aplicado. ${rmLinks.length} linha(s) da RM cancelada(s) — saldo devolvido.`
+      devolvidos,
+      mensagem: devolvidos.length > 0
+        ? `Item marcado como não aplicado. Devolvido ao estoque: ${devolvidos.join(", ")}.`
+        : rmLinks.length > 0 ? `Item marcado como não aplicado. ${rmLinks.length} linha(s) da RM (ainda não retirada) cancelada(s).`
         : "Item marcado como não aplicado.",
     });
   } catch (err) {
@@ -4068,7 +4107,11 @@ router.post("/chamados/:id/concluir", tenantMiddleware, async (req, res) => {
     apontamentos.filter(a => idsServicos.includes(a.chamado_item_id))
       .forEach(a => { apontamentosPorItem[a.chamado_item_id] = a; });
 
-    const servicosSemApontamento = servicos.filter(s => !apontamentosPorItem[s.id]);
+    // Q6: guardava só a ÚLTIMA sessão de cada serviço e media pela janela (sessão manual sem horário = 0 h) —
+    // agora soma as horas lançadas de todas as sessões ativas (mesma conta do resumo da tela)
+    const horasPorServico = {};
+    for (const s of servicos) horasPorServico[s.id] = await calcularHorasApontadasItem(s.id, tenantId);
+    const servicosSemApontamento = servicos.filter(s => !horasPorServico[s.id].totalSessoes);
 
     // ── Snapshot: horas ──
     function horasHomem(ini, fim, pessoas) {
@@ -4081,12 +4124,7 @@ router.post("/chamados/:id/concluir", tenantMiddleware, async (req, res) => {
     const horasPlanejadas = servicos.reduce((soma, s) =>
       soma + horasHomem(s.data_inicio_prevista, s.data_fim_prevista, s.qtd_pessoas_planejada), 0);
 
-    const horasReais = servicos.reduce((soma, s) => {
-      const ap = apontamentosPorItem[s.id];
-      if (!ap) return soma;
-      const h = horasHomem(ap.data_inicio_real, ap.data_fim_real, ap.pessoas_reais);
-      return soma + h + (Number(ap.horas_extras) || 0);
-    }, 0);
+    const horasReais = servicos.reduce((soma, s) => soma + (horasPorServico[s.id]?.total || 0), 0);
 
     // ── Snapshot: custo de materiais ──
     // Soma o valor_estimado das aplicações NÃO revertidas. Obs: só
@@ -4586,6 +4624,17 @@ async function usuarioAtual(req, tenantId) {
 // calcularHorasApontadasItem — soma as horas de todas as sessões ativas
 // de um item de serviço. Retorna { total, porCategoria }.
 // ─────────────────────────────────────────────────────────────────────────
+// Q6: regras de uma sessão de horas (nova ou editada)
+function validarHorasSessao({ hD, hN, hE, hXD, hXN, data_inicio_real, data_fim_real }) {
+  const hs = [hD, hN, hE, hXD, hXN].map((x) => parseFloat(x) || 0);
+  if (hs.some((x) => x < 0)) return "Horas não podem ser negativas";
+  if (hs.reduce((a, b) => a + b, 0) <= 0) return "Informe ao menos 1 hora em alguma categoria";
+  if (data_inicio_real && data_fim_real && new Date(data_fim_real) < new Date(data_inicio_real)) return "O fim não pode ser antes do início";
+  const limite = Date.now() + 15 * 60000;
+  if ((data_fim_real && new Date(data_fim_real).getTime() > limite) || (data_inicio_real && new Date(data_inicio_real).getTime() > limite)) return "Não dá para lançar horas no futuro";
+  return null;
+}
+
 async function calcularHorasApontadasItem(chamadoItemId, tenantId) {
   const todas = await DB.select("chamado_apontamentos", { tenant_id: tenantId }, tenantId);
   const ativas = todas.filter(a =>
@@ -4797,6 +4846,12 @@ router.post("/chamados/:id/cancelar", tenantMiddleware, async (req, res) => {
       return res.status(400).json({ erro: `${os.numero} já está cancelada` });
     }
 
+    // Q6: material já aplicado impede cancelar (reverta antes); RM/RC derivadas são tratadas abaixo
+    const OSF = require("../services/osFluxo");
+    const itensOS = await DB.select("chamado_itens", { chamado_id: chamadoId, tenant_id: tenantId }, tenantId);
+    const pend = await OSF.pendenciasParaCancelar(DB, tenantId, os, itensOS);
+    if (pend.length) return res.status(409).json({ erro: `Não é possível cancelar ${os.numero}: ${pend.join("; ")}` });
+
     const u = await usuarioAtual(req, tenantId);
 
     await DB.update("chamados", chamadoId, {
@@ -4814,8 +4869,17 @@ router.post("/chamados/:id/cancelar", tenantMiddleware, async (req, res) => {
       u
     );
 
+    // Q6: RM pendente cancelada, RM aprovada devolvida ao estoque, RC fora de cotação cancelada, RC em cotação → 🔔 comprador
+    const der = await OSF.cancelarDerivados(DB, tenantId, os, u, motivo.trim());
+    const partes = [];
+    if (der.rmCanceladas.length) partes.push(`${der.rmCanceladas.join(", ")} cancelada(s)`);
+    if (der.devolvidos.length) partes.push(`devolvido ao estoque: ${der.devolvidos.join(", ")}`);
+    if (der.rcCanceladas.length) partes.push(`${der.rcCanceladas.join(", ")} cancelada(s)`);
+    if (der.rcEmCotacao.length) partes.push(`${der.rcEmCotacao.map((r) => r.numero).join(", ")} em cotação — comprador avisado`);
+    if (partes.length) await registrarEvento(tenantId, chamadoId, "cancelamento_derivados", partes.join(" · "), der, u);
+
     const atualizada = await DB.selectOne("chamados", { id: chamadoId }, tenantId);
-    res.json({ ok: true, chamado: atualizada, mensagem: `${os.numero} cancelada` });
+    res.json({ ok: true, chamado: atualizada, derivados: der, mensagem: `${os.numero} cancelada${partes.length ? `. ${partes.join(" · ")}` : ""}` });
   } catch (err) {
     console.error("❌ Erro ao cancelar OS:", err.message);
     res.status(500).json({ erro: err.message });
@@ -4986,6 +5050,11 @@ router.put("/chamados/apontamentos/:apontamentoId", tenantMiddleware, async (req
       if (horas_extras_diurnas !== undefined) upd.horas_extras_diurnas = parseFloat(horas_extras_diurnas) || 0;
       if (horas_extras_noturnas !== undefined) upd.horas_extras_noturnas = parseFloat(horas_extras_noturnas) || 0;
       if (modo === "manual") upd.calculo_automatico = false;
+    }
+    { // Q6: mesmas regras da sessão nova (sem hora negativa, fim depois do início, nada no futuro)
+      const v = (k) => (upd[k] !== undefined ? upd[k] : ap[k]);
+      const ruim = validarHorasSessao({ hD: v("horas_normais_diurnas"), hN: v("horas_normais_noturnas"), hE: v("horas_excepcionais"), hXD: v("horas_extras_diurnas"), hXN: v("horas_extras_noturnas"), data_inicio_real: v("data_inicio_real"), data_fim_real: v("data_fim_real") });
+      if (ruim) return res.status(400).json({ erro: ruim });
     }
 
     const atualizado = await DB.update("chamado_apontamentos", apontamentoId, upd, tenantId);
