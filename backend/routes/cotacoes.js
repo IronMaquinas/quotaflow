@@ -5161,7 +5161,7 @@ router.post("/chamados/:id/servicos/:itemId/preview-apontamento", tenantMiddlewa
 // Body: { selecoes: [{ cotacao_item_id, fornecedor_id, justificativa?,
 //                      sugerido_fornecedor_id?, valor_sugerido? }] }
 // ─────────────────────────────────────────────────────────────────────────
-router.post('/:cotacaoId/emitir-ocs', tenantMiddleware, async (req, res) => {
+router.post('/:cotacaoId/emitir-ocs', tenantMiddleware, require('../middleware/exigirPerfil').exigirPerfil(require('../middleware/exigirPerfil').PERFIS.compras, 'emitir ordens de compra'), async (req, res) => { // Q5
   try {
     const { cotacaoId } = req.params;
     const { selecoes } = req.body;

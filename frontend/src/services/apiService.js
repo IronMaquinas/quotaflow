@@ -103,7 +103,7 @@ class ApiService {
       // Trata erros HTTP
       if (!response.ok) {
         // Se 401/403, limpa sessão
-        if (response.status === 401 || response.status === 403) {
+        if (response.status === 401) { // Q5: 403 é "sem permissão" — mostra o erro, não derruba a sessão
           this.logout();
           window.location.href = "/";
         }
@@ -176,7 +176,7 @@ class ApiService {
       }
 
       if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
+        if (response.status === 401) { // Q5: 403 é "sem permissão" — mostra o erro, não derruba a sessão
           this.logout();
           window.location.href = "/";
         }

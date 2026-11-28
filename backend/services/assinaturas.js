@@ -206,10 +206,16 @@ function somenteLeituraNoFimDoTeste(supabaseFn) {
     if (tid == null) return next();
     let c = cache.get(String(tid));
     if (!c || Date.now() - c.em > 30000) {
-      try { const t = (await q(supabaseFn().from('tenants').select('*').eq('id', tid)))[0]; c = { acabou: testeAcabou(t), em: Date.now() }; } catch { c = { acabou: false, em: Date.now() }; }
+      try {
+        const t = (await q(supabaseFn().from('tenants').select('*').eq('id', tid)))[0];
+        // Q5: assinatura suspensa ou cancelada também deixa só para consulta (antes não travava nada)
+        let sit = null; try { sit = (await q(supabaseFn().from('tenant_assinaturas').select('*').eq('tenant_id', tid)))[0]?.situacao || null; } catch { sit = null; }
+        c = { acabou: testeAcabou(t), parada: ['suspensa', 'cancelada'].includes(sit) ? sit : null, em: Date.now() };
+      } catch { c = { acabou: false, parada: null, em: Date.now() }; }
       cache.set(String(tid), c);
     }
     if (c.acabou) return res.status(409).json({ erro: 'Seu teste grátis terminou — o sistema está só para consulta. Escolha um plano em ⭐ Meu plano.', somente_leitura: true });
+    if (c.parada) return res.status(409).json({ erro: `A assinatura da empresa está ${c.parada} — o sistema está só para consulta. Veja ⭐ Meu plano ou fale com a equipe QuotaFlow.`, somente_leitura: true });
     return next();
   };
 }

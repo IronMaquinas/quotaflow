@@ -8,6 +8,13 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { DB } = require("../db");
 const tenantMiddleware = require("../middleware/tenantMiddleware");
+// Q5: e-mail sem espaço e minúsculo (cadastro e login iguais); perfis do N:N (multi-perfil) para login e refresh
+const normEmail = (e) => String(e || "").trim().toLowerCase();
+async function perfisDe(usuario) {
+  let arr = [];
+  try { arr = ((await DB.select("usuario_perfis", { usuario_id: usuario.id }, null)) || []).map((l) => l.perfil_codigo).filter(Boolean); } catch (_) { /* sem a tabela */ }
+  return arr.length ? [...new Set(arr)] : [usuario.perfil].filter(Boolean);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPER: Gerar tokens JWT
@@ -189,7 +196,8 @@ router.post("/reenviar-confirmacao-fornecedor", fornecedorMiddleware, async (req
 
 router.post("/login", async (req, res) => {
   try {
-    const { email, senha, tenant_slug } = req.body;
+    const { senha, tenant_slug } = req.body;
+    const email = normEmail(req.body?.email);
 
     if (!email || !senha) {
       return res.status(400).json({
@@ -209,48 +217,24 @@ router.post("/login", async (req, res) => {
         return res.status(404).json({ erro: "Transportadora não encontrada" });
       }
 
-      // Buscar usuário nesse tenant
-      usuario = await DB.selectOne("usuarios", { email }, tenant.id);
-    } else {
-      // Buscar o usuário em qualquer tenant
-      const usuarios = await DB.select("usuarios", { email });
-      
-      if (!usuarios || usuarios.length === 0) {
-        return res.status(401).json({ erro: "Email ou senha incorretos" });
-      }
-
-      usuario = usuarios[0];
-      
-      // Buscar o tenant do usuário
-      tenant = await DB.selectOne("tenants", { id: usuario.tenant_id });
     }
-
-    if (!usuario) {
-      return res.status(401).json({ erro: "Email ou senha incorretos" });
+    // Q5: e-mail gravado com maiúscula ou espaço (cadastros antigos) também entra; o mesmo e-mail em mais de uma
+    // empresa: entra na que a senha confere (antes pegava o primeiro e dava "senha incorreta")
+    const bruto = String(req.body?.email || "").trim();
+    let candidatos = [];
+    for (const e of [...new Set([email, bruto])]) candidatos.push(...((await DB.select("usuarios", { email: e }, tenant ? tenant.id : undefined)) || []));
+    if (!candidatos.length) {
+      const todos = (await DB.select("usuarios", tenant ? { tenant_id: tenant.id } : {}, tenant ? tenant.id : undefined).catch(() => [])) || [];
+      candidatos = todos.filter((u) => normEmail(u.email) === email);
     }
+    const comSenha = candidatos.filter((u) => u.senha_hash && bcrypt.compareSync(String(senha), u.senha_hash));
+    if (!comSenha.length) return res.status(401).json({ erro: "Email ou senha incorretos" });
+    usuario = comSenha.find((u) => u.ativo) || comSenha[0];
+    if (!usuario.ativo) return res.status(403).json({ erro: "Usuário desativado. Fale com o administrador da sua empresa." });
+    tenant = tenant || await DB.selectOne("tenants", { id: usuario.tenant_id });
+    if (!tenant) return res.status(401).json({ erro: "Email ou senha incorretos" });
 
-    // Verificar se usuário está ativo
-    if (!usuario.ativo) {
-      return res.status(403).json({ erro: "Usuário desativado" });
-    }
-
-    // Verificar senha
-    const senhaValida = bcrypt.compareSync(senha, usuario.senha_hash);
-    if (!senhaValida) {
-      return res.status(401).json({ erro: "Email ou senha incorretos" });
-    }
-
-    // M4.6: busca os perfis N:N (usuario_perfis) ANTES de gerar os tokens,
-    // pra incluir no JWT. `usuario_perfis` NÃO tem tenant_id — passa `null`.
-    let perfisArr = [];
-    try {
-      const linhas = await DB.select("usuario_perfis", { usuario_id: usuario.id }, null);
-      perfisArr = (linhas || []).map(l => l.perfil_codigo);
-    } catch (_) {}
-    // Fallback: se o N:N estiver vazio, usa o `perfil` (coluna legada)
-    if (perfisArr.length === 0 && usuario.perfil) {
-      perfisArr = [usuario.perfil];
-    }
+    const perfisArr = await perfisDe(usuario); // M4.6 + Q5
 
     // Gerar tokens (com perfis no payload do JWT)
     const { accessToken, refreshToken } = gerarTokens(usuario, tenant, perfisArr);
@@ -279,7 +263,7 @@ router.post("/login", async (req, res) => {
 
   } catch (err) {
     console.error("❌ Erro no login:", err.message);
-    res.status(500).json({ erro: err.message });
+    res.status(500).json({ erro: "Não foi possível entrar agora. Tente de novo em instantes." }); // Q5: sem detalhe interno
   }
 });
 
@@ -361,8 +345,10 @@ router.post("/refresh", async (req, res) => {
 
     const tenant = await DB.selectOne("tenants", { id: decoded.tenant_id });
 
-    // Gerar novo access token
-    const { accessToken, refreshToken: novoRefreshToken } = gerarTokens(usuario, tenant);
+    if (!tenant) return res.status(401).json({ erro: "Usuário não encontrado ou desativado" });
+    // Q5: relê os perfis — antes o token renovado perdia o multi-perfil (voltava só o perfil principal) e
+    // mudança de perfil feita pelo admin só valia no próximo login
+    const { accessToken, refreshToken: novoRefreshToken } = gerarTokens(usuario, tenant, await perfisDe(usuario));
 
     res.json({
       ok: true,
@@ -444,22 +430,23 @@ router.post("/logout", tenantMiddleware, async (req, res) => {
 // ─── LOGIN PARA FORNECEDOR ───
 router.post('/login-fornecedor', async (req, res) => {
   try {
-    const { email, senha } = req.body;
+    const { senha } = req.body;
+    const email = normEmail(req.body?.email);
 
     if (!email || !senha) {
       return res.status(400).json({ erro: 'Email e senha são obrigatórios' });
     }
 
-    // Buscar fornecedor_usuarios
-    const usuario = await DB.selectOne('fornecedor_usuarios', { email });
+    // Q5: e-mail normalizado (com fallback para o gravado como veio) e login desativado barrado aqui
+    const bruto = String(req.body?.email || '').trim();
+    const cands = [];
+    for (const e of [...new Set([email, bruto])]) cands.push(...((await DB.select('fornecedor_usuarios', { email: e })) || []));
+    const usuario = cands.find((u) => u.senha_hash && bcrypt.compareSync(String(senha), u.senha_hash));
     if (!usuario) {
       return res.status(401).json({ erro: 'Credenciais inválidas' });
     }
-
-    // Verificar senha
-    const senhaValida = bcrypt.compareSync(senha, usuario.senha_hash);
-    if (!senhaValida) {
-      return res.status(401).json({ erro: 'Credenciais inválidas' });
+    if (usuario.ativo === false || usuario.ativo === 0) {
+      return res.status(403).json({ erro: 'Acesso desativado. Fale com o administrador da sua empresa.' });
     }
 
     // Gerar token JWT
@@ -488,7 +475,7 @@ router.post('/login-fornecedor', async (req, res) => {
 
   } catch (err) {
     console.error('❌ Erro no login-fornecedor:', err.message);
-    res.status(500).json({ erro: err.message });
+    res.status(500).json({ erro: 'Não foi possível entrar agora. Tente de novo em instantes.' });
   }
 });
 

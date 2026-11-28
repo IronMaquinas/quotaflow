@@ -22,7 +22,8 @@ const express = require("express");
 const router = express.Router();
 const { DB } = require("../db");
 const tenantMiddleware = require("../middleware/tenantMiddleware");
-const { normalizarAtuacao, CAMPOS_ATUACAO } = require("../services/atuacao"); // perfil de atuação (etapa 4)
+const { normalizarAtuacao, CAMPOS_ATUACAO } = require("../services/atuacao");
+const soCompras = require("../middleware/exigirPerfil").exigirPerfil(["admin", "gestor", "comprador"], "cadastrar, alterar ou convidar fornecedores"); // Q5 // perfil de atuação (etapa 4)
 const {
   convidar, convidarNovo, listarConvitesNovos, cancelarConviteNovo, situacaoPortal, temLoginNoPortal,
 } = require("../services/convitesFornecedor"); // convites (etapas 10 e 10b)
@@ -205,7 +206,7 @@ router.put("/alertas-cnpj/:id/ler", tenantMiddleware, marcarAlertaLido);
 // (declaradas antes de "/:id" para o Express não confundir "convites" com um id)
 // ─────────────────────────────────────────────────────────────────────────
 
-router.post("/convidar-novo", tenantMiddleware, async (req, res) => {
+router.post("/convidar-novo", tenantMiddleware, soCompras, async (req, res) => {
   try {
     const r = await convidarNovo({
       tenantId: req.tenantId,
@@ -234,7 +235,7 @@ router.get("/convites", tenantMiddleware, async (req, res) => {
   }
 });
 
-router.delete("/convites/:conviteId", tenantMiddleware, async (req, res) => {
+router.delete("/convites/:conviteId", tenantMiddleware, soCompras, async (req, res) => {
   try {
     const r = await cancelarConviteNovo(req.tenantId, req.params.conviteId);
     if (r.erro) return res.status(r.status || 400).json({ erro: r.erro });
@@ -275,7 +276,7 @@ router.get("/:id", tenantMiddleware, async (req, res) => {
 // POST /api/fornecedores - Criar fornecedor LOCAL do tenant
 // ─────────────────────────────────────────────────────────────────────────
 
-router.post("/", tenantMiddleware, async (req, res) => {
+router.post("/", tenantMiddleware, soCompras, async (req, res) => {
   try {
     const {
       nome, razao_social, cnpj, endereco, numero, complemento, bairro,
@@ -345,7 +346,7 @@ const CAMPOS_EDITAVEIS = [
   "cidade", "estado", "cep", "contatos", "categorias", "obs", "latitude", "longitude", "email",
 ];
 
-router.put("/:id", tenantMiddleware, async (req, res) => {
+router.put("/:id", tenantMiddleware, soCompras, async (req, res) => {
   try {
     const achado = await buscarVisivel(req.params.id, req.tenantId);
     if (!achado) return res.status(404).json({ erro: "Fornecedor não encontrado" });
@@ -427,7 +428,7 @@ router.put("/:id", tenantMiddleware, async (req, res) => {
 // DELETE /api/fornecedores/:id - só fornecedor LOCAL do próprio tenant
 // ─────────────────────────────────────────────────────────────────────────
 
-router.delete("/:id", tenantMiddleware, async (req, res) => {
+router.delete("/:id", tenantMiddleware, soCompras, async (req, res) => {
   try {
     const achado = await buscarVisivel(req.params.id, req.tenantId);
     if (!achado) return res.status(404).json({ erro: "Fornecedor não encontrado" });
@@ -457,7 +458,7 @@ router.delete("/:id", tenantMiddleware, async (req, res) => {
 // Body opcional: { email } (padrão: e-mail do cadastro)
 // ─────────────────────────────────────────────────────────────────────────
 
-router.post("/:id/convidar", tenantMiddleware, async (req, res) => {
+router.post("/:id/convidar", tenantMiddleware, soCompras, async (req, res) => {
   try {
     const r = await convidar({
       tenantId: req.tenantId,

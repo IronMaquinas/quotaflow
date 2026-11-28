@@ -42,13 +42,15 @@ async function podeEnviarReset(email) {
  */
 async function encontrarUsuarioPorEmail(email) {
   // 1) Tenta usuário do tenant
-  const usuarios = await DB.select('usuarios', { email }).catch(() => []);
+  // Q5: e-mail minúsculo (como o cadastro grava) e, para cadastros antigos, como foi digitado
+  const emailN = String(email || '').trim().toLowerCase();
+  const usuarios = [...await DB.select('usuarios', { email: emailN }).catch(() => []), ...(emailN !== email ? await DB.select('usuarios', { email }).catch(() => []) : [])].filter((u) => u.ativo !== false && u.ativo !== 0);
   if (usuarios && usuarios.length > 0) {
     const u = usuarios[0];
     return { tipo: 'usuario', id: u.id, nome: u.nome, tenant_id: u.tenant_id, email: u.email };
   }
   // 2) Tenta usuário do fornecedor
-  const fornUsers = await DB.select('fornecedor_usuarios', { email }).catch(() => []);
+  const fornUsers = [...await DB.select('fornecedor_usuarios', { email: emailN }).catch(() => []), ...(emailN !== email ? await DB.select('fornecedor_usuarios', { email }).catch(() => []) : [])];
   if (fornUsers && fornUsers.length > 0) {
     const f = fornUsers[0];
     return { tipo: 'fornecedor', id: f.id, nome: f.nome, tenant_id: null, email: f.email };

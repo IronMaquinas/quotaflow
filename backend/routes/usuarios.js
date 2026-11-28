@@ -49,6 +49,27 @@ function requerAdmin(req, res, next) {
   next();
 }
 
+// Q5: regras comuns de cadastro/edição de usuário
+const PERFIS_VALIDOS = ['admin', 'gestor', 'comprador', 'operacao', 'qualidade', 'financeiro', 'comercial', 'fiscal', 'colaborador', 'locatario']; // 15a: comercial · 18g.1: fiscal · Q5: colaborador/locatário (criados por Pessoas e Contratos) também valem na edição
+const normEmail = (e) => String(e || '').trim().toLowerCase();
+const ehAdmin = (req) => (Array.isArray(req.perfis) && req.perfis.length ? req.perfis : [req.userPerfil]).includes('admin');
+/** e-mail já usado por outro login (em QUALQUER empresa — o login é só e-mail + senha) */
+async function emailOcupado(email, excetoId = null) {
+  const lista = (await DB.select('usuarios', { email })) || [];
+  return lista.some((u) => String(u.id) !== String(excetoId));
+}
+/** perfis atuais de um usuário (N:N, senão a coluna) */
+async function perfisAtuais(u) {
+  const l = ((await DB.select('usuario_perfis', { usuario_id: u.id }, null).catch(() => [])) || []).map((p) => p.perfil_codigo);
+  return l.length ? l : [u.perfil].filter(Boolean);
+}
+/** quantos admins ATIVOS sobram na empresa se `semId` perder o admin / for desativado */
+async function adminsAtivosSem(tenantId, semId) {
+  const us = ((await DB.select('usuarios', { tenant_id: tenantId }, tenantId)) || []).filter((u) => u.ativo && String(u.id) !== String(semId));
+  let n = 0; for (const u of us) if ((await perfisAtuais(u)).includes('admin')) n++;
+  return n;
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // GET /api/usuarios - Listar usuários do tenant
 // ─────────────────────────────────────────────────────────────────────────
@@ -122,7 +143,8 @@ router.get("/:id", tenantMiddleware, async (req, res) => {
 
 router.post("/", tenantMiddleware, requerAdmin, async (req, res) => {
   try {
-    const { nome, email, senha, perfil, telefone, perfis } = req.body;
+    const { nome, senha, perfil, telefone, perfis } = req.body;
+    const email = normEmail(req.body.email); // Q5
 
     // M4.5: aceita `perfis` (array) do frontend novo. Se não vier, cai no
     // `perfil` (string) por compatibilidade. `perfil` = perfis[0] (principal).
@@ -144,8 +166,7 @@ router.post("/", tenantMiddleware, requerAdmin, async (req, res) => {
       });
     }
 
-    // M4.5: valida cada perfil do array contra a lista canônica
-    const PERFIS_VALIDOS = ['admin', 'gestor', 'comprador', 'operacao', 'qualidade', 'financeiro', 'comercial', 'fiscal']; // 15a: comercial · 18g.1: fiscal
+    // M4.5: valida cada perfil do array contra a lista canônica (Q5: lista no topo do arquivo)
     const invalidos = perfisFinal.filter(p => !PERFIS_VALIDOS.includes(p));
     if (invalidos.length > 0) {
       return res.status(400).json({
@@ -153,11 +174,10 @@ router.post("/", tenantMiddleware, requerAdmin, async (req, res) => {
       });
     }
 
-    // Verificar se email já existe neste tenant
-    const emailEmUso = await DB.selectOne("usuarios", { email }, req.tenantId);
-    if (emailEmUso) {
+    // Q5: o login é só e-mail + senha — o e-mail não pode existir em outra empresa também
+    if (await emailOcupado(email)) {
       return res.status(409).json({
-        erro: "Este email já está em uso nesta transportadora"
+        erro: "Este e-mail já tem acesso ao QuotaFlow (nesta ou em outra empresa). Use outro e-mail."
       });
     }
 
@@ -272,7 +292,8 @@ router.post("/me/trocar-senha", tenantMiddleware, async (req, res) => {
 router.put("/:id", tenantMiddleware, async (req, res) => {
   try {
     const { id } = req.params;
-    const { nome, email, perfil, ativo, senha, telefone, perfis } = req.body;
+    const { nome, perfil, ativo, senha, telefone, perfis } = req.body;
+    const email = req.body.email !== undefined ? normEmail(req.body.email) : undefined; // Q5
 
     // M4.5: se `perfis` (array) veio, usa ele. Senão cai no `perfil` (string).
     const temPerfisArray = Array.isArray(perfis);
@@ -283,13 +304,32 @@ router.put("/:id", tenantMiddleware, async (req, res) => {
       return res.status(404).json({ erro: "Usuário não encontrado" });
     }
 
-    // Verificar email único
-    if (email && email !== usuario.email) {
-      const emailEmUso = await DB.selectOne("usuarios", { email }, req.tenantId);
-      if (emailEmUso) {
-        return res.status(409).json({ erro: "Este email já está em uso" });
-      }
+    // Q5: editar outra pessoa (ou o próprio e-mail, perfil, senha, situação) é só do admin — antes qualquer
+    // usuário logado podia virar admin, trocar a senha de outro ou desativar a empresa inteira
+    const proprio = String(id) === String(req.userId);
+    const soDadosPessoais = Object.keys(req.body || {}).every((k) => ["nome", "telefone"].includes(k));
+    if (!ehAdmin(req) && !(proprio && soDadosPessoais)) {
+      return res.status(403).json({ erro: "Apenas administradores podem alterar usuários" });
     }
+    if (perfisFinal) {
+      const inv = perfisFinal.filter((p) => !PERFIS_VALIDOS.includes(p));
+      if (inv.length) return res.status(400).json({ erro: `Perfil inválido: ${inv.join(", ")}` });
+      if (!perfisFinal.length) return res.status(400).json({ erro: "Escolha ao menos um perfil" });
+    }
+    const perdeAdmin = (perfisFinal && !perfisFinal.includes("admin") && (await perfisAtuais(usuario)).includes("admin"))
+      || (perfil !== undefined && !perfisFinal && perfil !== "admin" && (await perfisAtuais(usuario)).includes("admin"));
+    const desativa = ativo !== undefined && !ativo && usuario.ativo;
+    if (proprio && desativa) return res.status(409).json({ erro: "Você não pode desativar a sua própria conta" });
+    if ((perdeAdmin || desativa) && (await perfisAtuais(usuario)).includes("admin") && (await adminsAtivosSem(req.tenantId, id)) === 0) {
+      return res.status(409).json({ erro: "A empresa ficaria sem nenhum administrador ativo. Dê o perfil admin a outra pessoa antes." });
+    }
+
+    // Verificar email único
+    if (email !== undefined && !email) return res.status(400).json({ erro: "Informe o e-mail" });
+    if (email && email !== normEmail(usuario.email) && await emailOcupado(email, id)) {
+      return res.status(409).json({ erro: "Este e-mail já tem acesso ao QuotaFlow (nesta ou em outra empresa)" });
+    }
+    if (senha && String(senha).length < 6) return res.status(400).json({ erro: "Senha deve ter mínimo 6 caracteres" }); // Q5
 
     const dadosAtualizar = {};
     if (nome !== undefined) dadosAtualizar.nome = nome;
@@ -309,6 +349,7 @@ router.put("/:id", tenantMiddleware, async (req, res) => {
     }
 
     await DB.update("usuarios", id, dadosAtualizar, req.tenantId);
+    tenantMiddleware.limparCacheUsuario?.(id); // Q5: vale na hora
 
     // M4.5: se `perfis` (array) veio, sincroniza usuario_perfis.
     // Apaga os antigos e grava os novos (idempotente).
@@ -351,7 +392,8 @@ router.patch("/:id", tenantMiddleware, async (req, res) => {
   // Reaproveita a mesma função do PUT
   try {
     const { id } = req.params;
-    const { nome, email, perfil, ativo, senha, telefone, perfis } = req.body;
+    const { nome, perfil, ativo, senha, telefone, perfis } = req.body;
+    const email = req.body.email !== undefined ? normEmail(req.body.email) : undefined; // Q5
 
     // M4.5: se `perfis` (array) veio, usa ele. Senão cai no `perfil` (string).
     const temPerfisArray = Array.isArray(perfis);
@@ -364,12 +406,31 @@ router.patch("/:id", tenantMiddleware, async (req, res) => {
       return res.status(404).json({ erro: "Usuário não encontrado" });
     }
 
-    if (email && email !== usuario.email) {
-      const emailEmUso = await DB.selectOne("usuarios", { email }, req.tenantId);
-      if (emailEmUso) {
-        return res.status(409).json({ erro: "Este email já está em uso" });
-      }
+    // Q5: editar outra pessoa (ou o próprio e-mail, perfil, senha, situação) é só do admin — antes qualquer
+    // usuário logado podia virar admin, trocar a senha de outro ou desativar a empresa inteira
+    const proprio = String(id) === String(req.userId);
+    const soDadosPessoais = Object.keys(req.body || {}).every((k) => ["nome", "telefone"].includes(k));
+    if (!ehAdmin(req) && !(proprio && soDadosPessoais)) {
+      return res.status(403).json({ erro: "Apenas administradores podem alterar usuários" });
     }
+    if (perfisFinal) {
+      const inv = perfisFinal.filter((p) => !PERFIS_VALIDOS.includes(p));
+      if (inv.length) return res.status(400).json({ erro: `Perfil inválido: ${inv.join(", ")}` });
+      if (!perfisFinal.length) return res.status(400).json({ erro: "Escolha ao menos um perfil" });
+    }
+    const perdeAdmin = (perfisFinal && !perfisFinal.includes("admin") && (await perfisAtuais(usuario)).includes("admin"))
+      || (perfil !== undefined && !perfisFinal && perfil !== "admin" && (await perfisAtuais(usuario)).includes("admin"));
+    const desativa = ativo !== undefined && !ativo && usuario.ativo;
+    if (proprio && desativa) return res.status(409).json({ erro: "Você não pode desativar a sua própria conta" });
+    if ((perdeAdmin || desativa) && (await perfisAtuais(usuario)).includes("admin") && (await adminsAtivosSem(req.tenantId, id)) === 0) {
+      return res.status(409).json({ erro: "A empresa ficaria sem nenhum administrador ativo. Dê o perfil admin a outra pessoa antes." });
+    }
+
+    if (email !== undefined && !email) return res.status(400).json({ erro: "Informe o e-mail" });
+    if (email && email !== normEmail(usuario.email) && await emailOcupado(email, id)) {
+      return res.status(409).json({ erro: "Este e-mail já tem acesso ao QuotaFlow (nesta ou em outra empresa)" });
+    }
+    if (senha && String(senha).length < 6) return res.status(400).json({ erro: "Senha deve ter mínimo 6 caracteres" }); // Q5
 
     const dadosAtualizar = {};
     if (nome !== undefined) dadosAtualizar.nome = nome;
@@ -389,6 +450,7 @@ router.patch("/:id", tenantMiddleware, async (req, res) => {
     }
 
     await DB.update("usuarios", id, dadosAtualizar, req.tenantId);
+    tenantMiddleware.limparCacheUsuario?.(id); // Q5: vale na hora
 
     // M4.5: se `perfis` (array) veio, sincroniza usuario_perfis.
     // `usuario_perfis` NÃO tem tenant_id — passa `null` no 3º argumento.
@@ -429,7 +491,7 @@ router.delete("/:id", tenantMiddleware, requerAdmin, async (req, res) => {
     const { id } = req.params;
 
     // Não permitir deletar a si mesmo
-    if (id === req.userId) {
+    if (String(id) === String(req.userId)) {
       return res.status(400).json({
         erro: "Você não pode deletar sua própria conta"
       });
@@ -441,7 +503,12 @@ router.delete("/:id", tenantMiddleware, requerAdmin, async (req, res) => {
       return res.status(404).json({ erro: "Usuário não encontrado" });
     }
 
+    if ((await perfisAtuais(usuario)).includes("admin") && (await adminsAtivosSem(req.tenantId, id)) === 0) {
+      return res.status(409).json({ erro: "A empresa ficaria sem nenhum administrador ativo." }); // Q5
+    }
     await DB.delete("usuarios", id, req.tenantId);
+    tenantMiddleware.limparCacheUsuario?.(id); // Q5: vale na hora
+    await DB.deleteWhere("usuario_perfis", { usuario_id: id }, null).catch(() => {}); // Q5: não deixa perfil órfão
 
     res.json({
       ok: true,
@@ -463,9 +530,9 @@ router.post("/:id/perfil", tenantMiddleware, requerAdmin, async (req, res) => {
     const { id } = req.params;
     const { perfil } = req.body;
 
-    if (!["tecnico", "comprador", "gestor", "admin"].includes(perfil)) {
+    if (!PERFIS_VALIDOS.includes(perfil)) { // Q5: lista única (antes aceitava "tecnico", que não existe)
       return res.status(400).json({
-        erro: "Perfil inválido. Opções: tecnico, comprador, gestor, admin"
+        erro: `Perfil inválido. Opções: ${PERFIS_VALIDOS.join(", ")}`
       });
     }
 
@@ -475,8 +542,12 @@ router.post("/:id/perfil", tenantMiddleware, requerAdmin, async (req, res) => {
       return res.status(404).json({ erro: "Usuário não encontrado" });
     }
 
-    // Atualizar perfil
+    if (perfil !== "admin" && (await perfisAtuais(usuario)).includes("admin") && (await adminsAtivosSem(req.tenantId, id)) === 0) {
+      return res.status(409).json({ erro: "A empresa ficaria sem nenhum administrador ativo." }); // Q5
+    }
+    // Atualizar perfil (Q5: o N:N também — senão o login continuava com os perfis antigos)
     const updated = await DB.update("usuarios", id, { perfil }, req.tenantId);
+    try { await DB.deleteWhere("usuario_perfis", { usuario_id: id }, null); await DB.insert("usuario_perfis", { usuario_id: id, perfil_codigo: perfil }, null); } catch (_) { /* sem a tabela */ }
 
     const { senha_hash, ...usuarioSeguro } = updated;
 
@@ -500,7 +571,7 @@ router.post("/:id/desativar", tenantMiddleware, requerAdmin, async (req, res) =>
     const { id } = req.params;
 
     // Não permitir desativar a si mesmo
-    if (id === req.userId) {
+    if (String(id) === String(req.userId)) {
       return res.status(400).json({
         erro: "Você não pode desativar sua própria conta"
       });
@@ -512,8 +583,12 @@ router.post("/:id/desativar", tenantMiddleware, requerAdmin, async (req, res) =>
       return res.status(404).json({ erro: "Usuário não encontrado" });
     }
 
+    if ((await perfisAtuais(usuario)).includes("admin") && (await adminsAtivosSem(req.tenantId, id)) === 0) {
+      return res.status(409).json({ erro: "A empresa ficaria sem nenhum administrador ativo." }); // Q5
+    }
     // Desativar
     const updated = await DB.update("usuarios", id, { ativo: 0 }, req.tenantId);
+    tenantMiddleware.limparCacheUsuario?.(id); // Q5: vale na hora
 
     res.json({
       ok: true,
@@ -542,6 +617,7 @@ router.post("/:id/ativar", tenantMiddleware, requerAdmin, async (req, res) => {
 
     // Ativar
     const updated = await DB.update("usuarios", id, { ativo: 1 }, req.tenantId);
+    tenantMiddleware.limparCacheUsuario?.(id); // Q5: vale na hora
 
     res.json({
       ok: true,

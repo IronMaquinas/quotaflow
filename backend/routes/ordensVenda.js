@@ -142,7 +142,10 @@ router.get('/:id', tenantMiddleware, async (req, res) => {
 });
 
 // ─── PUT /api/ordens-venda/:id/status ──────────────────────
-router.put('/:id/status', tenantMiddleware, async (req, res) => {
+const { exigirPerfil, PERFIS } = require('../middleware/exigirPerfil'); // Q5
+// Q5: caminho da OC — de onde para onde a situação pode ir por esta rota (recebimento/cancelamento têm rota própria)
+const TRANSICOES_OC = { pendente: ['aprovada', 'rejeitada'], rejeitada: ['pendente'], aprovada: ['faturada'], parcial_recebido: ['faturada'], recebido: ['faturada'], faturada: [] };
+router.put('/:id/status', tenantMiddleware, exigirPerfil(PERFIS.compras, 'aprovar, rejeitar ou faturar ordens de compra'), async (req, res) => {
   try {
     const tenantId = req.tenantId;
     const ovId = req.params.id;
@@ -169,6 +172,14 @@ router.put('/:id/status', tenantMiddleware, async (req, res) => {
       if (!fornecedor || ov.fornecedor_id !== fornecedor.id) {
         return res.status(403).json({ erro: 'Acesso negado' });
       }
+    }
+
+    // Q5: sem voltar situação nem reenviar a aprovação (antes dava para "aprovar" de novo uma OC recebida e o fornecedor recebia outro e-mail)
+    const atual = ov.status || 'pendente';
+    if (atual === status) return res.status(409).json({ erro: `A ordem de compra já está ${status}` });
+    const destinos = TRANSICOES_OC[atual];
+    if (!destinos || !destinos.includes(status)) {
+      return res.status(409).json({ erro: `A ordem de compra está "${atual}" — não pode ir para "${status}" por aqui` });
     }
 
     // Buscar fornecedor para e-mail

@@ -15,7 +15,23 @@ const jwt = require("jsonwebtoken");
  *   perfil: "admin"
  * }
  */
-function tenantMiddleware(req, res, next) {
+// Q5: usuário desativado perde o acesso na hora (antes o token de 24 h continuava valendo). Cache de 30 s por usuário.
+const CACHE_MS = 30000;
+const cacheAtivo = new Map();
+async function usuarioAtivo(userId) {
+  const k = String(userId); const c = cacheAtivo.get(k);
+  if (c && Date.now() - c.em < CACHE_MS) return c.ativo;
+  let ativo = true;
+  try {
+    const { data, error } = await require("../db").supabase.from("usuarios").select("*").eq("id", userId);
+    if (!error) { const u = (data || [])[0]; ativo = !!u && !(u.ativo === false || u.ativo === 0); }
+  } catch (_) { ativo = true; } // na dúvida (banco fora), não derruba a sessão
+  cacheAtivo.set(k, { em: Date.now(), ativo });
+  return ativo;
+}
+function limparCacheUsuario(userId) { if (userId == null) cacheAtivo.clear(); else cacheAtivo.delete(String(userId)); }
+
+async function tenantMiddleware(req, res, next) {
   try {
     // Extrair token do header
     const authHeader = req.headers.authorization;
@@ -59,6 +75,10 @@ function tenantMiddleware(req, res, next) {
       if (!livre) return res.status(403).json({ erro: "Seu acesso é só aos seus contratos" });
     }
 
+    if (req.userId != null && !(await usuarioAtivo(req.userId))) {
+      return res.status(401).json({ erro: "Usuário desativado ou removido. Fale com o administrador da sua empresa." });
+    }
+
     next();
   } catch (err) {
     if (err.name === "TokenExpiredError") {
@@ -69,3 +89,4 @@ function tenantMiddleware(req, res, next) {
 }
 
 module.exports = tenantMiddleware;
+module.exports.limparCacheUsuario = limparCacheUsuario;
