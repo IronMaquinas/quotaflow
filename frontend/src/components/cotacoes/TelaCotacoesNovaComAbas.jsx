@@ -889,6 +889,7 @@ const handleAbrirCotacao = async (cotacao) => {
                                 nome: f.fornecedor_nome || f.nome || "Fornecedor",
                                 preco: parseFloat(f.preco_unitario || f.preco || 0),
                                 ultimaCompra: f.ultima_compra_valor ?? null, ultimoLead: f.ultimo_lead_time_dias ?? null, // Q7
+                                doCatalogo: f.origem === "catalogo_fornecedor", nomeOfertado: f.nome_ofertado || null, pnOfertado: f.pn_ofertado || null, // Q13: 🧩 item mestre
                               }));
                               const manuaisNorm = manuais.map(f => ({
                                 fornecedor_id: f.fornecedor_id,
@@ -954,6 +955,11 @@ const handleAbrirCotacao = async (cotacao) => {
                                     style={{ cursor: "pointer", width: 14, height: 14 }}
                                   />
                                   <span>{forn.nome} - {fmtBRL(forn.preco || 0)}</span>
+                                  {forn.doCatalogo && ( // Q13: preço da lista do fornecedor, achado pelo item padrão mestre
+                                    <span title={`Lista de preços do fornecedor: ${forn.nomeOfertado || ""}${forn.pnOfertado ? ` (PN ${forn.pnOfertado})` : ""}`} style={{ fontSize: 8, background: C.accent + "22", color: C.accent, padding: "1px 4px", borderRadius: 2 }}>
+                                      📘 lista
+                                    </span>
+                                  )}
                                   {(forn.ultimaCompra != null || forn.ultimoLead != null) && ( // Q7: o que já foi comprado deste fornecedor
                                     <span title="Última compra deste item com este fornecedor" style={{ fontSize: 9.5, color: C.muted }}>
                                       · últ. {forn.ultimaCompra != null ? fmtBRL(forn.ultimaCompra) : "—"}{forn.ultimoLead != null ? ` em ${forn.ultimoLead}d` : ""}

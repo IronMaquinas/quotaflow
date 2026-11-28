@@ -1124,6 +1124,23 @@ class CotacaoService {
           }
         }
 
+        // Q13: 🧩 preços dos catálogos de fornecedor (locais + globais visíveis) pelo item padrão mestre — o mesmo item
+        // mesmo escrito diferente em cada fornecedor. Só entra fornecedor que ainda não veio pelo vínculo do catálogo.
+        try {
+          const catItem = item.item_catalogo_id != null ? todosCatalogo.find((c) => String(c.id) === String(item.item_catalogo_id)) : null;
+          const r = await require('./itemMestre').ofertas({ catItem, nome: item.nome, codigo: item.codigo, visiveis: fornecedoresVisiveis });
+          for (const o of r.ofertas) {
+            if (fornecedores.some((f) => String(f.fornecedor_id) === String(o.fornecedor_id))) continue;
+            const fv = fornecedoresVisiveis[String(o.fornecedor_id)];
+            fornecedores.push({
+              fornecedor_id: o.fornecedor_id, fornecedor_nome: o.fornecedor_nome, fornecedor_email: this.emailFornecedor(fv),
+              preco_unitario: o.preco_unitario, data_tabela: o.atualizado_em, estoque_status: 'desconhecido', tempo_entrega_dias: null,
+              quantidade_minima: 1, tipo: o.tipo, origem: 'catalogo_fornecedor', nome_ofertado: o.nome_ofertado, pn_ofertado: o.pn,
+            });
+          }
+          if (r.item_mestre_id) item.item_mestre_id = r.item_mestre_id;
+        } catch (e) { if (!/item_mestre|itens_mestre/.test(String(e.message))) console.error('⚠️ [cotação] item mestre:', e.message); }
+
         // 7. Formatar fornecedores
         const fornecedoresFormatados = (fornecedores || []).map(f => ({
           fornecedor_id: f.fornecedor_id,

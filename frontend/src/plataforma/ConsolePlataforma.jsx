@@ -15,11 +15,12 @@ import BibliotecaContratos from "./BibliotecaContratos"; // etapa 14d
 import CnpjsPlataforma from "./CnpjsPlataforma"; // 14e
 import BetaPendentes from "./BetaPendentes"; // B2.0
 import CustoIa from "./CustoIa"; // B5.0
+import ItensMestre from "./ItensMestre"; // Q13
 import { PlanosPlataforma, ModulosEmpresa, AssinaturaEmpresa, PainelFinanceiro } from "./ModulosPlataforma"; // 18j · 18v · 18x
 
 const GRUPOS = [ // 14e.1
   ["GERAL", ["visao"]],
-  ["CADASTROS", ["aprovacoes", "transportadoras", "fornecedores"]],
+  ["CADASTROS", ["aprovacoes", "transportadoras", "fornecedores", "itens_mestre"]], // Q13
   ["PLANOS", ["financeiro", "planos"]], // 18j · 18x
   ["COMPLIANCE", ["cnpjs"]],
   ["BIBLIOTECAS", ["funcoes", "epi", "treinamentos", "inspecoes", "contratos"]],
@@ -417,6 +418,7 @@ export default function ConsolePlataforma() {
     { id: "aprovacoes", t: `✅ Aprovações${qtdPendentes ? ` (${qtdPendentes})` : ""}` },
     { id: "transportadoras", t: "🚚 Transportadoras" },
     { id: "fornecedores", t: "🔧 Fornecedores" },
+    { id: "itens_mestre", t: "🧩 Item mestre" }, // Q13
     { id: "funcoes", t: "📚 Funções" },
     { id: "epi", t: "🦺 Catálogo de EPI" },
     { id: "treinamentos", t: "🎓 Treinamentos" },
@@ -474,6 +476,7 @@ export default function ConsolePlataforma() {
         {aba === "financeiro" && <PainelFinanceiro token={token} chamar={chamar} C={C} card={card} btn={btn} atualizar={assDe} onEmpresa={(id) => { const e = (tenants || []).find((x) => String(x.id) === String(id)); if (e) setAssDe(e); }} />}{/* 18x */}
         {aba === "planos" && <PlanosPlataforma token={token} chamar={chamar} C={C} input={input} label={label} card={card} btn={btn} tag={tag} onAviso={setAviso} />}{/* 18j */}
         {aba === "fornecedores" && <Lista tipo="fornecedor" dados={forns} />}
+        {aba === "itens_mestre" && <ItensMestre token={token} chamar={chamar} C={C} input={input} card={card} btn={btn} tag={tag} onAviso={setAviso} />}{/* Q13 */}
         {aba === "custo_ia" && <CustoIa token={token} chamar={chamar} C={C} card={card} btn={btn} tag={tag} input={input} onAviso={setAviso} />}{/* B5.0 */}
         {aba === "beta" && <BetaPendentes token={token} chamar={chamar} C={C} card={card} btn={btn} tag={tag} onAviso={setAviso} />}{/* B2.0 */}
         {aba === "funcoes" && <BibliotecaFuncoes token={token} chamar={chamar} C={C} input={input} label={label} card={card} btn={btn} tag={tag} onAviso={setAviso} />}

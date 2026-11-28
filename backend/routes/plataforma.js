@@ -9,6 +9,8 @@
 //   GET  /transportadoras · /fornecedores   listas para consulta
 //   POST /transportadoras/:id/aprovar · /recusar { motivo } · DELETE /transportadoras/:id
 //   POST /fornecedores/:id/aprovar    · /recusar { motivo } · DELETE /fornecedores/:id
+//   Q13 🧩 GET /itens-mestre/resumo · GET /itens-mestre?busca= · GET/POST /itens-mestre/revisoes(/:id {acao juntar|separar})
+//        POST /itens-mestre/vincular-existentes { lote } · POST /fornecedores/:id/catalogo { produtos } (só global)
 //   GET/POST /biblioteca/funcoes · PUT/DELETE /biblioteca/funcoes/:id   (etapa 12d.0 — modelos de função)
 //   GET/POST /biblioteca/epi-tipos · PUT /biblioteca/epi-tipos/:id     (etapa 12d.1b — catálogo de EPI)
 //   GET/POST /biblioteca/treinamentos · PUT/DELETE /biblioteca/treinamentos/:id  (etapa 12e.2a — conteúdo + prova)
@@ -123,6 +125,25 @@ router.post('/fornecedores/:id/recusar', responder((req) => C.recusarFornecedor(
 router.delete('/fornecedores/:id', responder((req) => C.excluirFornecedor(req.params.id, req.plataformaAdmin)));
 
 // ─── Biblioteca de funções (etapa 12d.0) ──────────────────────────────────
+// Q13: 🧩 item padrão mestre — importar catálogo de fornecedor global, fila "possíveis iguais", ligar o que já existe
+const IM = require('../services/itemMestre');
+router.get('/itens-mestre/resumo', responder(() => IM.resumo()));
+router.get('/itens-mestre', responder((req) => IM.buscarMestres(req.query.busca)));
+router.get('/itens-mestre/revisoes', responder((req) => IM.listarRevisoes({ status: req.query.status || 'pendente' })));
+router.post('/itens-mestre/revisoes/:id', responder(async (req) => { const r = await IM.resolverRevisao(req.params.id, req.body?.acao, req.plataformaAdmin); if (!r.erro) await C.registrar(req.plataformaAdmin, `item_mestre_${req.body?.acao}`, 'item_mestre_revisao', req.params.id).catch(() => {}); return r; }));
+router.post('/itens-mestre/vincular-existentes', responder((req) => IM.vincularExistentes({ lote: req.body?.lote })));
+router.post('/fornecedores/:id/catalogo', responder(async (req) => {
+  const produtos = req.body?.produtos;
+  if (!Array.isArray(produtos) || !produtos.length) return { status: 400, erro: 'Nenhum produto enviado.' };
+  if (produtos.length > 20000) return { status: 400, erro: 'Lote grande demais (máximo 20000 linhas). Divida a planilha.' };
+  const f = await DB.selectOne('fornecedores', { id: req.params.id });
+  if (!f) return { status: 404, erro: 'Fornecedor não encontrado.' };
+  if (f.tipo !== 'global') return { status: 409, erro: 'Só fornecedor global tem catálogo importado pela plataforma. O fornecedor local sobe a própria lista no portal.' };
+  const r = await IM.gravarProdutos(DB, f.id, produtos);
+  await C.registrar(req.plataformaAdmin, 'catalogo_importar', 'fornecedor', f.id, { linhas: produtos.length, criados: r.criados, atualizados: r.atualizados, erros: r.erros, item_mestre: r.item_mestre }).catch(() => {});
+  return r;
+}));
+
 router.get('/biblioteca/funcoes', responder(() => F.bibliotecaConsole(supabase)));
 router.post('/biblioteca/funcoes', responder(async (req) => { const r = await F.criarModelo(supabase, req.body); if (!r.erro) await C.registrar(req.plataformaAdmin, 'funcao_criar', 'funcao', r.modelo.id, { nome: r.modelo.nome }).catch(() => {}); return r; }));
 router.put('/biblioteca/funcoes/:id', responder(async (req) => { const r = await F.editarModelo(supabase, req.params.id, req.body); if (!r.erro) await C.registrar(req.plataformaAdmin, 'funcao_editar', 'funcao', req.params.id, { versao_subiu: r.versao_subiu }).catch(() => {}); return r; }));

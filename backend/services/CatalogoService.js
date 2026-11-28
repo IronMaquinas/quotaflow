@@ -414,8 +414,13 @@ class CatalogoService {
       try {
         let novoItem = null;
         
-        // ✅ FUZZY MATCHING: Procura item similar PELO NOME
-        for (const itemExistente of itensExistentes) {
+        // Q13: 1º mesmo código (PN, só letras e números) · 2º mesmo nome pela chave padrão (sem acento, sem de/da/do,
+        // ordem indiferente — "ABC DA SILVA" = "abc silva") · 3º nome ≥90% parecido (como antes)
+        const IM = require('./itemMestre');
+        const pnCsv = IM.normalizarPn(itemCSV.codigo); const chaveCsv = IM.chaveNome(itemCSV.nome).chave;
+        if (pnCsv.length >= 3) novoItem = itensExistentes.find((x) => IM.normalizarPn(x.codigo) === pnCsv) || null;
+        if (!novoItem && chaveCsv) novoItem = itensExistentes.find((x) => IM.chaveNome(x.nome).chave === chaveCsv && !(pnCsv && IM.normalizarPn(x.codigo) && IM.normalizarPn(x.codigo) !== pnCsv)) || null;
+        if (!novoItem) for (const itemExistente of itensExistentes) {
           const similaridade = this.calcularSimilaridade(itemCSV.nome, itemExistente.nome);
           if (similaridade >= 90) {
             novoItem = itemExistente;
@@ -434,6 +439,7 @@ class CatalogoService {
             ano_fabricacao_inicio: itemCSV.ano_modelo ? parseInt(itemCSV.ano_modelo) : null,
           });
           itensAdicionados++;
+          if (novoItem) itensExistentes.push(novoItem);
         } else {
           itensVinculados++;
         }

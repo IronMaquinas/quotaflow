@@ -8,11 +8,16 @@
 // preço/dados; PN novo -> insere. Item que sumiu do CSV não é removido
 // automaticamente (decisão do usuário: fornecedor exclui manualmente se
 // interromper o fornecimento de um item — não é prioridade agora).
+//
+// Q13: depois do upsert, cada linha é ligada ao 🧩 item padrão mestre (services/itemMestre.js) — PN igual ou
+// nome igual pela chave padrão liga sozinho; nome só parecido vai para a fila do Console da Plataforma.
 
 const express = require('express');
 const router = express.Router();
 const { DB } = require('../db');
 const fornecedorMiddleware = require('../middleware/fornecedorMiddleware');
+const IM = require('../services/itemMestre'); // Q13: 🧩 item padrão mestre
+const ligarMestre = (p) => IM.vincular({ nome: p.nome_raw, pn: p.pn_raw, marca: p.marca, categoria: p.categoria, unidade: p.unidade }, { tabela: 'fornecedor_produtos', id: p.id }).catch((e) => console.error('⚠️ [item mestre]', e.message));
 
 // Réplica em JS da função SQL normalizar_pn(), pra decidir se uma linha
 // do CSV já existe (mesmo PN, escrito diferente) ANTES de tentar
@@ -20,18 +25,6 @@ const fornecedorMiddleware = require('../middleware/fornecedorMiddleware');
 // gerada no banco (upper + remove tudo que não é alfanumérico).
 function normalizarPn(txt) {
   return String(txt || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-}
-
-// Processa um chunk de linhas em paralelo (concorrência limitada, pra não
-// abrir centenas de conexões simultâneas num CSV grande).
-async function processarEmLotes(itens, tamanhoLote, fn) {
-  const resultados = [];
-  for (let i = 0; i < itens.length; i += tamanhoLote) {
-    const lote = itens.slice(i, i + tamanhoLote);
-    const resultadosLote = await Promise.all(lote.map(fn));
-    resultados.push(...resultadosLote);
-  }
-  return resultados;
 }
 
 // POST /api/fornecedor/produtos/upload
@@ -48,67 +41,7 @@ router.post('/produtos/upload', fornecedorMiddleware, async (req, res) => {
       return res.status(400).json({ erro: 'Lote grande demais (máximo 20000 linhas por upload). Divida o CSV em partes.' });
     }
 
-    const linhasComIndice = produtos.map((p, idx) => ({ ...p, _linha: idx + 1 }));
-
-    const resultados = await processarEmLotes(linhasComIndice, 20, async (item) => {
-      const { _linha, pn, nome, descricao, categoria, marca, preco_unitario, unidade } = item;
-
-      if (!nome || preco_unitario === undefined || preco_unitario === null || preco_unitario === '') {
-        return { linha: _linha, status: 'erro', motivo: 'nome e preco_unitario são obrigatórios' };
-      }
-      const preco = parseFloat(preco_unitario);
-      if (isNaN(preco) || preco <= 0) {
-        return { linha: _linha, status: 'erro', motivo: 'preco_unitario inválido' };
-      }
-
-      const pnNormalizado = normalizarPn(pn);
-      const valores = {
-        nome_raw: nome,
-        descricao_raw: descricao || null,
-        categoria: categoria || null,
-        marca: marca || null,
-        preco_unitario: preco,
-        unidade: unidade || null,
-        ativo: true,
-        atualizado_em: new Date()
-      };
-
-      try {
-        if (pnNormalizado) {
-          const existentes = await DB.select('fornecedor_produtos', {
-            fornecedor_id: fornecedorId,
-            pn_normalizado: pnNormalizado
-          });
-
-          if (existentes.length > 0) {
-            await DB.update('fornecedor_produtos', existentes[0].id, valores);
-            return { linha: _linha, status: 'atualizado', id: existentes[0].id };
-          }
-        }
-
-        const novo = await DB.insert('fornecedor_produtos', {
-          fornecedor_id: fornecedorId,
-          pn_raw: pn || null,
-          ...valores
-        });
-        return { linha: _linha, status: 'criado', id: novo.id };
-      } catch (err) {
-        return { linha: _linha, status: 'erro', motivo: err.message };
-      }
-    });
-
-    const criados = resultados.filter(r => r.status === 'criado').length;
-    const atualizados = resultados.filter(r => r.status === 'atualizado').length;
-    const erros = resultados.filter(r => r.status === 'erro');
-
-    res.json({
-      ok: true,
-      total_enviado: produtos.length,
-      criados,
-      atualizados,
-      erros: erros.length,
-      detalhe_erros: erros
-    });
+    res.json(await IM.gravarProdutos(DB, fornecedorId, produtos)); // Q13: upsert por PN + 🧩 item mestre
   } catch (err) {
     console.error('❌ Erro no upload de produtos:', err.message);
     res.status(500).json({ erro: err.message });
@@ -168,6 +101,7 @@ router.post('/produtos', fornecedorMiddleware, async (req, res) => {
       ativo: true,
       atualizado_em: new Date()
     });
+    await ligarMestre(novo);
     res.status(201).json(novo);
   } catch (err) {
     console.error('❌ Erro ao criar produto:', err.message);
@@ -225,6 +159,7 @@ router.put('/produtos/:id', fornecedorMiddleware, async (req, res) => {
       unidade: unidade || null,
       atualizado_em: new Date()
     });
+    if (atualizado && (!existente.item_mestre_id || IM.chaveNome(existente.nome_raw).chave !== IM.chaveNome(nome).chave || IM.normalizarPn(existente.pn_raw) !== pnNormalizado)) await ligarMestre(atualizado);
     res.json(atualizado);
   } catch (err) {
     console.error('❌ Erro ao editar produto:', err.message);

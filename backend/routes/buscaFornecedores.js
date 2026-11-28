@@ -12,6 +12,7 @@ const express = require('express');
 const router = express.Router();
 const { DB, supabase } = require('../db');
 const { mapaFornecedoresDoTenant } = require('../services/fornecedoresVisiveis');
+const IM = require('../services/itemMestre'); // Q13
 
 // GET /api/busca-fornecedores/:catalogoItemId?limit=3
 router.get('/:catalogoItemId', async (req, res) => {
@@ -49,14 +50,20 @@ router.get('/:catalogoItemId', async (req, res) => {
 
     const { error } = rpc;
     if (error) throw new Error(error.message);
-    const data = (rpc.data || [])
-      .filter(r => visiveis[String(r.fornecedor_id)])
-      .slice(0, limite);
+    // Q13: 🧩 primeiro o item padrão mestre (mesmo item em todos os fornecedores); a função SQL fica de reserva.
+    let doMestre = { item_mestre_id: null, ofertas: [] };
+    try { doMestre = await IM.ofertas({ catItem: item, visiveis }); } catch (e) { console.error('⚠️ [busca] item mestre:', e.message); }
+    const jaTem = new Set(doMestre.ofertas.map((o) => String(o.fornecedor_produto_id)));
+    const data = [
+      ...doMestre.ofertas.map((o) => ({ ...o, nome_raw: o.nome_ofertado, confianca: 1 })),
+      ...(rpc.data || []).filter(r => visiveis[String(r.fornecedor_id)] && !jaTem.has(String(r.fornecedor_produto_id))),
+    ].slice(0, limite);
 
     res.json({
       catalogo_item_id: item.id,
       nome: item.nome,
       codigo: item.codigo,
+      item_mestre_id: doMestre.item_mestre_id,
       resultados: data.map(r => ({
         fornecedor_produto_id: r.fornecedor_produto_id,
         fornecedor_id: r.fornecedor_id,
@@ -64,7 +71,7 @@ router.get('/:catalogoItemId', async (req, res) => {
         nome_ofertado: r.nome_raw,
         preco_unitario: parseFloat(r.preco_unitario),
         unidade: r.unidade,
-        tipo_match: r.tipo_match, // 'pn' = confirmado pelo código, 'descricao' = sugestão a confirmar
+        tipo_match: r.tipo_match, // 'mestre' = mesmo item padrão (Q13), 'pn' = confirmado pelo código, 'descricao' = sugestão a confirmar
         confianca: parseFloat(r.confianca)
       }))
     });
