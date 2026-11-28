@@ -318,6 +318,8 @@ if (process.env.CRON_INTERNO === '1') {
     require('./services/medicoes').envioAutomatico(require('./db').supabase).catch(console.error);
     // etapa 18g.2d: ⏰ tarefa fiscal com prazo vencido → e-mail ao gestor e ao fiscal
     require('./services/tarefasFiscais').avisosPrazoVencido(require('./db').supabase).then((r) => console.log('[CRON] Prazo fiscal vencido:', JSON.stringify(r))).catch(console.error);
+    // Q4: ⏰ não conformidade — ação do plano vencida → responsável; fornecedor sem resposta há 7+ dias → comprador
+    require('./services/ncFornecedor').avisosDiarios(require('./db').supabase).then((r) => { if (r.planos || r.semResposta) console.log('[CRON] NC:', JSON.stringify(r)); }).catch(console.error);
   }, { timezone: 'America/Sao_Paulo' });
 }
 

@@ -15,6 +15,14 @@ const express = require('express');
 const router = express.Router();
 const { DB, supabase } = require('../db');
 const fornecedorMiddleware = require('../middleware/fornecedorMiddleware');
+const NCF = require('../services/ncFornecedor'); // Q4: 🔔 ao comprador
+
+// Q4: NC que o fornecedor ainda não recebeu (nao_enviado) é invisível também para mensagem/anexo — e NC encerrada não recebe mais nada
+function travaPortal(nc, res) {
+  if (['resolvida', 'cancelada'].includes(nc.status)) { res.status(409).json({ erro: 'NC já encerrada — não aceita mais mensagens nem anexos' }); return true; }
+  if (!STATUS_VISIVEIS.includes(nc.fornecedor_tratativa_status)) { res.status(404).json({ erro: 'NC não encontrada' }); return true; }
+  return false;
+}
 
 const BUCKET_NC_EVIDENCIAS = 'nfe-xmls'; // reusa o mesmo bucket (ou cria 'nc-evidencias')
 
@@ -336,6 +344,7 @@ router.post('/:ncId/mensagem', fornecedorMiddleware, async (req, res) => {
     if (String(nc.fornecedor_id) !== String(req.fornecedorId)) {
       return res.status(403).json({ erro: 'Acesso negado' });
     }
+    if (travaPortal(nc, res)) return; // Q4
 
     const forn = await DB.selectOne('fornecedores', { id: req.fornecedorId }, null);
     const fornUser = req.userId
@@ -378,6 +387,8 @@ router.post('/:ncId/mensagem', fornecedorMiddleware, async (req, res) => {
     } catch (mailErr) {
       console.warn('⚠ Falha ao notificar comprador:', mailErr.message);
     }
+
+    await NCF.avisarComprador(nc.tenant_id, nc, { titulo: `💬 ${nc.numero_nc || 'NC'}: mensagem do fornecedor`, texto: `${forn?.nome || 'Fornecedor'}: ${descricao.trim().slice(0, 120)}`, chave: `nc:${nc.id}:msg` }, null); // Q4
 
     res.status(201).json({ ok: true, evento });
   } catch (err) {
@@ -422,6 +433,7 @@ router.post('/:ncId/anexo', fornecedorMiddleware, async (req, res) => {
     if (String(nc.fornecedor_id) !== String(req.fornecedorId)) {
       return res.status(403).json({ erro: 'Acesso negado' });
     }
+    if (travaPortal(nc, res)) return; // Q4
 
     // Upload pro Supabase Storage
     const path = `tenant-${nc.tenant_id}/nc-${ncId}/${Date.now()}-${arquivo.name}`;
@@ -502,12 +514,16 @@ router.put('/:ncId/responder', fornecedorMiddleware, async (req, res) => {
       return res.status(403).json({ erro: 'Acesso negado' });
     }
     if (['resolvida', 'cancelada'].includes(nc.status)) {
-      return res.status(400).json({ erro: 'NC já encerrada — não aceita mais respostas' });
+      return res.status(409).json({ erro: 'NC já encerrada — não aceita mais respostas' });
     }
     // M4.2: só pode responder se já visualizou (ou mais adiante).
     // Não faz sentido responder antes de enviar/visualizar.
-    if (['nao_enviado'].includes(nc.fornecedor_tratativa_status)) {
-      return res.status(400).json({ erro: 'NC ainda não foi enviada a você' });
+    if (['nao_enviado'].includes(nc.fornecedor_tratativa_status) || !STATUS_VISIVEIS.includes(nc.fornecedor_tratativa_status)) {
+      return res.status(404).json({ erro: 'NC não encontrada' });
+    }
+    // Q4: já respondeu — aguarde o comprador (resolvida/contestada só mudam pelo comprador ou na devolução)
+    if (!['enviado', 'visualizado', 'devolvida'].includes(nc.fornecedor_tratativa_status)) {
+      return res.status(409).json({ erro: 'Você já respondeu esta NC — aguarde a análise do comprador' });
     }
 
     const forn = await DB.selectOne('fornecedores', { id: req.fornecedorId }, null);
@@ -596,6 +612,8 @@ router.put('/:ncId/responder', fornecedorMiddleware, async (req, res) => {
       console.warn('⚠ Falha ao notificar comprador:', mailErr.message);
     }
 
+    await NCF.avisarComprador(nc.tenant_id, nc, { titulo: resposta === 'contestada' ? `⚖️ ${nc.numero_nc || 'NC'} contestada pelo fornecedor` : `🎯 ${nc.numero_nc || 'NC'}: fornecedor resolveu — validar`, texto: `${forn?.nome || 'Fornecedor'}${sufixoResolucao}${observacao ? ` — ${String(observacao).slice(0, 100)}` : ''}`, chave: `nc:${nc.id}:resp` }, null); // Q4
+
     res.json({ ok: true, fornecedor_tratativa_status: resposta });
   } catch (err) {
     console.error('❌ Erro em /responder:', err.message);
@@ -631,7 +649,7 @@ router.post('/:ncId/reenviar', fornecedorMiddleware, async (req, res) => {
       return res.status(403).json({ erro: 'Acesso negado' });
     }
     if (nc.fornecedor_tratativa_status !== 'devolvida') {
-      return res.status(400).json({
+      return res.status(409).json({
         erro: `NC não está devolvida (status: ${nc.fornecedor_tratativa_status || '—'})`,
       });
     }
@@ -698,6 +716,8 @@ router.post('/:ncId/reenviar', fornecedorMiddleware, async (req, res) => {
     } catch (mailErr) {
       console.warn('⚠ Falha ao notificar comprador (reenvio):', mailErr.message);
     }
+
+    await NCF.avisarComprador(nc.tenant_id, nc, { titulo: `🎯 ${nc.numero_nc || 'NC'}: fornecedor reenviou a resolução — validar`, texto: `${forn?.nome || 'Fornecedor'} (${rotulosResolucao[tipo_resolucao] || tipo_resolucao})`, chave: `nc:${nc.id}:resp` }, null); // Q4
 
     res.json({ ok: true, fornecedor_tratativa_status: 'resolvida_fornecedor' });
   } catch (err) {

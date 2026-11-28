@@ -21,6 +21,7 @@ const { DB } = require('../db');
 const { fornecedorDoTenant } = require('../services/fornecedoresVisiveis'); // fornecedores locais do tenant + globais
 const tenantMiddleware = require('../middleware/tenantMiddleware');
 const { notificarFornecedorNC } = require('../services/NCService');
+const NCF = require('../services/ncFornecedor'); // Q4: avisos do fluxo, estoque na resolução do fornecedor
 
 // ─────────────────────────────────────────────────────────────────────────
 // HELPERS
@@ -636,7 +637,7 @@ router.put('/:id/status', tenantMiddleware, async (req, res) => {
     if (!nc) return res.status(404).json({ erro: "NC não encontrada" });
 
     if (nc.status === status) {
-      return res.status(400).json({ erro: `NC já está com status "${status}"` });
+      return res.status(409).json({ erro: `NC já está com status "${status}"` });
     }
 
     const upd = { status, atualizado_em: new Date().toISOString() };
@@ -667,9 +668,26 @@ router.put('/:id/status', tenantMiddleware, async (req, res) => {
       }
     }
 
+    // Q4: NC que retém material não pode "sumir" sem decidir o material
+    let liberar = null;
+    if (NCF.reteMaterial(nc) && !NCF.ENCERRADAS.includes(nc.status)) {
+      if (status === "resolvida") {
+        if (!nc.disposicao || nc.disposicao === "pendente") return res.status(409).json({ erro: "Esta NC retém material. Defina a disposição (uso como está, retrabalho, devolução ou descarte) antes de resolver — ela decide o que acontece com o estoque." });
+        liberar = nc.disposicao;
+      } else if (status === "cancelada" && !(await outraNCRetendo(tenantId, nc))) {
+        liberar = "uso_como_esta"; // NC indevida → o material retido no recebimento é liberado
+      }
+      if (liberar) {
+        const RecOV = require("../services/recebimentoOV");
+        const pl = await RecOV.planoEstoqueNC(DB, tenantId, { ...nc, disposicao: liberar });
+        if (pl?.erro) return res.status(409).json({ erro: pl.erro });
+      }
+    }
+
     await DB.update("nao_conformidades", id, upd, tenantId);
 
     const u = await usuarioAtual(req, tenantId);
+    const movStatus = liberar ? (await moverEstoqueNC(tenantId, nc, liberar, u)).mov : null; // Q4
     const desc = status === "resolvida"
       ? `NC resolvida: ${solucao_aplicada.trim()}`
       : status === "cancelada"
@@ -683,7 +701,7 @@ router.put('/:id/status', tenantMiddleware, async (req, res) => {
     );
 
     const atualizada = await DB.selectOne("nao_conformidades", { id }, tenantId);
-    res.json({ ok: true, nc: atualizada, mensagem: `NC agora está ${status}` });
+    res.json({ ok: true, nc: atualizada, estoque: movStatus, mensagem: `NC agora está ${status}${movStatus ? `. ${movStatus.texto}` : ""}` });
   } catch (err) {
     console.error("❌ Erro ao alterar status da NC:", err.message);
     res.status(500).json({ erro: err.message });
@@ -762,6 +780,8 @@ router.post('/:id/plano-acao', tenantMiddleware, async (req, res) => {
       { plano_acao_id: item.id, responsavel_nome },
       u
     );
+
+    if (responsavel_id) await NCF.avisarNC(tenantId, nc, { ids: [responsavel_id], titulo: `📋 Ação da ${nc.numero_nc || "NC"} para você`, texto: `${acao.trim().slice(0, 100)} — prazo ${String(prazo).slice(0, 10).split("-").reverse().join("/")}`, chave: `ncplano:${item?.id}:novo` }, u); // Q4
 
     res.status(201).json({ ok: true, plano_acao: item });
   } catch (err) {
@@ -1038,15 +1058,59 @@ router.put('/:id/transferir', tenantMiddleware, async (req, res) => {
 // No MVP, "qualidade" é mapeado pra gestor/admin. Quando virarmos SaaS
 // maior, "qualidade" vira papel próprio.
 // ─────────────────────────────────────────────────────────────────────────
+// Q4: multi-perfil — devolve TODOS os perfis do usuário (usuarios.perfil, usuarios.perfis e usuario_perfis)
 async function perfilDoUsuario(req, tenantId) {
   try {
     const u = await DB.selectOne("usuarios", { id: req.userId, tenant_id: tenantId }, tenantId);
-    return u?.perfil || null;
-  } catch (_) { return null; }
+    const lista = [u?.perfil, ...(Array.isArray(u?.perfis) ? u.perfis : [])];
+    try { const { data } = await require("../db").supabase.from("usuario_perfis").select("*").eq("usuario_id", req.userId); for (const x of data || []) lista.push(x.perfil_codigo); } catch (_) { /* sem a tabela */ } // a tabela não tem tenant_id
+    return [...new Set(lista.filter(Boolean))];
+  } catch (_) { return []; }
 }
+const temPerfil = (perfis, permitidos) => (perfis || []).some((p) => permitidos.includes(p));
 
-function podeDirecionar(perfil) {
-  return ["gestor", "admin"].includes(perfil);
+function podeDirecionar(perfis) {
+  return temPerfil(perfis, ["gestor", "admin"]);
+}
+// Q4: tratar a resposta do fornecedor (validar, contestação, devolver) — comprador, qualidade, gestor ou admin
+const PERFIS_TRATATIVA = ["gestor", "admin", "comprador", "qualidade"];
+async function exigirTratativa(req, res, tenantId) {
+  const perfis = await perfilDoUsuario(req, tenantId);
+  if (temPerfil(perfis, PERFIS_TRATATIVA)) return true;
+  res.status(403).json({ erro: `Apenas ${PERFIS_TRATATIVA.join(", ")} podem tratar a resposta do fornecedor` });
+  return false;
+}
+// Q4: outra NC em aberto segurando o mesmo item do recebimento? então o material continua retido
+async function outraNCRetendo(tenantId, nc) {
+  if (!nc.ordem_venda_id) return false;
+  const todas = await DB.select("nao_conformidades", { ordem_venda_id: nc.ordem_venda_id, tenant_id: tenantId }, tenantId).catch(() => []);
+  return (todas || []).some((o) => String(o.id) !== String(nc.id) && !["resolvida", "cancelada"].includes(o.status)
+    && (nc.ordem_venda_item_id == null || o.ordem_venda_item_id == null || String(o.ordem_venda_item_id) === String(nc.ordem_venda_item_id)));
+}
+// Q4: aplica o efeito no estoque com uma disposição (a da NC, a da resolução do fornecedor, ou "uso como está" ao liberar)
+async function moverEstoqueNC(tenantId, nc, disposicao, u) {
+  const RecOV = require("../services/recebimentoOV");
+  const alvo = { ...nc, disposicao };
+  const plano = await RecOV.planoEstoqueNC(DB, tenantId, alvo);
+  if (plano?.erro) return { erro: plano.erro };
+  const mov = await RecOV.executarEstoqueNC(DB, tenantId, alvo, plano, u);
+  if (mov) await registrarEventoNC(tenantId, nc.id, "estoque", `📦 ${mov.texto}`, mov, u);
+  return { mov };
+}
+// Q4: e-mail ao fornecedor sobre uma decisão do comprador (mesmo modelo da devolução)
+async function emailFornecedorNC(tenantId, nc, { acao, motivo, assunto }) {
+  try {
+    const fornecedor = nc.fornecedor_id ? await fornecedorDoTenant(DB, tenantId, nc.fornecedor_id) : null;
+    if (!fornecedor?.email) return;
+    const { enviarEmailCotacao } = require('../services/emailService');
+    const { corpoParaFornecedor } = require('../services/NCEmailTemplates');
+    const ov = nc.ordem_venda_id ? await DB.selectOne('ordens_venda', { id: nc.ordem_venda_id, tenant_id: tenantId }, tenantId) : null;
+    const tenant = await DB.selectOne('tenants', { id: nc.tenant_id }, null).catch(() => null);
+    const itemConsumo = nc.item_catalogo_id ? await DB.selectOne('itens_consumo', { catalogo_item_id: nc.item_catalogo_id, tenant_id: tenantId }, tenantId) : null;
+    const baseUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    const corpo = corpoParaFornecedor({ nc, ov, fornecedor, tenant, itemNome: itemConsumo?.nome || null, sku: itemConsumo?.sku || null, acao, motivo, linkPortal: `${baseUrl}/#portal` });
+    await enviarEmailCotacao(fornecedor.email, `${nc.numero_nc} — ${assunto}`, corpo);
+  } catch (e) { console.warn('⚠ Falha ao notificar fornecedor:', e.message); }
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -1094,6 +1158,8 @@ router.put('/:id/direcionar', tenantMiddleware, async (req, res) => {
       u
     );
 
+    if (responsavel_id) await NCF.avisarNC(tenantId, nc, { ids: [responsavel_id], titulo: `⚠️ ${nc.numero_nc || "NC"} direcionada para você`, texto: `Área: ${area_responsavel} — defina a disposição e o executante`, chave: `nc:${id}:resp` }, u); // Q4
+
     const atualizada = await DB.selectOne("nao_conformidades", { id }, tenantId);
     res.json({ ok: true, nc: atualizada, mensagem: `NC direcionada para ${area_responsavel}` });
   } catch (err) {
@@ -1132,7 +1198,7 @@ router.put('/:id/registrar-disposicao', tenantMiddleware, async (req, res) => {
     const nc = await DB.selectOne("nao_conformidades", { id, tenant_id: tenantId }, tenantId);
     if (!nc) return res.status(404).json({ erro: "NC não encontrada" });
     if (nc.status !== "em_analise") {
-      return res.status(400).json({ erro: `NC está "${nc.status}" — só é possível registrar disposição em "em_analise"` });
+      return res.status(409).json({ erro: `NC está "${nc.status}" — só é possível registrar disposição em "em_analise"` });
     }
 
     // Validação de permissão: quem registra tem que ser o responsável atual,
@@ -1170,6 +1236,8 @@ router.put('/:id/registrar-disposicao', tenantMiddleware, async (req, res) => {
       u
     );
 
+    await NCF.avisarNC(tenantId, nc, { ids: [executante_id], titulo: `🛠 ${nc.numero_nc || "NC"}: ação para você`, texto: acao_corretiva.trim().slice(0, 140), chave: `nc:${id}:exec` }, u); // Q4
+
     const atualizada = await DB.selectOne("nao_conformidades", { id }, tenantId);
     res.json({ ok: true, nc: atualizada, mensagem: "Disposição registrada" });
   } catch (err) {
@@ -1194,7 +1262,7 @@ router.put('/:id/devolver-validacao', tenantMiddleware, async (req, res) => {
     const nc = await DB.selectOne("nao_conformidades", { id, tenant_id: tenantId }, tenantId);
     if (!nc) return res.status(404).json({ erro: "NC não encontrada" });
     if (nc.status !== "em_execucao") {
-      return res.status(400).json({ erro: `NC está "${nc.status}" — só é possível devolver em "em_execucao"` });
+      return res.status(409).json({ erro: `NC está "${nc.status}" — só é possível devolver em "em_execucao"` });
     }
 
     const perfil = await perfilDoUsuario(req, tenantId);
@@ -1219,6 +1287,8 @@ router.put('/:id/devolver-validacao', tenantMiddleware, async (req, res) => {
       { observacao: observacao || null },
       u
     );
+
+    await NCF.avisarNC(tenantId, nc, { perfis: ["qualidade", "gestor"], titulo: `✔️ ${nc.numero_nc || "NC"} pronta para validar`, texto: `${u.nome || "Executante"} concluiu a ação${observacao ? ` — ${String(observacao).slice(0, 100)}` : ""}`, chave: `nc:${id}:val` }, u); // Q4
 
     const atualizada = await DB.selectOne("nao_conformidades", { id }, tenantId);
     res.json({ ok: true, nc: atualizada, mensagem: "Devolvida para validação da qualidade" });
@@ -1252,7 +1322,7 @@ router.put('/:id/encerrar', tenantMiddleware, async (req, res) => {
     const nc = await DB.selectOne("nao_conformidades", { id, tenant_id: tenantId }, tenantId);
     if (!nc) return res.status(404).json({ erro: "NC não encontrada" });
     if (nc.status !== "aguardando_validacao") {
-      return res.status(400).json({ erro: `NC está "${nc.status}" — só é possível encerrar em "aguardando_validacao"` });
+      return res.status(409).json({ erro: `NC está "${nc.status}" — só é possível encerrar em "aguardando_validacao"` });
     }
     // Q2: a decisão sobre o material mexe no estoque — confere ANTES de encerrar (ex.: saldo para dar baixa)
     const RecOV = require("../services/recebimentoOV");
@@ -1317,9 +1387,9 @@ router.post('/:id/notificar-fornecedor', tenantMiddleware, async (req, res) => {
 
     const perfil = await perfilDoUsuario(req, tenantId);
     const perfisPermitidos = ['gestor', 'admin', 'comprador'];
-    if (!perfisPermitidos.includes(perfil)) {
+    if (!temPerfil(perfil, perfisPermitidos)) {
       return res.status(403).json({
-        erro: `Apenas ${perfisPermitidos.join(', ')} podem notificar o fornecedor (seu perfil: ${perfil || '—'})`
+        erro: `Apenas ${perfisPermitidos.join(', ')} podem notificar o fornecedor (seu perfil: ${perfil.join(', ') || '—'})`
       });
     }
 
@@ -1362,12 +1432,24 @@ router.post('/:id/validar-resolucao-fornecedor', tenantMiddleware, async (req, r
   const { observacao } = req.body;
 
   try {
+    if (!(await exigirTratativa(req, res, tenantId))) return; // Q4
     const nc = await DB.selectOne('nao_conformidades', { id, tenant_id: tenantId }, tenantId);
     if (!nc) return res.status(404).json({ erro: 'NC não encontrada' });
     if (nc.fornecedor_tratativa_status !== 'resolvida_fornecedor') {
-      return res.status(400).json({
+      return res.status(409).json({
         erro: `NC não está aguardando validação de resolução (status atual: ${nc.fornecedor_tratativa_status || '—'})`
       });
+    }
+    // Q4: a resolução do fornecedor decide o material retido (fica conosco → entra; volta a ele → OC aguarda reposição)
+    const dispValidas = ['devolucao', 'retrabalho', 'descarte', 'uso_como_esta'];
+    const dispBody = dispValidas.includes(req.body?.disposicao) ? req.body.disposicao : null;
+    const dispFinal = dispBody || (nc.disposicao && nc.disposicao !== 'pendente' ? nc.disposicao : NCF.disposicaoDaResolucao(nc.tipo_resolucao));
+    if (NCF.reteMaterial(nc) && !dispFinal) {
+      return res.status(409).json({ codigo: 'nc_disposicao', erro: 'A resolução do fornecedor não diz o que fazer com o material retido. Escolha a disposição (uso como está, devolução ou descarte) para validar.' });
+    }
+    if (NCF.reteMaterial(nc)) {
+      const pl = await require('../services/recebimentoOV').planoEstoqueNC(DB, tenantId, { ...nc, disposicao: dispFinal });
+      if (pl?.erro) return res.status(409).json({ erro: pl.erro });
     }
 
     const u = await usuarioAtual(req, tenantId);
@@ -1379,6 +1461,7 @@ router.post('/:id/validar-resolucao-fornecedor', tenantMiddleware, async (req, r
       status: 'resolvida',
       fornecedor_tratativa_status: null,
       solucao_aplicada: observacao?.trim() || 'Resolução aceita do fornecedor',
+      ...(dispFinal ? { disposicao: dispFinal } : {}), // Q4
       resolvida_em: new Date().toISOString(),
       resolvida_por: u.id,
       resolvida_por_nome: u.nome,
@@ -1395,7 +1478,10 @@ router.post('/:id/validar-resolucao-fornecedor', tenantMiddleware, async (req, r
       u
     );
 
-    return res.json({ ok: true, mensagem: 'Resolução validada — NC encerrada' });
+    const movVal = NCF.reteMaterial(nc) ? (await moverEstoqueNC(tenantId, nc, dispFinal, u)).mov : null; // Q4
+    await emailFornecedorNC(tenantId, nc, { acao: 'resolução validada — NC encerrada', motivo: observacao?.trim() || null, assunto: 'resolução validada' }); // Q4
+
+    return res.json({ ok: true, estoque: movVal, mensagem: `Resolução validada — NC encerrada${movVal ? `. ${movVal.texto}` : ''}` });
   } catch (err) {
     console.error('❌ Erro ao validar resolução do fornecedor:', err.message);
     return res.status(500).json({ erro: err.message });
@@ -1410,13 +1496,16 @@ router.post('/:id/aceitar-contestacao', tenantMiddleware, async (req, res) => {
   const { observacao } = req.body;
 
   try {
+    if (!(await exigirTratativa(req, res, tenantId))) return; // Q4
     const nc = await DB.selectOne('nao_conformidades', { id, tenant_id: tenantId }, tenantId);
     if (!nc) return res.status(404).json({ erro: 'NC não encontrada' });
     if (nc.fornecedor_tratativa_status !== 'contestada') {
-      return res.status(400).json({
+      return res.status(409).json({
         erro: `NC não está com contestação pendente (status atual: ${nc.fornecedor_tratativa_status || '—'})`
       });
     }
+    // Q4: contestação aceita = o material estava conforme → libera o que ficou retido no recebimento
+    const liberarCont = NCF.reteMaterial(nc) && !(await outraNCRetendo(tenantId, nc));
 
     const u = await usuarioAtual(req, tenantId);
     const motivoFinal = `Contestação do fornecedor aceita${observacao ? `: ${observacao}` : ''}`;
@@ -1437,7 +1526,10 @@ router.post('/:id/aceitar-contestacao', tenantMiddleware, async (req, res) => {
       u
     );
 
-    return res.json({ ok: true, mensagem: 'Contestação aceita — NC cancelada' });
+    const movCont = liberarCont ? (await moverEstoqueNC(tenantId, nc, 'uso_como_esta', u)).mov : null; // Q4
+    await emailFornecedorNC(tenantId, nc, { acao: 'contestação aceita — NC cancelada', motivo: observacao?.trim() || null, assunto: 'contestação aceita' }); // Q4
+
+    return res.json({ ok: true, estoque: movCont, mensagem: `Contestação aceita — NC cancelada${movCont ? `. ${movCont.texto}` : ''}` });
   } catch (err) {
     console.error('❌ Erro ao aceitar contestação:', err.message);
     return res.status(500).json({ erro: err.message });
@@ -1456,10 +1548,11 @@ router.post('/:id/rejeitar-contestacao', tenantMiddleware, async (req, res) => {
       return res.status(400).json({ erro: 'Justificativa é obrigatória ao rejeitar a contestação' });
     }
 
+    if (!(await exigirTratativa(req, res, tenantId))) return; // Q4
     const nc = await DB.selectOne('nao_conformidades', { id, tenant_id: tenantId }, tenantId);
     if (!nc) return res.status(404).json({ erro: 'NC não encontrada' });
     if (nc.fornecedor_tratativa_status !== 'contestada') {
-      return res.status(400).json({
+      return res.status(409).json({
         erro: `NC não está com contestação pendente (status atual: ${nc.fornecedor_tratativa_status || '—'})`
       });
     }
@@ -1475,10 +1568,12 @@ router.post('/:id/rejeitar-contestacao', tenantMiddleware, async (req, res) => {
       tenantId, id, 'contestacao_rejeitada',
       `Contestação rejeitada pelo comprador: ${observacao.trim()}`,
       { observacao: observacao.trim() },
-      u
+      u,
+      { visivel_fornecedor: true, autor_tipo: 'comprador' } // Q4: o fornecedor precisa ver por que a contestação caiu
     );
+    await emailFornecedorNC(tenantId, nc, { acao: 'contestação rejeitada — a NC continua com você', motivo: observacao.trim(), assunto: 'contestação rejeitada' }); // Q4
 
-    return res.json({ ok: true, mensagem: 'Contestação rejeitada — NC segue em tratativa interna' });
+    return res.json({ ok: true, mensagem: 'Contestação rejeitada — o fornecedor foi avisado e a NC volta para ele' });
   } catch (err) {
     console.error('❌ Erro ao rejeitar contestação:', err.message);
     return res.status(500).json({ erro: err.message });
@@ -1502,12 +1597,13 @@ router.post('/:id/devolver-fornecedor', tenantMiddleware, async (req, res) => {
       return res.status(400).json({ erro: 'Motivo é obrigatório ao devolver para o fornecedor' });
     }
 
+    if (!(await exigirTratativa(req, res, tenantId))) return; // Q4
     const nc = await DB.selectOne('nao_conformidades', { id, tenant_id: tenantId }, tenantId);
     if (!nc) return res.status(404).json({ erro: 'NC não encontrada' });
 
     const statusDevolvivel = ['resolvida_fornecedor', 'contestada'];
     if (!statusDevolvivel.includes(nc.fornecedor_tratativa_status)) {
-      return res.status(400).json({
+      return res.status(409).json({
         erro: `NC não está aguardando ação sua (status: ${nc.fornecedor_tratativa_status || '—'})`,
       });
     }
@@ -1520,7 +1616,7 @@ router.post('/:id/devolver-fornecedor', tenantMiddleware, async (req, res) => {
     // — o time humano precisa conversar fora do sistema.
     const RODADAS_MAX = 5;
     if (rodadaAtual >= RODADAS_MAX) {
-      return res.status(400).json({
+      return res.status(409).json({
         erro: `Limite de ${RODADAS_MAX} devoluções atingido. Encaminhe para validação final ou cancelamento.`,
       });
     }
@@ -1613,7 +1709,7 @@ router.post('/:id/marcar-interna', tenantMiddleware, async (req, res) => {
       return res.status(400).json({ erro: 'NC já está marcada como interna' });
     }
     if (['resolvida', 'cancelada'].includes(nc.status)) {
-      return res.status(400).json({ erro: 'NC já encerrada — não pode mais mudar escopo' });
+      return res.status(409).json({ erro: 'NC já encerrada — não pode mais mudar escopo' });
     }
 
     const u = await usuarioAtual(req, tenantId);
@@ -1818,9 +1914,9 @@ router.post('/:id/editar-item-avulso', tenantMiddleware, async (req, res) => {
 
     const perfil = await perfilDoUsuario(req, tenantId);
     const perfisPermitidos = ['qualidade', 'admin', 'gestor'];
-    if (!perfisPermitidos.includes(perfil)) {
+    if (!temPerfil(perfil, perfisPermitidos)) {
       return res.status(403).json({
-        erro: `Apenas ${perfisPermitidos.join(', ')} podem editar o item (seu perfil: ${perfil || '—'})`
+        erro: `Apenas ${perfisPermitidos.join(', ')} podem editar o item (seu perfil: ${perfil.join(', ') || '—'})`
       });
     }
 

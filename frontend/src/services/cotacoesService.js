@@ -230,14 +230,14 @@ export const cotacoesService = {
     return response.json();
   },
 
-  async emitirOCs(accessToken, cotacaoId, selecoes, liberacoes_cnpj = null) {
+  async emitirOCs(accessToken, cotacaoId, selecoes, liberacoes_cnpj = null, liberacoes_nc = null) {
     const response = await fetch(`${API_URL}/cotacoes/${cotacaoId}/emitir-ocs`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${accessToken}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ selecoes, ...(liberacoes_cnpj ? { liberacoes_cnpj } : {}) }), // 14e
+      body: JSON.stringify({ selecoes, ...(liberacoes_cnpj ? { liberacoes_cnpj } : {}), ...(liberacoes_nc ? { liberacoes_nc } : {}) }), // 14e · Q4: ciência de NC aberta
     });
     if (!response.ok) {
       const erro = await response.json();

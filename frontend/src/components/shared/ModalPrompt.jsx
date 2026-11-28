@@ -23,6 +23,7 @@ export default function ModalPrompt({
   obrigatorio = false, valor = '', onChange, onConfirmar, onCancelar,
   salvando = false, C, s, confirmarTexto = 'Confirmar', corBotao,
   erro,  // M4.4-etapa-10b: mensagem de erro exibida dentro do modal
+  children, bloqueado = false, // Q4: campos extras acima do texto (ex.: disposição) e trava do confirmar
 }) {
   const inputRef = useRef(null);
 
@@ -42,7 +43,7 @@ export default function ModalPrompt({
   if (!aberto) return null;
 
   const cor = corBotao || C.accent || '#3b82f6';
-  const disabled = salvando || (obrigatorio && !String(valor || '').trim());
+  const disabled = salvando || bloqueado || (obrigatorio && !String(valor || '').trim());
 
   return (
     <div
@@ -64,6 +65,7 @@ export default function ModalPrompt({
           </div>
         )}
 
+        {children}
         <label style={{ ...s.label, fontSize: 11, color: C.muted }}>{label}</label>
         <textarea
           ref={inputRef}

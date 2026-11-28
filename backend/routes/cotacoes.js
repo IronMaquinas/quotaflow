@@ -3104,7 +3104,9 @@ router.get('/:cotacaoId/monitorar', tenantMiddleware, async (req, res) => {
         respondidos: respondidos,
         pendentes: pendentes
       },
-      melhorProposta
+      melhorProposta,
+      // Q4: { [fornecedor_id]: ['NC-2026-0003', …] } — aviso ⚠️ ao lado do fornecedor; a OC pede ciência
+      ncs_abertas: await (async () => { try { const m = await require('../services/ncFornecedor').ncsAbertas(DB, tenantId, fornecedores.map(f => f.fornecedor_id)); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.map(n => n.numero_nc || `#${n.id}`)])); } catch { return {}; } })(),
     });
 
   } catch (erro) {
@@ -5179,6 +5181,17 @@ router.post('/:cotacaoId/emitir-ocs', tenantMiddleware, async (req, res) => {
     const travaCnpj = await require('../services/monitorCnpj').exigirLiberacao(require('../db').supabase, req.tenantId, { id: req.userId, nome: usuarioNome }, {
       contexto: 'oc', referencia: `cotacao:${cotacaoId}`, fornecedorIds: [...new Set(selecoes.map(s => s.fornecedor_id).filter(Boolean))], liberacoes: req.body.liberacoes_cnpj || {} });
     if (travaCnpj) return res.status(travaCnpj.status).json(travaCnpj);
+
+    // Q4: vencedor com não conformidade em aberto → só com ciência + justificativa (fica no histórico de cada NC)
+    {
+      const idsVenc = [...new Set(selecoes.map(s => s.fornecedor_id).filter(x => x != null).map(String))];
+      const cfs = await DB.select("cotacao_fornecedores", { cotacao_id: cotacaoId, tenant_id: req.tenantId }, req.tenantId).catch(() => []);
+      const nomeDe = (fid) => (cfs || []).find(c => String(c.fornecedor_id) === fid)?.fornecedor_nome || null;
+      const cot = await DB.selectOne("cotacoes", { id: cotacaoId, tenant_id: req.tenantId }, req.tenantId).catch(() => null);
+      const travaNC = await require("../services/ncFornecedor").exigirCienciaNC(DB, req.tenantId, { id: req.userId, nome: usuarioNome }, {
+        referencia: `cotação ${cot?.numero || cotacaoId}`, fornecedores: idsVenc.map(fid => ({ fornecedor_id: fid, nome: nomeDe(fid) })), liberacoes: req.body.liberacoes_nc || {} });
+      if (travaNC) return res.status(travaNC.status).json(travaNC);
+    }
 
     const resultado = await cotacaoService.emitirOCs(
       req.tenantId,

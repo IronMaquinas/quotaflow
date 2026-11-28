@@ -470,7 +470,7 @@ export default function TelaMonitorarRespostas({
       onVoltar();
     } catch (err) {
       // 14e: fornecedor com CNPJ irregular → pede a justificativa (modal) e tenta de novo
-      if (err.body?.codigo === 'cnpj_irregular') { setTravaCnpj({ ...err.body, selecoes: dados.itens.map(item => ({ cotacao_item_id: item.id, fornecedor_id: selecoesPorItem[item.id], justificativa: justificativas[item.id]?.trim() || null, sugerido_fornecedor_id: sugeridosPorItem[item.id]?.fornecedor_id || null, valor_sugerido: sugeridosPorItem[item.id]?.total != null ? parseFloat(sugeridosPorItem[item.id].total) : null })) }); return; }
+      if (err.body?.codigo === 'cnpj_irregular' || err.body?.codigo === 'nc_aberta') { setTravaCnpj({ ...err.body, selecoes: dados.itens.map(item => ({ cotacao_item_id: item.id, fornecedor_id: selecoesPorItem[item.id], justificativa: justificativas[item.id]?.trim() || null, sugerido_fornecedor_id: sugeridosPorItem[item.id]?.fornecedor_id || null, valor_sugerido: sugeridosPorItem[item.id]?.total != null ? parseFloat(sugeridosPorItem[item.id].total) : null })) }); return; }
       alert('Erro ao emitir OCs: ' + err.message);
     } finally {
       setAtualizando(false);
@@ -1331,16 +1331,17 @@ export default function TelaMonitorarRespostas({
 
   return (
     <div style={{ padding: "22px 24px", overflowY: "auto", height: "100%" }}>
-      {travaCnpj && <ModalJustificativaCnpj trava={travaCnpj} C={C} ocupado={atualizando} onCancelar={() => setTravaCnpj(null)}
+      {travaCnpj && <ModalJustificativaCnpj key={travaCnpj.codigo} trava={travaCnpj} C={C} ocupado={atualizando} onCancelar={() => setTravaCnpj(null)}
         onConfirmar={async (liberacoes) => {
           setAtualizando(true);
           try {
-            const resultado = await cotacoesService.emitirOCs(token, cotacaoId, travaCnpj.selecoes, liberacoes);
+            const ehNC = travaCnpj.codigo === 'nc_aberta'; // Q4: CNPJ já liberado fica registrado; agora vai a ciência da NC
+            const resultado = await cotacoesService.emitirOCs(token, cotacaoId, travaCnpj.selecoes, ehNC ? null : liberacoes, ehNC ? liberacoes : null);
             setTravaCnpj(null);
             alert(`✅ ${resultado.total} OC(s) emitida(s): ${resultado.ocs.map(o => o.numero).join(', ')} — justificativa registrada.`);
             onVoltar();
           } catch (err) {
-            if (err.body?.codigo === 'cnpj_irregular') setTravaCnpj({ ...err.body, selecoes: travaCnpj.selecoes });
+            if (err.body?.codigo === 'cnpj_irregular' || err.body?.codigo === 'nc_aberta') setTravaCnpj({ ...err.body, selecoes: travaCnpj.selecoes });
             else { setTravaCnpj(null); alert('Erro ao emitir OCs: ' + err.message); }
           } finally { setAtualizando(false); }
         }} />}
@@ -2185,6 +2186,12 @@ export default function TelaMonitorarRespostas({
                       {/* FORNECEDOR + badge sugerido */}
                       <div style={{ fontSize: 12, color: C.text, fontWeight: 500, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                         <span>{forn.nome}</span>
+                        {dados?.ncs_abertas?.[String(forn.fornecedor_id)]?.length > 0 && (
+                          <span title={`Não conformidade em aberto: ${dados.ncs_abertas[String(forn.fornecedor_id)].join(", ")} — a OC pede ciência`}
+                            style={{ fontSize: 9, fontWeight: 700, padding: "1px 6px", borderRadius: 4, background: "#f59e0b22", color: "#f59e0b", border: "1px solid #f59e0b55" }}>
+                            ⚠️ {dados.ncs_abertas[String(forn.fornecedor_id)].length} NC aberta{dados.ncs_abertas[String(forn.fornecedor_id)].length > 1 ? "s" : ""}
+                          </span>
+                        )}
                         {ehSugerido && isTemResposta && (
                           <span
                             title="Menor preço — sugerido automaticamente"

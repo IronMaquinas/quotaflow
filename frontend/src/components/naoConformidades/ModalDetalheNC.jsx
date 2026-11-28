@@ -152,7 +152,8 @@ export default function ModalDetalheNC({
   // M4.4-etapa-9e: modais de prompt padrão (substitui window.prompt)
   const [promptDevolucao, setPromptDevolucao] = useState(null); // null | { motivo: '' }
   // M4.4-etapa-9f: validação via modal (observação opcional)
-  const [promptValidar, setPromptValidar] = useState(null); // null | { observacao: '' }
+  const [promptValidar, setPromptValidar] = useState(null); // null | { observacao: '', precisaDisposicao?, disposicao? }
+  const [acaoPrompt, setAcaoPrompt] = useState(null); // Q4: null | { tipo: 'cancelar'|'interna'|'aceitar_contest'|'rejeitar_contest', valor, erro }
   // M4.4-etapa-10b: erro local do ModalPrompt (evita mostrar no corpo da NC)
   const [erroPrompt, setErroPrompt] = useState(null);
   // M4.4-etapa-9e: devolve pro fornecedor com motivo (via ModalPrompt)
@@ -311,14 +312,17 @@ export default function ModalDetalheNC({
     setSalvando(true);
     setErro(null);
     try {
-      await apiService.put(`/nao-conformidades/${ncId}/status`, {
+      const r = await apiService.put(`/nao-conformidades/${ncId}/status`, {
         status: novoStatus,
         ...extra,
       });
+      if (r?.estoque) setToast(r.mensagem); // Q4: mostra o que aconteceu com o material
       await carregar();
       onAtualizar?.();
+      return true;
     } catch (e) {
       setErro(e.message || "Erro ao alterar status");
+      return false;
     } finally {
       setSalvando(false);
       setResolvendo(null);
@@ -541,25 +545,45 @@ export default function ModalDetalheNC({
     const observacao = promptValidar.observacao?.trim() || null;
     setSalvando(true);
     try {
-      await apiService.post(`/nao-conformidades/${ncId}/validar-resolucao-fornecedor`, { observacao });
+      const r = await apiService.post(`/nao-conformidades/${ncId}/validar-resolucao-fornecedor`, { observacao, ...(promptValidar.disposicao ? { disposicao: promptValidar.disposicao } : {}) });
+      if (r?.mensagem) setToast(r.mensagem); // Q4: inclui o que entrou/saiu do estoque
       await carregar();
       onAtualizar?.();
       setPromptValidar(null);
     } catch (e) {
-      setErro(e.message || "Erro ao validar");
+      // Q4: resolução "outro" com material retido → pede a disposição no próprio modal
+      if (e.body?.codigo === 'nc_disposicao') { setPromptValidar(p => ({ ...p, precisaDisposicao: true, erro: e.message })); return; }
+      setPromptValidar(p => (p ? { ...p, erro: e.message || "Erro ao validar" } : p));
     } finally {
       setSalvando(false);
     }
   }
 
-  async function cancelarNC() {
-    const motivo = window.prompt("Motivo do cancelamento:");
-    if (motivo === null) return;
-    if (!motivo.trim()) {
-      alert("Motivo é obrigatório para cancelar");
+  function cancelarNC() { setAcaoPrompt({ tipo: "cancelar", valor: "" }); } // Q4: modal do app (antes window.prompt)
+
+  // Q4: confirma a ação do modal (cancelar, marcar interna, aceitar/rejeitar contestação)
+  async function confirmarAcaoPrompt() {
+    const a = acaoPrompt; if (!a) return;
+    const texto = String(a.valor || "").trim();
+    if (a.tipo === "cancelar") {
+      const ok = await mudarStatus("cancelada", { motivo: texto });
+      if (ok) setAcaoPrompt(null); else setAcaoPrompt(p => p && { ...p, erro: "Não foi possível cancelar — veja a mensagem acima." });
       return;
     }
-    await mudarStatus("cancelada", { motivo: motivo.trim() });
+    const rota = { interna: "marcar-interna", aceitar_contest: "aceitar-contestacao", rejeitar_contest: "rejeitar-contestacao" }[a.tipo];
+    const corpo = a.tipo === "interna" ? { motivo: texto || null } : { observacao: texto || null };
+    setSalvando(true);
+    try {
+      const r = await apiService.post(`/nao-conformidades/${ncId}/${rota}`, corpo);
+      if (r?.mensagem) setToast(r.mensagem);
+      setAcaoPrompt(null);
+      await carregar();
+      onAtualizar?.();
+    } catch (e) {
+      setAcaoPrompt(p => p && { ...p, erro: e.message || "Erro ao salvar" });
+    } finally {
+      setSalvando(false);
+    }
   }
 
   async function transferirNC() {
@@ -1419,28 +1443,7 @@ export default function ModalDetalheNC({
               && ["gestor", "admin", "comprador"].some(p => perfisUsuarioLocal.includes(p)) && (
               <>
                 <button
-                  onClick={async () => {
-                    if (!window.confirm(
-                      `Marcar esta NC como INTERNA?\n\n` +
-                      `O fornecedor ${nc.fornecedor_nome || '—'} perde acesso ` +
-                      `(se ainda não tiver visto, nem vai ver) e a NC segue o ` +
-                      `fluxo interno normal.`
-                    )) return;
-                    const motivo = window.prompt("Motivo (opcional):");
-                    if (motivo === null) return;
-                    setSalvando(true);
-                    try {
-                      await apiService.post(`/nao-conformidades/${ncId}/marcar-interna`, {
-                        motivo: motivo?.trim() || null,
-                      });
-                      await carregar();
-                      onAtualizar?.();
-                    } catch (e) {
-                      setErro(e.message || "Erro ao marcar como interna");
-                    } finally {
-                      setSalvando(false);
-                    }
-                  }}
+                  onClick={() => setAcaoPrompt({ tipo: "interna", valor: "" })}
                   disabled={salvando}
                   style={{
                     ...s.btn(false, C.muted),
@@ -1491,23 +1494,7 @@ export default function ModalDetalheNC({
             {nc.fornecedor_tratativa_status === 'contestada' && (
               <>
                 <button
-                  onClick={async () => {
-                    const obs = window.prompt("Motivo (opcional):");
-                    if (obs === null) return;
-                    if (!window.confirm("Aceitar a contestação e CANCELAR a NC?\n\nEssa ação encerra a NC.")) return;
-                    setSalvando(true);
-                    try {
-                      await apiService.post(`/nao-conformidades/${ncId}/aceitar-contestacao`, {
-                        observacao: obs?.trim() || null,
-                      });
-                      await carregar();
-                      onAtualizar?.();
-                    } catch (e) {
-                      setErro(e.message || "Erro ao aceitar");
-                    } finally {
-                      setSalvando(false);
-                    }
-                  }}
+                  onClick={() => setAcaoPrompt({ tipo: "aceitar_contest", valor: "" })}
                   disabled={salvando}
                   style={{ ...s.btn(true, "#10b981"), padding: "8px 16px", fontSize: 12,
                            background: "#10b981", border: "1px solid #10b981" }}
@@ -1515,25 +1502,7 @@ export default function ModalDetalheNC({
                   ✅ Aceitar contestação (cancelar NC)
                 </button>
                 <button
-                  onClick={async () => {
-                    const obs = window.prompt("Justificativa obrigatória:");
-                    if (!obs || !obs.trim()) {
-                      if (obs !== null) alert("Justificativa é obrigatória.");
-                      return;
-                    }
-                    setSalvando(true);
-                    try {
-                      await apiService.post(`/nao-conformidades/${ncId}/rejeitar-contestacao`, {
-                        observacao: obs.trim(),
-                      });
-                      await carregar();
-                      onAtualizar?.();
-                    } catch (e) {
-                      setErro(e.message || "Erro ao rejeitar");
-                    } finally {
-                      setSalvando(false);
-                    }
-                  }}
+                  onClick={() => setAcaoPrompt({ tipo: "rejeitar_contest", valor: "" })}
                   disabled={salvando}
                   style={{ ...s.btn(true, "#ef4444"), padding: "8px 16px", fontSize: 12,
                            background: "#ef4444", border: "1px solid #ef4444" }}
@@ -2285,9 +2254,40 @@ export default function ModalDetalheNC({
           salvando={salvando}
           confirmarTexto="🎯 Validar e encerrar"
           corBotao="#a855f7"
+          erro={promptValidar.erro}
+          bloqueado={!!promptValidar.precisaDisposicao && !promptValidar.disposicao}
           C={C} s={s}
-        />
+        >
+          {promptValidar.precisaDisposicao && (
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ ...s.label, fontSize: 11, color: C.muted }}>O QUE FAZER COM O MATERIAL RETIDO</label>
+              <select value={promptValidar.disposicao || ""} onChange={e => setPromptValidar(p => ({ ...p, disposicao: e.target.value || null }))}
+                style={{ ...s.input, width: "100%", marginTop: 4, fontSize: 13 }}>
+                <option value="">Escolha…</option>
+                <option value="uso_como_esta">Fica conosco — entra no estoque</option>
+                <option value="devolucao">Volta ao fornecedor — a OC aguarda a reposição</option>
+                <option value="descarte">Descarte</option>
+              </select>
+            </div>
+          )}
+        </ModalPrompt>
       )}
+
+      {/* Q4: ações com texto no modal do app (antes window.prompt/confirm) */}
+      {acaoPrompt && (() => {
+        const cfg = {
+          cancelar: { titulo: "Cancelar NC", descricao: "A NC sai do fluxo. Se ela estava retendo material do recebimento, o material é liberado para o estoque.", label: "MOTIVO DO CANCELAMENTO", obrigatorio: true, confirmar: "Cancelar NC", cor: "#ef4444" },
+          interna: { titulo: "🏭 Marcar como interna", descricao: `O fornecedor ${nc?.fornecedor_nome || "—"} perde o acesso (se ainda não viu, nem vai ver) e a NC segue o fluxo interno normal.`, label: "MOTIVO (OPCIONAL)", obrigatorio: false, confirmar: "Marcar como interna", cor: C.muted },
+          aceitar_contest: { titulo: "✅ Aceitar contestação", descricao: "A NC é cancelada e o fornecedor recebe o aviso. Se havia material retido no recebimento, ele é liberado para o estoque.", label: "OBSERVAÇÃO (OPCIONAL)", obrigatorio: false, confirmar: "Aceitar e cancelar a NC", cor: "#10b981" },
+          rejeitar_contest: { titulo: "❌ Rejeitar contestação", descricao: "O fornecedor recebe a sua justificativa e a NC volta para ele tratar.", label: "JUSTIFICATIVA", obrigatorio: true, confirmar: "Rejeitar contestação", cor: "#ef4444" },
+        }[acaoPrompt.tipo];
+        return (
+          <ModalPrompt aberto titulo={cfg.titulo} descricao={cfg.descricao} label={cfg.label} obrigatorio={cfg.obrigatorio}
+            valor={acaoPrompt.valor} onChange={v => setAcaoPrompt(p => ({ ...p, valor: v, erro: null }))}
+            onConfirmar={confirmarAcaoPrompt} onCancelar={() => setAcaoPrompt(null)} salvando={salvando}
+            confirmarTexto={cfg.confirmar} corBotao={cfg.cor} erro={acaoPrompt.erro} C={C} s={s} />
+        );
+      })()}
 
         {/* M4.5: modal de geração de PDF */}
         {gerandoPdf && (
