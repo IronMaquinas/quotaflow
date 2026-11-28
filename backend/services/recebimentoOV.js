@@ -13,6 +13,8 @@ async function fecharRodada(DB, tenantId, item, entrou, extra = {}) {
     status_contagem: null, contagem_atual_id: null, status_quarentena: 'pendente', motivo_divergencia: null,
   });
   await DB.update('ordem_venda_itens', item.id, upd, tenantId);
+  // Q7: ⏱ 1ª entrega do item → aprende o último valor pago e o lead time (aprovação da OC → entrega) por item × fornecedor
+  if ((parseFloat(entrou) || 0) > 0) await require('./comprasHistorico').aprenderRecebimento(DB, tenantId, item, { antes: item.quantidade_recebida });
   return { recebida, falta: Math.max(0, falta) };
 }
 async function proximoMov(DB, tenantId) {

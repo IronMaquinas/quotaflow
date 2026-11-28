@@ -169,12 +169,20 @@ router.get('/calendario', exigirTenant, async (req, res) => {
 // ─── Valor da hora (12b) ─────────────────────────────────────────────────
 router.get('/config', exigirTenant, async (req, res) => {
   try {
-    res.json({ valor_hora: await buscarValorHora(supabase, req.tenantId), pode_editar: podeEditar(req) });
+    res.json({ valor_hora: await buscarValorHora(supabase, req.tenantId), folga_compra_dias: await require('../services/comprasHistorico').folgaDe(DB, req.tenantId), pode_editar: podeEditar(req) }); // Q7: folga
   } catch (err) { erro500(res, 'config', err); }
 });
 
 router.put('/config', exigirEdicao, async (req, res) => {
   try {
+    // Q7: ⏱ folga para cotação (dias antes do lead time) — só ela, sem mexer no valor da hora
+    if (req.body && 'folga_compra_dias' in req.body && !('valor_hora' in req.body)) {
+      const f = parseInt(req.body.folga_compra_dias, 10);
+      if (!(f >= 0 && f <= 120)) return res.status(400).json({ erro: 'Folga entre 0 e 120 dias' });
+      const { error } = await supabase.from('tenants').update({ folga_compra_dias: f }).eq('id', req.tenantId);
+      if (error) { if (/folga_compra_dias/.test(error.message)) return res.status(409).json({ erro: 'Rode a migration 133 antes (folga de compras)' }); throw new Error(error.message); }
+      return res.json({ ok: true, folga_compra_dias: f });
+    }
     const bruto = req.body?.valor_hora;
     const v = bruto === null || bruto === '' || bruto === undefined ? null : Number(String(bruto).replace(',', '.'));
     if (v !== null && !(v >= 0 && v <= 100000)) return res.status(400).json({ erro: 'Valor da hora inválido' });
@@ -375,6 +383,7 @@ router.post('/responsaveis/transferir', exigirTransferencia, async (req, res) =>
           descricao: desc, dados: { de, para }, criado_por: quem.id, criado_por_nome: quem.nome })));
       } catch (_) {}
     }
+    await require('../services/lembreteRM').transferirDaOS(supabase, req.tenantId, alvo.os.map((o) => o.id), para); // Q7
     await avisarResponsavel(req.tenantId, para, { chave: `transf:${de}:${para}:${Date.now()}`, titulo: `🔧 ${alvo.os.length} OS e ${alvo.planos.length} plano(s) passaram para você`, texto: `De ${v.uDe.nome || 'outro responsável'}${quem.nome ? ` · por ${quem.nome}` : ''}` }, quem); // Q6
     res.json({ ok: true, planos: alvo.planos.length, os: alvo.os.length,
       mensagem: `${alvo.planos.length} plano(s) e ${alvo.os.length} OS transferidos para ${v.uPara.nome}` });
@@ -406,6 +415,7 @@ router.put('/os/:id/responsavel', exigirTransferencia, async (req, res) => {
       await supabase.from('chamado_eventos').insert([{ tenant_id: req.tenantId, chamado_id: os.id, tipo: 'transferencia_responsavel',
         descricao: desc, dados: { de: os.responsavel_id || null, para, motivo: obs || null }, criado_por: quem.id, criado_por_nome: quem.nome }]);
     } catch (_) {}
+    await require('../services/lembreteRM').transferirDaOS(supabase, req.tenantId, [os.id], para); // Q7
     await avisarResponsavel(req.tenantId, para, { chave: `os:${os.id}:resp`, titulo: `🔧 ${os.numero} agora é sua`, texto: `${os.servico_nome || os.descricao || ''}${obs ? ` — ${obs}` : ''}`.slice(0, 160), link: { tela: 'ordem_servico', id: os.id } }, quem); // Q6
     res.json({ ok: true, responsavel_id: para, responsavel: uPara.nome, mensagem: `${os.numero} agora é de ${uPara.nome}` });
   } catch (err) { if (erroMigration(res, err)) return; erro500(res, 'os/responsavel', err); }

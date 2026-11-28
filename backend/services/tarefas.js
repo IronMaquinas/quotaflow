@@ -13,11 +13,12 @@ const TIPOS = {
 };
 const TIPO_DA_ORIGEM = { prospeccao: 'CM', multa: 'HR', autuacao: 'NC', fiscal: 'TR', nc: 'NC', ocorrencia: 'MT' }; // igual à qf_tarefa_tipo_da_origem (065)
 const ORIGEM_NOME = { prospeccao: '📈 Comercial → 📣 Prospecção (encerra quando o BID for criado ou o comercial cancelar)',
-  fiscal: '🧾 Documentos (conclui sozinha com NF-e, CT-e, averbação e MDF-e ✓; para cancelar use "Dispensar" com a justificativa)' }; // 18g.1
+  fiscal: '🧾 Documentos (conclui sozinha com NF-e, CT-e, averbação e MDF-e ✓; para cancelar use "Dispensar" com a justificativa)', // 18g.1
+  rm_os: '🔧 Ordem de Serviço (conclui sozinha ao gerar a requisição de material; cancela junto com a OS)' }; // Q7
 const TF = () => require('./tarefasFiscais'); // 18g.1
 const STATUS = { pendente: 'Pendente', em_andamento: 'Em andamento', concluida: 'Concluída', cancelada: 'Cancelada' };
 const PRIORIDADE = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
-const VINCULOS = { bid: 'BID', pv: 'Pedido', trecho: 'Trecho', at: 'AT', nc: 'NC', prospeccao: 'Prospecção', contrato: 'Contrato', inspecao: 'Inspeção', multa: 'Multa', autuacao: 'Autuação', tarefa: 'Tarefa', ocorrencia: 'Ocorrência (SIN)', meta: 'Meta (KPI)', analise_critica: 'Análise crítica', defeito_foto: 'Defeito' };
+const VINCULOS = { bid: 'BID', pv: 'Pedido', trecho: 'Trecho', at: 'AT', nc: 'NC', prospeccao: 'Prospecção', contrato: 'Contrato', inspecao: 'Inspeção', multa: 'Multa', autuacao: 'Autuação', tarefa: 'Tarefa', ocorrencia: 'Ocorrência (SIN)', meta: 'Meta (KPI)', analise_critica: 'Análise crítica', defeito_foto: 'Defeito', os: 'OS' }; // Q7: os
 const CAMPOS = ['titulo', 'detalhe', 'responsavel', 'prazo', 'prioridade', 'status', 'tipo'];
 const ROTULO = { titulo: 'título', detalhe: 'descrição', responsavel: 'responsável', prazo: 'prazo', prioridade: 'prioridade', status: 'situação', tipo: 'tipo' };
 const BUCKET = 'documentos';

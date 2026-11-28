@@ -1146,6 +1146,23 @@ class CotacaoService {
       }
     }
 
+    // Q7: ⏱ referência para o comprador montar a cotação — último valor pago / lead time aprendido (por fornecedor) e o
+    // preço de referência mais recente (última compra ou catálogo). Só referência: o valor oficial vem da resposta do fornecedor.
+    try {
+      const CH = require('./comprasHistorico');
+      const todos = Object.values(resultado).flat();
+      const refs = await CH.referencias(this.db, tenantId, todos.map((i) => i.item_catalogo_id).filter((x) => x != null));
+      for (const it of todos) {
+        const r = it.item_catalogo_id != null ? refs[String(it.item_catalogo_id)] : null;
+        if (!r) continue;
+        it.referencia_compra = { preco_referencia: r.preco_referencia, ultima: r.ultima, lead_time_informado: r.lead_time_informado, lead_time: CH.leadTimeDe(r) };
+        for (const f of it.fornecedores || []) {
+          const pf = r.por_fornecedor[String(f.fornecedor_id)];
+          if (pf) Object.assign(f, { ultima_compra_valor: pf.valor ?? null, ultima_compra_em: pf.em || null, ultimo_lead_time_dias: pf.lead_time_dias ?? null });
+        }
+      }
+    } catch (e) { console.error('⚠️ [cotação] referência de compra:', e.message); }
+
     // 8. RETORNO FINAL
     return {
       chamado: {

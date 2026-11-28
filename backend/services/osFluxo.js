@@ -63,6 +63,7 @@ async function cancelarDerivados(DB, tenantId, os, usuario, motivo) {
     await DB.update('chamados', rc.id, { status: 'cancelada', cancelada_em: new Date().toISOString(), cancelada_por: usuario?.id || null, cancelada_por_nome: usuario?.nome || null, motivo_cancelamento: `OS ${os.numero} cancelada: ${motivo}` }, tenantId);
     feito.rcCanceladas.push(rc.numero);
   }
+  await require('./lembreteRM').cancelarDaOS(require('../db').supabase, tenantId, os.id, `OS ${os.numero} cancelada: ${motivo}`); // Q7
   if (feito.rcEmCotacao.length) {
     try {
       const { supabase } = require('../db'); const N = require('./notificacoes');

@@ -335,7 +335,9 @@ async function gerar(supabase, tenantId, plano, usuario, { hoje, datas: escolhid
         descricao: `OS gerada pelo plano "${plano.nome}" com ${itens.length} item(ns)`,
         dados: { origem_plano_id: plano.id, origem_plano_data: data, data_os: dataOS, responsavel_id: plano.responsavel_id || null }, criado_por: usuario?.id || null, criado_por_nome: usuario?.nome || null }]);
     } catch (_) { /* evento não bloqueia */ }
-    criadas.push({ id: os.id, numero: os.numero, data, data_os: dataOS });
+    // Q7: 📦 tarefa "gerar requisição de material" no prazo do lead time + folga (só se o modelo tem material)
+    const lembrete = await require('./lembreteRM').criarParaOS(supabase, require('../db').DB, tenantId, { ...os, data_inicio_prevista: inicio }, itens, { responsavelId: plano.responsavel_id || null, quem: usuario });
+    criadas.push({ id: os.id, numero: os.numero, data, data_os: dataOS, ...(lembrete ? { lembrete_rm: lembrete.prazo } : {}) });
   }
   return { criadas, puladas };
 }

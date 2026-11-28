@@ -26,6 +26,7 @@ export default function TelaPlanosManutencao({ C, s, equipamentos = [], onVoltar
   const [modelos, setModelos] = useState([]);
   const [valorHora, setValorHora] = useState("");
   const [valorHoraSalvo, setValorHoraSalvo] = useState(null);
+  const [folga, setFolga] = useState(""); const [folgaSalva, setFolgaSalva] = useState(null); // Q7: ⏱ folga para cotação
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
@@ -46,6 +47,7 @@ export default function TelaPlanosManutencao({ C, s, equipamentos = [], onVoltar
       setPlanos(r?.planos || []); setPodeEditar(!!r?.pode_editar); setPodeTransferir(!!r?.pode_transferir);
       setValorHora(cfg?.valor_hora != null ? String(cfg.valor_hora).replace(".", ",") : "");
       setValorHoraSalvo(cfg?.valor_hora ?? null);
+      setFolga(cfg?.folga_compra_dias != null ? String(cfg.folga_compra_dias) : "7"); setFolgaSalva(cfg?.folga_compra_dias ?? null);
     } catch (e) { setErro(e.message || "Erro ao carregar"); }
     finally { setCarregando(false); }
   };
@@ -63,6 +65,11 @@ export default function TelaPlanosManutencao({ C, s, equipamentos = [], onVoltar
       const r = await apiService.put("/manutencao/config", { valor_hora: valorHora.trim() === "" ? null : valorHora });
       setValorHoraSalvo(r.valor_hora); setAviso("Valor da hora salvo — o calendário já usa o novo valor.");
     } catch (e) { setErro(e.message); }
+  };
+
+  const salvarFolga = async () => { // Q7
+    try { const r = await apiService.put("/manutencao/config", { folga_compra_dias: folga }); setFolgaSalva(r.folga_compra_dias); setAviso("Folga salva — os próximos lembretes de requisição usam o novo prazo."); }
+    catch (e) { setErro(e.message); }
   };
 
   const salvarPlano = async () => {
@@ -161,6 +168,25 @@ export default function TelaPlanosManutencao({ C, s, equipamentos = [], onVoltar
         {podeEditar && (
           <button onClick={salvarValorHora} disabled={String(valorHoraSalvo ?? "").replace(".", ",") === valorHora}
             style={{ ...s.btn(String(valorHoraSalvo ?? "").replace(".", ",") !== valorHora), cursor: "pointer" }}>Salvar</button>
+        )}
+      </div>
+
+      {/* Q7: ⏱ folga para cotação */}
+      <div style={{ ...s.card, padding: 16, marginBottom: 18, display: "flex", gap: 14, alignItems: "flex-end", flexWrap: "wrap" }}>
+        <div style={{ flex: "1 1 280px" }}>
+          <div style={{ fontWeight: 600, fontSize: 14 }}>📦 Lembrete de requisição de material</div>
+          <div style={{ fontSize: 12, color: C.textSub, marginTop: 4 }}>
+            Cada OS gerada pelo plano (com material) cria a tarefa "Gerar requisição de material" para o responsável, com prazo = data da OS − (maior lead time dos materiais + esta folga).
+            O lead time vem do que o sistema aprendeu nas compras ou do informado no catálogo.
+          </div>
+        </div>
+        <label style={{ display: "block", width: 160 }}>
+          <span style={s.label}>FOLGA PARA COTAR (DIAS)</span>
+          <input value={folga} onChange={(e) => setFolga(e.target.value.replace(/\D/g, "").slice(0, 3))} disabled={!podeEditar} inputMode="numeric" style={s.input} />
+        </label>
+        {podeEditar && (
+          <button onClick={salvarFolga} disabled={folgaSalva != null && String(folgaSalva) === folga}
+            style={{ ...s.btn(folgaSalva == null || String(folgaSalva) !== folga), cursor: "pointer" }}>{folgaSalva == null ? "Confirmar" : "Salvar"}</button>
         )}
       </div>
 

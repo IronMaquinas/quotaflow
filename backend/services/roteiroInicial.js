@@ -96,6 +96,7 @@ async function montar(supabase, tenantId) {
   // ── suprimentos
   P('fornecedores', 'fornecedores', 'Fornecedores', 'Seus fornecedores locais (os da plataforma já aparecem). Cotação vai para eles.', (await da('fornecedores')).length > 0, { tela: 'fornecedores', obrigatorio: false });
   P('estoque', 'itens', 'Itens de consumo do estoque', 'Peças e materiais com estoque mínimo — base da recompra.', (await da('itens_consumo')).length > 0, { tela: 'estoque', obrigatorio: false });
+  P('compras', 'folga_compra', 'Lead time e folga de compras', 'O sistema lembra de pedir o material da OS do plano com antecedência: lead time do item (aprendido nas compras ou informado no catálogo) + a folga para cotar. Confirme a folga (padrão 7 dias) em 📅 Calendário → Planos.', t.folga_compra_dias != null, { tela: 'calendario', obrigatorio: false }); // Q7
   P('compras', 'comprador', 'Quem compra', 'Usuário com perfil Comprador recebe as requisições e envia as cotações.', tem('comprador'), { tela: 'usuarios', obrigatorio: false });
   const contam = passos.filter((p) => !p.dispensado);
   const obrig = contam.filter((p) => p.obrigatorio);

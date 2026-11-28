@@ -1159,6 +1159,7 @@ router.post("/chamados/:id/gerar-requisicao-material", tenantMiddleware, async (
     }
 
     await avisarCompradorRC(tenantId, rm, itensCriados.length, quemRM); // Q3
+    await require("../services/lembreteRM").concluirDaOS(require("../db").supabase, tenantId, osId, `${numeroRM} gerada`); // Q7: 📦 lembrete da OS do plano
     res.status(201).json({
       ok: true,
       requisicao_material: rm,

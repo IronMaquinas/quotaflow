@@ -210,6 +210,7 @@ useEffect(() => {
             nome: item.nome,
             quantidade: item.quantidade,
             fornecedores: item.fornecedores || [],
+            referencia: item.referencia_compra || null, // Q7: ⏱ última compra / preço de referência / lead time
             fornecedoresSelecionados: []  // Iniciar vazio
           }))
         })
@@ -840,6 +841,15 @@ const handleAbrirCotacao = async (cotacao) => {
                               >
                                 {item.nome} (Qtd: {item.quantidade})
                               </div>
+                              {item.referencia && (() => { // Q7: referência para a conversa com o fornecedor (o valor oficial vem da cotação)
+                                const r = item.referencia; const pr = r.preco_referencia; const u = r.ultima;
+                                const dt = (d) => (d ? new Date(d).toLocaleDateString("pt-BR") : "");
+                                const partes = [];
+                                if (pr?.valor != null) partes.push(`Referência ${fmtBRL(pr.valor)} (${pr.origem === "ultima_compra" ? `última compra${pr.fornecedor_nome ? ` · ${pr.fornecedor_nome}` : ""}` : "catálogo"}${pr.em ? ` · ${dt(pr.em)}` : ""})`);
+                                if (u?.lead_time_dias != null) partes.push(`entregue em ${u.lead_time_dias} dia(s)${u.fornecedor_nome ? ` por ${u.fornecedor_nome}` : ""}`);
+                                else if (r.lead_time_informado != null) partes.push(`lead time informado ${r.lead_time_informado} dia(s)`);
+                                return partes.length ? <div style={{ fontSize: 10.5, color: C.muted, marginBottom: 6 }}>⏱ {partes.join(" · ")}</div> : null;
+                              })()}
 
                               {/* FORNECEDORES RECOMENDADOS + MANUAIS (COM VALOR) */}
                               <div
@@ -877,6 +887,7 @@ const handleAbrirCotacao = async (cotacao) => {
                                 fornecedor_id: f.fornecedor_id,
                                 nome: f.fornecedor_nome || f.nome || "Fornecedor",
                                 preco: parseFloat(f.preco_unitario || f.preco || 0),
+                                ultimaCompra: f.ultima_compra_valor ?? null, ultimoLead: f.ultimo_lead_time_dias ?? null, // Q7
                               }));
                               const manuaisNorm = manuais.map(f => ({
                                 fornecedor_id: f.fornecedor_id,
@@ -942,6 +953,11 @@ const handleAbrirCotacao = async (cotacao) => {
                                     style={{ cursor: "pointer", width: 14, height: 14 }}
                                   />
                                   <span>{forn.nome} - {fmtBRL(forn.preco || 0)}</span>
+                                  {(forn.ultimaCompra != null || forn.ultimoLead != null) && ( // Q7: o que já foi comprado deste fornecedor
+                                    <span title="Última compra deste item com este fornecedor" style={{ fontSize: 9.5, color: C.muted }}>
+                                      · últ. {forn.ultimaCompra != null ? fmtBRL(forn.ultimaCompra) : "—"}{forn.ultimoLead != null ? ` em ${forn.ultimoLead}d` : ""}
+                                    </span>
+                                  )}
                                   {!recomendadosNorm.some((f) => f.fornecedor_id === forn.fornecedor_id) && (                                    <span
                                       style={{
                                         fontSize: 8,

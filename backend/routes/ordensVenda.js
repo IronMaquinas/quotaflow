@@ -192,6 +192,8 @@ router.put('/:id/status', tenantMiddleware, exigirPerfil(PERFIS.compras, 'aprova
       atualizado_em: new Date(),
       aprovado_por: req.userId
     }, tenantId);
+    // Q7: ⏱ o lead time aprendido conta da aprovação (quando o fornecedor recebe o pedido); sem a migration 133 só não grava
+    if (status === 'aprovada') { try { await DB.update('ordens_venda', ovId, { aprovada_em: new Date().toISOString() }, tenantId); } catch (_) { /* sem a 133 */ } }
 
     // Se status for 'aprovada' e fornecedor tem email, enviar notificação
     if (status === 'aprovada' && fornecedor_email) {

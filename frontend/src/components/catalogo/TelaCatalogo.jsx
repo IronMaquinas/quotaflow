@@ -14,6 +14,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
+import PainelComprasItem from "./PainelComprasItem"; // Q7
 import {
   calcularSimilaridade,
   normalizarTexto,
@@ -686,6 +687,8 @@ export default function TelaCatalogo({
                     <div style={{ fontSize: 12, color: C.text }}>{itemSelecionado.modelo}</div>
                   </div>
                 )}
+
+                <PainelComprasItem itemId={itemSelecionado.id} C={C} /> {/* Q7: ⏱ lead time e última compra */}
 
                 {/* Fornecedores */}
                 <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 12 }}>
