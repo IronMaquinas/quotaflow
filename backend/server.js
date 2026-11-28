@@ -153,16 +153,17 @@ app.use('/api/manutencao', tenantMiddleware, exigirModulo('manutencao'), require
 // 18t: 🧩 abas de Pessoas por módulo — /epi, /multas e /treinamentos exigem o próprio módulo (o resto, Colaboradores, como antes)
 const modPessoas = { epi: exigirModulo('epi'), multas: exigirModulo('multas'), treinamentos: exigirModulo('treinamentos') };
 app.use('/api/patio', tenantMiddleware, exigirModulo('patio_cliente'), require('./routes/patio')); // 18z: 📦 propriedade do cliente
+app.use('/api/pessoas/gestao', tenantMiddleware, exigirModulo('sgq')); // Q15: 📘 documentos do sistema de gestão = módulo SGQ
 app.use('/api/pessoas', tenantMiddleware, exigirModulo('colaboradores', { somenteEscrita: true }), (req, res, next) => { const k = (req.path.match(/^\/(epi|multas|treinamentos)(\/|$)/) || [])[1]; return k ? modPessoas[k](req, res, next) : next(); }, require('./routes/pessoas')); // Colaboradores e documentos com vencimento (etapa 12c)
 app.use('/api/meus-treinamentos', tenantMiddleware, exigirModulo('treinamentos'), require('./routes/meusTreinamentos'));
 app.use('/api/meus-procedimentos', tenantMiddleware, require('./routes/meusProcedimentos'));
 app.use('/api/valor-gerado', tenantMiddleware, require('./routes/valorGerado'));
 app.use('/api/suprimentos', tenantMiddleware, require('./routes/suprimentos')); // R1: 📊 Suprimentos com dados reais
-app.use('/api/nps', tenantMiddleware, require('./routes/nps')); // N1: ⭐ NPS
-app.use('/api/auditorias', tenantMiddleware, require('./routes/auditorias')); // A1: 🔎 auditorias do sistema de gestão
-app.use('/api/analise-critica', tenantMiddleware, require('./routes/analiseCritica')); // R2: 🧭 análise crítica pela direção (ISO 9.3)
-app.use('/api/foto-cartao', tenantMiddleware, require('./routes/fotoCartao')); // E1: 📸 foto com cartão (ex.: etiqueta de ultrassom de pá eólica)
-app.use('/api/turismo', tenantMiddleware, require('./routes/turismo')); // T1: 🚌 viagens e embarque
+app.use('/api/nps', tenantMiddleware, exigirModulo('nps'), require('./routes/nps')); // N1: ⭐ NPS
+app.use('/api/auditorias', tenantMiddleware, exigirModulo('sgq'), require('./routes/auditorias')); // A1: 🔎 auditorias do sistema de gestão
+app.use('/api/analise-critica', tenantMiddleware, exigirModulo('sgq'), require('./routes/analiseCritica')); // R2: 🧭 análise crítica pela direção (ISO 9.3)
+app.use('/api/foto-cartao', tenantMiddleware, exigirModulo('inspecao_campo'), require('./routes/fotoCartao')); // E1: 📸 foto com cartão (ex.: etiqueta de ultrassom de pá eólica)
+app.use('/api/turismo', tenantMiddleware, exigirModulo('turismo'), require('./routes/turismo')); // T1: 🚌 viagens e embarque
 app.use('/api/sala-controle', tenantMiddleware, require('./routes/salaControle'));
 app.use('/api/metas', tenantMiddleware, require('./routes/metas'));
 app.use('/api/beta', tenantMiddleware, require('./routes/beta'));

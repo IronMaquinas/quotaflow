@@ -123,7 +123,7 @@ async function pedirPlano(supabase, tenantId, quem = {}, body = {}) {
   try {
     for (const x of (await q(supabase.from('tenant_plano_pedidos').select('*').eq('tenant_id', tenantId))).filter((x) => x.status === 'pendente')) await supabase.from('tenant_plano_pedidos').update({ status: 'cancelado', decidido_em: new Date().toISOString(), motivo: 'substituído por outro pedido' }).eq('id', x.id);
     const linha = { tenant_id: tenantId, plano_id: plano?.id ?? null, plano_nome: plano?.nome || 'Plano personalizado (fale conosco)', modalidade, valor: num(precoNa(plano, modalidade)), moeda: plano?.moeda || 'BRL',
-      obs: String(body.obs || '').trim().slice(0, 500) || null, pedido_por: quem.nome || null, pedido_por_email: quem.email || null };
+      obs: String(body.obs || '').trim().slice(0, 500) || null, pedido_por: quem.nome || null, pedido_por_email: quem.email || null, status: 'pendente' };
     const r = await supabase.from('tenant_plano_pedidos').insert([linha]).select(); if (r.error) throw new Error(r.error.message);
     const v = linha.valor != null ? `${linha.moeda} ${Number(linha.valor).toFixed(2)}${modalidade === 'anual_prepago' ? '/ano' : '/mês'}` : 'a combinar';
     await avisarPlataforma(`📝 Pedido de plano — ${t.nome || 'empresa'}: ${linha.plano_nome}`, `<p><b>${t.nome || 'Empresa'}</b> pediu o plano <b>${linha.plano_nome}</b> — ${MODALIDADES[modalidade]} · ${v}.</p><p>Pedido por: ${linha.pedido_por || '—'} (${linha.pedido_por_email || '—'})${linha.obs ? `<br>Obs.: ${linha.obs}` : ''}</p><p>Confirme no Console da Plataforma → 🚚 Transportadoras → 💳 Assinatura…</p>`);

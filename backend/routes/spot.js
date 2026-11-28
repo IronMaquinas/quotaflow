@@ -404,7 +404,7 @@ router.post('/demandas', tenantMiddleware, async (req, res) => {
     // Etapa 11a: transportadora nova só publica depois de aprovada pela plataforma
     const tenantAtual = await DB.selectOne('tenants', { id: req.tenantId });
     if (!tenantPodePublicar(tenantAtual)) {
-      return res.status(403).json({ erro: MSG_TENANT_EM_ANALISE, codigo: 'spot_tenant_em_analise' });
+      return res.status(409).json({ erro: MSG_TENANT_EM_ANALISE, codigo: 'spot_tenant_em_analise' }); // Q15: bloqueio de negócio = 409
     }
     const b = req.body || {};
     const { erro, dados } = await lerCamposDemanda(b, req.tenantId);

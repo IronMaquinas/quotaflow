@@ -194,6 +194,8 @@ router.post("/reenviar-confirmacao-fornecedor", fornecedorMiddleware, async (req
 // Login com email + senha
 // ─────────────────────────────────────────────────────────────────────────────
 
+const MSG_RECUSADO = "O cadastro da sua empresa não foi aprovado pela plataforma QuotaFlow. Veja o e-mail com o motivo — responda a ele se quiser pedir uma nova análise."; // Q15
+
 router.post("/login", async (req, res) => {
   try {
     const { senha, tenant_slug } = req.body;
@@ -233,6 +235,7 @@ router.post("/login", async (req, res) => {
     if (!usuario.ativo) return res.status(403).json({ erro: "Usuário desativado. Fale com o administrador da sua empresa." });
     tenant = tenant || await DB.selectOne("tenants", { id: usuario.tenant_id });
     if (!tenant) return res.status(401).json({ erro: "Email ou senha incorretos" });
+    if (tenant.aprovacao_status === "recusado") return res.status(403).json({ erro: MSG_RECUSADO, cadastro_recusado: true }); // Q15
 
     const perfisArr = await perfisDe(usuario); // M4.6 + Q5
 
@@ -346,6 +349,7 @@ router.post("/refresh", async (req, res) => {
     const tenant = await DB.selectOne("tenants", { id: decoded.tenant_id });
 
     if (!tenant) return res.status(401).json({ erro: "Usuário não encontrado ou desativado" });
+    if (tenant.aprovacao_status === "recusado") return res.status(401).json({ erro: MSG_RECUSADO, cadastro_recusado: true }); // Q15
     // Q5: relê os perfis — antes o token renovado perdia o multi-perfil (voltava só o perfil principal) e
     // mudança de perfil feita pelo admin só valia no próximo login
     const { accessToken, refreshToken: novoRefreshToken } = gerarTokens(usuario, tenant, await perfisDe(usuario));
@@ -360,7 +364,7 @@ router.post("/refresh", async (req, res) => {
 
   } catch (err) {
     console.error("❌ Erro no refresh:", err.message);
-    res.status(500).json({ erro: err.message });
+    res.status(500).json({ erro: "Não foi possível renovar a sessão agora." }); // Q15: sem detalhe interno
   }
 });
 

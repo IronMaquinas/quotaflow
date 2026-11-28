@@ -44,16 +44,16 @@ const ESPERADO = {
   'services/ValidacaoXmlService.js': '983bdaf4b77a5d5bc7bbe058de127e0d', // etapa Q2
   // etapa 4 (inclui arquivos já mexidos nas etapas 1 e 3)
   'routes/fornecedores.js': '660117dfc3c38415ef6cc535c274999a', // etapa Q5
-  'routes/auth.js': '176960301f47475e507909b44af3b28e', // etapa Q5
+  'routes/auth.js': '710d93b495b31951745d312afcea6efe', // etapa Q15
   'services/convitesFornecedor.js': 'e3d3837cb171b57e7d5200d9971df968', // etapa 11a.3
-  'routes/spot.js': 'f63f86d2a7ec88f7bd6a139cce046a2d', // etapa 18q
+  'routes/spot.js': '48e95667aab67f1ae9bab2fe17ff8a6f', // etapa Q15
   'services/matchSpot.js': 'fe4275090b82bd1efd52498d2176a90c', // etapa 7
   'routes/configuracoes.js': '73570cdc07dea4449770588984d7fa4f', // etapa 18g.4
   'routes/fornecedor.js': 'cefb4f205cf1daa2711af51e3bdde224', // etapa Q12
   'routes/recomendacoes.js': '05628793a30bc9cc5905c137c90fdb9c', // etapa 18g.2d
   'services/recomendacoesEmail.js': '7bc5475ccffb4fd2fcec53be78e64123', // etapa 10c
   'services/emailService.js': '2daf0e597ff370e006585f919c63b525', // etapa 9
-  'server.js': 'fc6e2130c1bad25e28cdc2b703a50051', // etapa Q4
+  'server.js': '93c9179393a95011bb1cf5c774654294', // etapa Q15
   'routes/atuacao.js': 'cc196661189e2714bcfad96e5c1e8ad9',
   'services/atuacao.js': '8509ac0206906a7f93384350e77132bf',
   'front:SeletorAtuacao.jsx': '17afaaf69d6e4cf0c105490267d188a7',
@@ -68,7 +68,7 @@ const ESPERADO = {
   'front:TelaConfiguracoes.jsx': '98298b07dd8cbde9f563a20921d25ae7', // etapa B2.0
   'services/acessoSpot.js': '6ecce4d16d6b123c6ce93c1223b32f01', // etapa 10c (novo)
   'services/receitaCnpj.js': 'b0e2a678127403d5608723c21ec61b78', // etapa 14d.5
-  'services/cadastroPublico.js': '750c29b11811b3ae3cdddad46da4fb8a', // etapa 18v
+  'services/cadastroPublico.js': '40081a8bde7b63e90c9c5e2a00a1642f', // etapa Q15
   'front:App.jsx': 'd4d0e46341e3fda16df23e5d72ba76cb', // etapa T1
   'front:TelaLogin.jsx': '742946c163f48c3a80f798f6077678c2', // etapa 18g.6
   'front:TelaSignup.jsx': '345dceefb937b38e74cfef44cfc33ef3', // etapa 11a.3
@@ -77,7 +77,7 @@ const ESPERADO = {
   'front:CampoTelefone.jsx': 'c0699f00b06c84098af121acd5d8682f', // etapa 14d.4
   'front:TelaConfirmarEmail.jsx': 'dbf759fd98f257a436cfe47874c72d9f', // etapa 11a.3 (novo)
   'routes/plataforma.js': '41c2015d6ad1ed0fc19051e0424a805b', // etapa Q14
-  'services/plataformaConsole.js': '2052fe85951bf51702733b9c9607402d', // etapa 18j
+  'services/plataformaConsole.js': 'ea535c4fe4731b0b51d08da1534dc460', // etapa Q15
   'middleware/plataformaMiddleware.js': 'bf2424eab233bdf7e0cb6fca9cb953b9', // etapa 11b (novo)
   'scripts/criarAdmin.js': 'd4d85894f6381dc7b31f83466f316024', // etapa 11b (novo)
   'front:ConsolePlataforma.jsx': '85a02a2fc25cb0b4ca81c3fbc28ff944', // etapa Q13
@@ -114,7 +114,7 @@ const ESPERADO = {
   'services/provaOnline.js': 'c69bf55c1438261660eb3cc70b4ccffc', // etapa 18zz.5
   'routes/meusTreinamentos.js': '2325068ee6d623683677fa3aee7947ab', // etapa 12e.2c
   'routes/provaPublica.js': '88db8424e165984224d9ff2550c27e06', // etapa 12e.2c
-  'middleware/tenantMiddleware.js': '17cee875af07fa2afb1b0827b1e5ca05', // etapa Q5
+  'middleware/tenantMiddleware.js': '8279da15c6398a8517c4b024213d7222', // etapa Q15
   'migrations/032_prova_online_colaborador.sql': '89db0b8f09c60f29496ee58e87b5685f', // etapa 12e.2b (novo)
   'front:AreaTreinamentoColaborador.jsx': '17b6470004ffaf44ef64d77e05207af7', // etapa 18zz.5
   'front:TelaMeusTreinamentos.jsx': 'd4e7b799bc8009d69ea3e5d48220e811', // etapa 18zz.5
@@ -311,7 +311,7 @@ const ESPERADO = {
   'routes/estoque/solicitacoes.js': '4016599808ce56ed50cce51470f4ec46', // etapa Q2
   'front:TextoComPlano.jsx': '3dd816276451af0a948e63e03a645644', // etapa 18t.1 (novo)
   'migrations/076_tenant_segmentos.sql': '3be00b876ccc87e2b9e7aced3809983f', // etapa 18u (novo)
-  'services/assinaturas.js': '328937de060a6b80b48e86b8a1d64981', // etapa Q5
+  'services/assinaturas.js': '1937cbe2e674035f46348e83915e5fc9', // etapa Q15
   'migrations/077_assinaturas.sql': 'c9e4a1598392f5bdd744e042f471553f', // etapa 18v (novo)
   'migrations/078_assinatura_modalidade_pedidos.sql': 'd7f8abfc9d014eed6b1f243c4e71bc76', // etapa 18w (novo)
   'services/mobilizacao.js': 'ef9209c83832380ed83957dea226f65a', // etapa 18zf
@@ -525,14 +525,15 @@ const ESPERADO = {
   'front:ConferenciaUpload.jsx': '1546117799e172e59131a2a1611eab9c', // etapa Q14 (novo)
 };
 
-// Antes de copiar a etapa Q14 — base: Q13 (904e37c)
+// Antes de copiar a etapa Q15 — base: Q14 (70a075d)
 const ANTES = {
-  'routes/buscaFornecedores.js': '23b2b847b84af000e4b3f4a755c22b71',
-  'routes/fornecedorProdutos.js': '4556f10c71edef1b248a4b9d6c1d9901',
-  'routes/plataforma.js': '13f18e114d9e981a1514fafa033d25d0',
-  'services/itemMestre.js': 'e7846e337d68579dabd8377e1991b2e7',
-  'front:TelaCatalogoFornecedor.jsx': '3e766bd835101455dfa18c9702edd508',
-  'front:ItensMestre.jsx': 'fed8b4f076d4b201f22fd91f4e37c33b',
+  'middleware/tenantMiddleware.js': '17cee875af07fa2afb1b0827b1e5ca05',
+  'routes/auth.js': '176960301f47475e507909b44af3b28e',
+  'routes/spot.js': 'f63f86d2a7ec88f7bd6a139cce046a2d',
+  'server.js': 'fc6e2130c1bad25e28cdc2b703a50051',
+  'services/assinaturas.js': '328937de060a6b80b48e86b8a1d64981',
+  'services/cadastroPublico.js': '750c29b11811b3ae3cdddad46da4fb8a',
+  'services/plataformaConsole.js': '2052fe85951bf51702733b9c9607402d',
 };
 
 const RAIZ = process.cwd();
@@ -570,7 +571,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q14)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q15)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);

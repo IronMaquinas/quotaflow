@@ -282,6 +282,7 @@ async function aprovarTransportadora(id, admin) {
   if (!t) return { status: 404, erro: 'Transportadora não encontrada' };
   if ((t.aprovacao_status || 'aprovado') === 'aprovado') return { status: 409, erro: 'Esta transportadora já está aprovada.' };
   await DB.update('tenants', t.id, { aprovacao_status: 'aprovado', aprovado_em: new Date().toISOString(), aprovacao_obs: null });
+  try { require('../middleware/tenantMiddleware').limparCacheTenant(t.id); } catch { /* idem */ } // Q15: recusada e depois aprovada volta na hora
   const { assunto, html } = emailTenantAprovado(t);
   const logins = await loginsDoTenant(t.id);
   const para = await enviar([t.email_admin, ...logins.map((l) => l.email)], assunto, html);
@@ -295,6 +296,7 @@ async function recusarTransportadora(id, motivo, admin) {
   const m = String(motivo || '').trim().slice(0, 500);
   if (!m) return { status: 400, erro: 'Informe o motivo da recusa (vai no e-mail para a empresa).' };
   await DB.update('tenants', t.id, { aprovacao_status: 'recusado', aprovacao_obs: m });
+  try { require('../middleware/tenantMiddleware').limparCacheTenant(t.id); } catch { /* cache some sozinho em 30 s */ } // Q15: perde o acesso na hora
   const { assunto, html } = emailTenantRecusado(t, m);
   const logins = await loginsDoTenant(t.id);
   const para = await enviar([t.email_admin, ...logins.map((l) => l.email)], assunto, html);

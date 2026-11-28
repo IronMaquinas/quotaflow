@@ -30,6 +30,18 @@ async function usuarioAtivo(userId) {
   return ativo;
 }
 function limparCacheUsuario(userId) { if (userId == null) cacheAtivo.clear(); else cacheAtivo.delete(String(userId)); }
+// Q15: empresa com o cadastro RECUSADO pela plataforma perde o acesso (antes recusar só mandava o e-mail). Cache de 30 s.
+const cacheTenant = new Map();
+async function tenantRecusado(tenantId) {
+  if (tenantId == null) return false;
+  const k = String(tenantId); const c = cacheTenant.get(k);
+  if (c && Date.now() - c.em < CACHE_MS) return c.recusado;
+  let recusado = false;
+  try { const { data, error } = await require("../db").supabase.from("tenants").select("*").eq("id", tenantId); if (!error) recusado = (data || [])[0]?.aprovacao_status === "recusado"; } catch (_) { recusado = false; }
+  cacheTenant.set(k, { em: Date.now(), recusado });
+  return recusado;
+}
+function limparCacheTenant(tenantId) { if (tenantId == null) cacheTenant.clear(); else cacheTenant.delete(String(tenantId)); }
 
 async function tenantMiddleware(req, res, next) {
   try {
@@ -75,6 +87,9 @@ async function tenantMiddleware(req, res, next) {
       if (!livre) return res.status(403).json({ erro: "Seu acesso é só aos seus contratos" });
     }
 
+    if (await tenantRecusado(req.tenantId)) {
+      return res.status(401).json({ erro: "O cadastro da sua empresa não foi aprovado pela plataforma QuotaFlow. Veja o e-mail com o motivo.", cadastro_recusado: true });
+    }
     if (req.userId != null && !(await usuarioAtivo(req.userId))) {
       return res.status(401).json({ erro: "Usuário desativado ou removido. Fale com o administrador da sua empresa." });
     }
@@ -90,3 +105,4 @@ async function tenantMiddleware(req, res, next) {
 
 module.exports = tenantMiddleware;
 module.exports.limparCacheUsuario = limparCacheUsuario;
+module.exports.limparCacheTenant = limparCacheTenant; // Q15

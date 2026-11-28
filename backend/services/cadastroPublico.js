@@ -63,7 +63,8 @@ function slugDe(nome) {
 }
 
 // ─── Aviso à plataforma ─────────────────────────────────────────────────────
-async function avisarPlataforma({ publico, nome, cnpj, resumo, email, alertas, sqlAprovar }) {
+const urlConsole = () => { const u = String(process.env.FRONTEND_URL || '').replace(/\/+$/, ''); return u ? `${u}/#admin` : ''; }; // Q15: o e-mail mandava rodar SQL — o Console já aprova
+async function avisarPlataforma({ publico, nome, cnpj, resumo, email, alertas }) {
   const para = normEmail(process.env.ADMIN_EMAIL);
   if (!EMAIL_VALIDO.test(para)) return;
   const tipo = publico === 'cliente' ? 'Transportadora' : 'Fornecedor';
@@ -84,8 +85,7 @@ async function avisarPlataforma({ publico, nome, cnpj, resumo, email, alertas, s
     </table>
     <div style="margin-top:12px;font-size:13px;"><b>Alertas</b>${listaAlertas}</div>
     <div style="margin-top:12px;font-size:12px;color:#334155;">📧 A pessoa recebeu um link para confirmar o e-mail. Aprove de preferência depois da confirmação (coluna <b>email_confirmado_em</b> do login).</div>
-    <div style="margin-top:14px;font-size:12px;color:#64748b;">Para aprovar (até a tela de aprovação existir), rode no SQL Editor do Supabase:</div>
-    <pre style="background:#f1f5f9;padding:10px;border-radius:6px;font-size:12px;white-space:pre-wrap;">${esc(sqlAprovar)}</pre>
+    <div style="margin-top:14px;font-size:13px;color:#334155;">👉 Aprove ou recuse no <b>Console da Plataforma → ✅ Aprovações</b>${urlConsole() ? ` (<a href="${esc(urlConsole())}">abrir</a>)` : ''}.</div>
   </div>`;
   try {
     await enviarEmailFornecedor(para, `[QuotaFlow] ${tipo} novo aguardando aprovação: ${nome}`, html);
