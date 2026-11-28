@@ -17,7 +17,7 @@ const router = express.Router();
 const { DB } = require('../db');
 const fornecedorMiddleware = require('../middleware/fornecedorMiddleware');
 const IM = require('../services/itemMestre'); // Q13: 🧩 item padrão mestre
-const ligarMestre = (p) => IM.vincular({ nome: p.nome_raw, pn: p.pn_raw, marca: p.marca, categoria: p.categoria, unidade: p.unidade }, { tabela: 'fornecedor_produtos', id: p.id }).catch((e) => console.error('⚠️ [item mestre]', e.message));
+const ligarMestre = (p, precoAnterior = null) => IM.vincular({ nome: p.nome_raw, pn: p.pn_raw, marca: p.marca, categoria: p.categoria, unidade: p.unidade }, { tabela: 'fornecedor_produtos', id: p.id }).then(() => IM.avaliar(p.id, { precoAnterior })).catch((e) => console.error('⚠️ [item mestre]', e.message)); // Q14: + conferência
 
 // Réplica em JS da função SQL normalizar_pn(), pra decidir se uma linha
 // do CSV já existe (mesmo PN, escrito diferente) ANTES de tentar
@@ -46,6 +46,18 @@ router.post('/produtos/upload', fornecedorMiddleware, async (req, res) => {
     console.error('❌ Erro no upload de produtos:', err.message);
     res.status(500).json({ erro: err.message });
   }
+});
+
+// Q14: 🔎 conferência do upload — o que pede atenção (preço que mudou muito, fora do padrão, nome parecido com outro item)
+// GET  /api/fornecedor/produtos/conferencia
+// POST /api/fornecedor/produtos/:id/conferencia  { acao: 'confirmar', mesmo?: bool } | { acao: 'corrigir', nome?, pn?, preco? }
+router.get('/produtos/conferencia', fornecedorMiddleware, async (req, res) => {
+  try { res.json(await IM.conferenciaDoFornecedor(req.fornecedorId)); }
+  catch (err) { if (/conferencia_/.test(String(err.message))) return res.json({ itens: [], aviso: 'Conferência ainda não ativada.' }); res.status(500).json({ erro: err.message }); }
+});
+router.post('/produtos/:id/conferencia', fornecedorMiddleware, async (req, res) => {
+  try { const r = await IM.conferirFornecedor(req.fornecedorId, req.params.id, req.body || {}); if (r.erro) return res.status(r.status || 400).json({ erro: r.erro }); res.json(r); }
+  catch (err) { console.error('❌ conferência:', err.message); res.status(500).json({ erro: err.message }); }
 });
 
 // GET /api/fornecedor/produtos/meus — lista o que este fornecedor já tem
@@ -159,7 +171,8 @@ router.put('/produtos/:id', fornecedorMiddleware, async (req, res) => {
       unidade: unidade || null,
       atualizado_em: new Date()
     });
-    if (atualizado && (!existente.item_mestre_id || IM.chaveNome(existente.nome_raw).chave !== IM.chaveNome(nome).chave || IM.normalizarPn(existente.pn_raw) !== pnNormalizado)) await ligarMestre(atualizado);
+    if (atualizado && (!existente.item_mestre_id || IM.chaveNome(existente.nome_raw).chave !== IM.chaveNome(nome).chave || IM.normalizarPn(existente.pn_raw) !== pnNormalizado)) await ligarMestre(atualizado, Number(existente.preco_unitario));
+    else if (atualizado) await IM.avaliar(atualizado.id, { precoAnterior: Number(existente.preco_unitario) }).catch((e) => console.error('⚠️ [conferência]', e.message));
     res.json(atualizado);
   } catch (err) {
     console.error('❌ Erro ao editar produto:', err.message);

@@ -131,6 +131,8 @@ router.get('/itens-mestre/resumo', responder(() => IM.resumo()));
 router.get('/itens-mestre', responder((req) => IM.buscarMestres(req.query.busca)));
 router.get('/itens-mestre/revisoes', responder((req) => IM.listarRevisoes({ status: req.query.status || 'pendente' })));
 router.post('/itens-mestre/revisoes/:id', responder(async (req) => { const r = await IM.resolverRevisao(req.params.id, req.body?.acao, req.plataformaAdmin); if (!r.erro) await C.registrar(req.plataformaAdmin, `item_mestre_${req.body?.acao}`, 'item_mestre_revisao', req.params.id).catch(() => {}); return r; }));
+router.get('/itens-mestre/conferencia', responder(() => IM.conferenciaPlataforma())); // Q14: aprovar | corrigir | ignorar
+router.post('/itens-mestre/conferencia/:id', responder(async (req) => { const r = await IM.resolverPlataforma(req.params.id, req.body || {}, req.plataformaAdmin); if (!r.erro) await C.registrar(req.plataformaAdmin, `catalogo_${req.body?.acao}`, 'fornecedor_produto', req.params.id).catch(() => {}); return r; }));
 router.post('/itens-mestre/vincular-existentes', responder((req) => IM.vincularExistentes({ lote: req.body?.lote })));
 router.post('/fornecedores/:id/catalogo', responder(async (req) => {
   const produtos = req.body?.produtos;
@@ -139,7 +141,7 @@ router.post('/fornecedores/:id/catalogo', responder(async (req) => {
   const f = await DB.selectOne('fornecedores', { id: req.params.id });
   if (!f) return { status: 404, erro: 'Fornecedor não encontrado.' };
   if (f.tipo !== 'global') return { status: 409, erro: 'Só fornecedor global tem catálogo importado pela plataforma. O fornecedor local sobe a própria lista no portal.' };
-  const r = await IM.gravarProdutos(DB, f.id, produtos);
+  const r = await IM.gravarProdutos(DB, f.id, produtos, { etapa: 'plataforma' }); // Q14: sem fornecedor para conferir → vem para cá
   await C.registrar(req.plataformaAdmin, 'catalogo_importar', 'fornecedor', f.id, { linhas: produtos.length, criados: r.criados, atualizados: r.atualizados, erros: r.erros, item_mestre: r.item_mestre }).catch(() => {});
   return r;
 }));

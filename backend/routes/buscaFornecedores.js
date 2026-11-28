@@ -42,7 +42,7 @@ router.get('/:catalogoItemId', async (req, res) => {
         p_pn: item.codigo || '',
         p_nome: item.nome || '',
         p_descricao: item.descricao || '',
-        p_categoria: item.categoria || null,
+        p_categoria: null, // Q14: a categoria da empresa não bate com a do fornecedor — filtrar por ela zerava a busca por nome
         p_limite: Math.min(limite * 5, 100)
       }),
       mapaFornecedoresDoTenant(DB, tenantId, { somenteAtivos: true }),
