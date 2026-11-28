@@ -233,7 +233,7 @@ export default function TelaPessoas({ C, s, equipamentos = [], abaInicial, onAba
       if (!_cnh && (_foto || _foto_remover) && (salvo?.id || id)) { // 18zn: 📷 trocar/tirar a foto sem ler a CNH
         try { await apiService.post(`/pessoas/colaboradores/${salvo?.id || id}/foto`, _foto ? { base64: _foto.base64, mime: _foto.mime } : {}); extraCnh += _foto ? " Foto atualizada." : " Foto retirada."; } catch (e) { extraCnh += ` (foto: ${e.message})`; }
       }
-      setFormColab(null); setAviso((id ? "Colaborador atualizado." : "Colaborador cadastrado.") + extraCnh); await carregar();
+      setFormColab(null); setAviso((id ? "Colaborador atualizado." : "Colaborador cadastrado.") + extraCnh + (salvo?.avisos?.length ? ` · ${salvo.avisos.join(" · ")}` : "")); await carregar(); // Q10: desligado → avisos (acesso, EPI)
       // decisão (b): função nova/trocada → mostra a ficha com as pendências
       const novoId = salvo?.id || id;
       if (corpo.funcao_id && String(corpo.funcao_id) !== String(funcao_original || "") && novoId) await abrirFicha(novoId);

@@ -88,9 +88,9 @@ const ESPERADO = {
   'services/planosManutencao.js': 'bf1081efce0804ce0299d5c65a2051f0', // etapa Q7
   'front:TelaPlanosManutencao.jsx': '1f69b8547fd9f56e8bef75769d1ace08', // etapa Q7
   'front:ModalTransferirOS.jsx': '0edc0982e10f8c73b5d54b2a3ff212e9', // etapa B1.15
-  'routes/pessoas.js': 'b03b176158e8877f85d50c012f13a23b', // etapa B1.15
+  'routes/pessoas.js': '4be33c41f6ce1c8da2756a04c1fd7512', // etapa Q10
   'services/documentos.js': '5ad2ff4eab714e6e9d67fa2dd9dac0a7', // etapa B1.14
-  'front:TelaPessoas.jsx': 'db06d3e691b23efcd5deccff02a7d4b7', // etapa B1.14
+  'front:TelaPessoas.jsx': '55c2c42a4726625de241323c8606be81', // etapa Q10
   // etapa 12c.1
   'services/avisosVencimento.js': '5e44509d6b1b33205d323e2b9bbd52a5', // etapa 18zq
   'services/funcoes.js': '9873a5e1a74e7604ab6b624d1d7cc901', // etapa 12e.3.1
@@ -516,13 +516,10 @@ const ESPERADO = {
   'migrations/135_compras_historico_media.sql': 'aad0fd04a6d20d454b99270b42f08832', // etapa Q8 (novo)
 };
 
-// Antes de copiar a etapa Q9 — base: Q8 (344b610)
+// Antes de copiar a etapa Q10 — base: Q9 (5f224c9)
 const ANTES = {
-  'services/rotinasInspecao.js': 'dbe9cdd03fedea23d456261559056e7c',
-  'services/contratosLocacao.js': '938f1050e04982726d59981b566731d5',
-  'services/patio.js': '61ece7fe277f4d2afc8537bf548eef58',
-  'routes/patio.js': '6e5a265dc676b2e42b990ca463135f4d',
-  'front:TelaContratos.jsx': '0e2369c6aff740e4652522c14ba26c4c',
+  'routes/pessoas.js': 'b03b176158e8877f85d50c012f13a23b',
+  'front:TelaPessoas.jsx': 'db06d3e691b23efcd5deccff02a7d4b7',
 };
 
 const RAIZ = process.cwd();
@@ -560,7 +557,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q9)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q10)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);

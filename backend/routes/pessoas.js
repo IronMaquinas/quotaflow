@@ -252,7 +252,23 @@ router.put('/colaboradores/:id', exigirEditar, async (req, res) => {
     const { data, error } = await supabase.from('colaboradores').update({ ...dados, atualizado_em: new Date().toISOString() })
       .eq('id', c.id).eq('tenant_id', req.tenantId).select();
     if (error) throw new Error(error.message);
-    res.json(data[0]);
+    // Q10: desligado → o acesso "só colaborador" (Meus treinamentos / Minhas viagens) é desativado na hora; avisa EPI ainda com ele
+    const avisos = [];
+    if (dados.situacao === 'desligado' && c.situacao !== 'desligado') {
+      if (c.usuario_id) {
+        const u = await usuarioDoTenant(req, c.usuario_id);
+        if (u && (await perfisDoUsuario(u)).every((p) => p === 'colaborador')) {
+          await supabase.from('usuarios').update({ ativo: 0 }).eq('id', u.id).eq('tenant_id', req.tenantId);
+          require('../middleware/tenantMiddleware').limparCacheUsuario?.(u.id); avisos.push('acesso ao app desativado');
+        } else if (u && u.ativo) avisos.push(`ele também é usuário do sistema (${u.email}) — desative em Usuários se for o caso`);
+      }
+      try {
+        const ents = await q(supabase.from('epi_entregas').select('*').eq('tenant_id', req.tenantId).eq('colaborador_id', c.id));
+        const its = ents.length ? (await q(supabase.from('epi_entrega_itens').select('*').eq('tenant_id', req.tenantId))).filter((i) => ents.some((e) => String(e.id) === String(i.entrega_id)) && !i.devolvido_em) : [];
+        if (its.length) avisos.push(`${its.length} EPI ainda com ele — registre a devolução em 🦺 EPI`);
+      } catch (_) { /* sem as tabelas de EPI */ }
+    }
+    res.json({ ...data[0], ...(avisos.length ? { avisos } : {}) });
   } catch (err) { erro(res, 'colaboradores', err); }
 });
 
@@ -412,6 +428,12 @@ router.delete('/colaboradores/:id', exigirEditar, async (req, res) => {
     if (!c) return res.status(404).json({ erro: 'Colaborador não encontrado' });
     const docs = await q(supabase.from('documentos').select('id').eq('tenant_id', req.tenantId).eq('colaborador_id', c.id));
     if (docs.length) return res.status(409).json({ erro: `${c.nome} tem ${docs.length} documento(s). Para guardar o histórico, marque como "desligado" em vez de excluir.` });
+    // Q10: EPI, treinamento, multa, medida disciplinar e férias também são histórico (NR-6, ISO 7.2) — com eles, desligue em vez de excluir
+    const historico = [];
+    for (const [tab, nome] of [['epi_entregas', 'entrega(s) de EPI'], ['treinamento_participacoes', 'treinamento(s)'], ['multas', 'multa(s)'], ['medidas_disciplinares', 'medida(s) disciplinar(es)'], ['colaborador_ferias', 'férias']]) {
+      try { const n = (await q(supabase.from(tab).select('*').eq('tenant_id', req.tenantId).eq('colaborador_id', c.id))).length; if (n) historico.push(`${n} ${nome}`); } catch (_) { /* tabela ainda não existe */ }
+    }
+    if (historico.length) return res.status(409).json({ erro: `${c.nome} tem histórico (${historico.join(', ')}). Para guardar o histórico, marque como "desligado" em vez de excluir.` });
     const { error } = await supabase.from('colaboradores').delete().eq('id', c.id).eq('tenant_id', req.tenantId);
     if (error) throw new Error(error.message);
     res.json({ ok: true });
@@ -1031,6 +1053,8 @@ router.post('/colaboradores/:id/acesso', exigirEditar, async (req, res) => {
       if (u) {
         const perfis = await perfisDoUsuario(u);
         if (perfis.some((p) => p !== 'colaborador')) return res.status(409).json({ erro: `${c.nome} já tem um usuário do sistema (${u.email}) — ele já vê "Meus treinamentos" no menu dele.` });
+        // Q10: reativar com outro e-mail também precisa ser único no sistema (o login é só e-mail + senha)
+        if (email !== String(u.email || '').toLowerCase() && (await q(supabase.from('usuarios').select('id').eq('email', email))).some((x) => String(x.id) !== String(u.id))) return res.status(409).json({ erro: 'Esse e-mail já é usado por outro usuário do QuotaFlow' });
         const { error } = await supabase.from('usuarios').update({ email, senha_hash: bcrypt.hashSync(senha, 10), ativo: 1 }).eq('id', u.id).eq('tenant_id', req.tenantId);
         if (error) throw new Error(error.message);
         return res.json({ ok: true, email, reativado: true, senha_cpf: senhaCPF });
