@@ -723,10 +723,10 @@ class CotacaoService {
   }
 
   gerarTokenFornecedor(cotacaoId, fornecedorId) {
-    // Gera token seguro para acesso público
-    const timestamp = Date.now();
-    const random = Math.random().toString(36).substring(2, 15);
-    return `${cotacaoId}-FOR-${fornecedorId}-${timestamp}-${random}`;
+    // Q12: token do link do fornecedor com 192 bits do gerador criptográfico (antes Math.random + data/ids visíveis —
+    // previsível). Os links já enviados continuam valendo (o token antigo segue gravado).
+    void cotacaoId; void fornecedorId;
+    return require('crypto').randomBytes(24).toString('hex');
   }
 
   // ───────────────────────────────────────────────────────────────────────

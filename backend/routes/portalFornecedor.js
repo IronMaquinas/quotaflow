@@ -102,9 +102,11 @@ router.post('/portal/cotacao/:cotacaoId/:token/responder', async (req, res) => {
     });
 
   } catch (erro) {
-    console.error('Erro em POST /portal/cotacao/.../responder:', erro);
-    return res.status(500).json({
-      message: erro.message || 'Erro ao processar resposta',
+    // Q12: regra da cotação (item que não é dele, cotação fechada, valor inválido) → 409 com a mensagem; falha interna → 500 sem detalhe
+    const regra = /não está disponível|não pode|encerrad|finalizad|cancelad|inválid|obrigat|informe/i.test(String(erro?.message || ''));
+    if (!regra) console.error('Erro em POST /portal/cotacao/.../responder:', erro);
+    return res.status(regra ? 409 : 500).json({
+      message: regra ? erro.message : 'Erro ao processar resposta — tente de novo',
     });
   }
 });

@@ -247,7 +247,7 @@ async function responderPortal(fornData, respostas, validadeDias) {
   for (const resposta of respostas) {
     const itemId = parseInt(resposta.itemId, 10);
     const itemOriginal = itensCotacaoPorId.get(itemId);
-    const chamadoItemId = resposta.chamadoItemId || itemOriginal?.chamado_item_id || null;
+    const chamadoItemId = itemOriginal?.chamado_item_id || null; // Q12: o item vem do servidor — o navegador não escolhe a qual item da RC a resposta se liga
     const chamadoItem = chamadoItemId ? chamadoItemPorIdParaCodigo[chamadoItemId] : null;
     const codigoRc = chamadoItem?.codigo || null;
 

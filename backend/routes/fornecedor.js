@@ -741,7 +741,7 @@ router.delete('/catalogo/:id', fornecedorMiddleware, async (req, res) => {
     if (!item) {
       return res.status(404).json({ erro: 'Item não encontrado' });
     }
-    if (item.fornecedor_id !== fornecedorId) {
+    if (String(item.fornecedor_id) !== String(fornecedorId)) { // Q12: compara como texto
       return res.status(403).json({ erro: 'Este item não pertence ao seu catálogo' });
     }
 
@@ -1352,7 +1352,7 @@ router.get('/meus-pedidos/:ordemVendaId/nfe/:xmlId', fornecedorMiddleware, async
     }
 
     const xmlRow = await DB.selectOne('ordem_venda_xmls', { id: xmlId }, null);
-    if (!xmlRow || xmlRow.ordem_venda_id !== ovId) {
+    if (!xmlRow || String(xmlRow.ordem_venda_id) !== String(ovId)) { // Q12
       return res.status(404).json({ erro: 'XML não encontrado para este pedido' });
     }
     if (!xmlRow.storage_path) {

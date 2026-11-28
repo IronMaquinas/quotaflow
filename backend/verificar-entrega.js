@@ -32,7 +32,7 @@ const { execFileSync } = require('child_process');
 const ESPERADO = {
   // etapa 1
   'routes/buscaFornecedores.js': '39dea794495d3da0b9dc916a1ea0faf0',
-  'services/CotacaoService.js': '29d5b1bcd29e990882bdb7fd140c6741', // etapa Q7
+  'services/CotacaoService.js': '4520b4c3eaa4f22667a10b08fbc63be0', // etapa Q12
   'services/fornecedoresVisiveis.js': '8c1fa18647fa44b05b4865491067a0c0',
   'routes/cotacoes.js': 'd8035bf960ee30b4886c9f7b1bdc5dd0', // etapa Q7
   'routes/naoConformidades.js': '7bfc9a1984f84eb83bf1fec1e2c4455f', // etapa Q4
@@ -40,7 +40,7 @@ const ESPERADO = {
   'routes/estoque/movimentacoes.js': '049c173c46f7dc6188f962b18bab2f83', // etapa Q7b
   'routes/estoque/itensConsumo.js': '8b901ed0a02d201ec5f17e5a726922ef', // etapa Q7b
   'services/NCService.js': 'a9432a05c6bfb78719497119235bbe44',
-  'services/PortalRespostaService.js': '6d0c3217f84bae94eb8bbe1e086e81f7', // etapa Q2
+  'services/PortalRespostaService.js': '21e67f342639c43b98c1cb12a9b9f041', // etapa Q12
   'services/ValidacaoXmlService.js': '983bdaf4b77a5d5bc7bbe058de127e0d', // etapa Q2
   // etapa 4 (inclui arquivos já mexidos nas etapas 1 e 3)
   'routes/fornecedores.js': '660117dfc3c38415ef6cc535c274999a', // etapa Q5
@@ -49,7 +49,7 @@ const ESPERADO = {
   'routes/spot.js': 'f63f86d2a7ec88f7bd6a139cce046a2d', // etapa 18q
   'services/matchSpot.js': 'fe4275090b82bd1efd52498d2176a90c', // etapa 7
   'routes/configuracoes.js': '73570cdc07dea4449770588984d7fa4f', // etapa 18g.4
-  'routes/fornecedor.js': '4e22d1aeeec3383e60b4805ff388dcd3', // etapa 18m
+  'routes/fornecedor.js': 'cefb4f205cf1daa2711af51e3bdde224', // etapa Q12
   'routes/recomendacoes.js': '05628793a30bc9cc5905c137c90fdb9c', // etapa 18g.2d
   'services/recomendacoesEmail.js': '7bc5475ccffb4fd2fcec53be78e64123', // etapa 10c
   'services/emailService.js': '2daf0e597ff370e006585f919c63b525', // etapa 9
@@ -514,12 +514,15 @@ const ESPERADO = {
   'migrations/134_cancelar_oc.sql': '7a6aa0f4fc570f05bdcc33bac553f4eb', // etapa Q7b (novo)
   'front:TelaEstoqueConsumiveis.jsx': '7e65faeabed44b7d3b915bab94d736c5', // etapa Q7b
   'migrations/135_compras_historico_media.sql': 'aad0fd04a6d20d454b99270b42f08832', // etapa Q8 (novo)
+  'routes/portalFornecedor.js': 'd298d41b7c0c5375a6b53ea4b5ae798f', // etapa Q12
 };
 
-// Antes de copiar a etapa Q10 — base: Q9 (5f224c9)
+// Antes de copiar a etapa Q12 — base: Q10 (94eb614)
 const ANTES = {
-  'routes/pessoas.js': 'b03b176158e8877f85d50c012f13a23b',
-  'front:TelaPessoas.jsx': 'db06d3e691b23efcd5deccff02a7d4b7',
+  'services/CotacaoService.js': '29d5b1bcd29e990882bdb7fd140c6741',
+  'services/PortalRespostaService.js': '6d0c3217f84bae94eb8bbe1e086e81f7',
+  'routes/fornecedor.js': '4e22d1aeeec3383e60b4805ff388dcd3',
+  'routes/portalFornecedor.js': '6451cdd3b03164bb54678e78e80fcdd6',
 };
 
 const RAIZ = process.cwd();
@@ -557,7 +560,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q10)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q12)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);
