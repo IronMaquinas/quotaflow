@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import apiService from '../../services/apiService';
+import ConferenciaUpload from './ConferenciaUpload'; // Q14
 import { processarCSVFornecedor } from './csvFornecedorUtils';
 
 // TelaCatalogoFornecedor.jsx
@@ -35,6 +36,7 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
   const [form, setForm] = useState(FORM_VAZIO);
   const [editandoId, setEditandoId] = useState(null);
   const [salvando, setSalvando] = useState(false);
+  const [versaoConf, setVersaoConf] = useState(0); // Q14
 
   // Estado do fluxo de importação de CSV, em etapas: selecionar -> preview -> confirmando
   const [importacao, setImportacao] = useState({
@@ -54,6 +56,7 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
       setLoading(true);
       const data = await apiService.get('/fornecedor/produtos/meus');
       setItens(data || []);
+      setVersaoConf((v) => v + 1); // Q14: recarrega a conferência junto
     } catch (err) {
       console.error('Erro ao carregar catálogo:', err);
     } finally {
@@ -200,6 +203,8 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
         </div>
       </div>
 
+      <ConferenciaUpload C={C} s={s} atualizar={versaoConf} onMudou={() => apiService.get('/fornecedor/produtos/meus').then((d) => setItens(d || [])).catch(() => {})} />
+
       <input
         type="text"
         placeholder="Buscar por nome, PN ou categoria..."
@@ -224,6 +229,8 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
                 {item.categoria ? ` · ${item.categoria}` : ''}
                 {item.marca ? ` · ${item.marca}` : ''}
               </div>
+              {item.conferencia_status === 'pendente' && <div style={{ fontSize: 11, color: C.warn, marginTop: 2 }}>🔎 em conferência — ainda não aparece nas cotações</div>}
+              {item.conferencia_status === 'ignorado' && <div style={{ fontSize: 11, color: C.danger, marginTop: 2 }}>⛔ não carregado no catálogo pela plataforma — corrija nome, PN ou preço e envie de novo</div>}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ fontSize: 14, fontWeight: 700, color: C.success }}>
@@ -417,6 +424,8 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
                   <div style={{ fontSize: 13, color: C.text }}>
                     {importacao.resultado.criados} criados · {importacao.resultado.atualizados} atualizados
                     {importacao.resultado.erros > 0 && ` · ${importacao.resultado.erros} com erro`}
+                    {importacao.resultado.em_conferencia > 0 && ` · ${importacao.resultado.em_conferencia} para conferir (veja "Conferir upload")`}
+                    {importacao.resultado.ignorados > 0 && ` · ${importacao.resultado.ignorados} já recusado(s), sem mudança`}
                   </div>
                 </div>
               )}

@@ -1,4 +1,4 @@
-// plataforma/ItensMestre.jsx — etapa Q13: 🧩 item padrão mestre (só o admin da plataforma)
+// plataforma/ItensMestre.jsx — etapa Q13: 🧩 item padrão mestre (só o admin da plataforma) · Q14: 🔎 conferência (aprovar | corrigir | ignorar)
 //   1. Importar catálogo (planilha com preço) de um fornecedor GLOBAL — mesma regra do upload do portal
 //   2. Fila "possíveis iguais": nome só parecido nunca liga sozinho — aqui você junta ou mantém separado
 //   3. Ligar o que já estava cadastrado antes (em lotes) · 4. Consultar um item (nome ou PN)
@@ -6,7 +6,12 @@ import { useEffect, useState } from "react";
 import { processarCSVFornecedor } from "../components/portal/csvFornecedorUtils";
 
 const brl = (v) => (v == null ? "—" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
-const MOTIVO = { parecido: "nome parecido", pn_diferente: "mesmo nome, PN diferente" };
+const TEXTO = { // Q14
+  variacao: (m) => `Preço mudou ${m.pct > 0 ? "+" : ""}${m.pct}% (de ${brl(m.de)} para ${brl(m.para)})`,
+  fora_padrao: (m) => `Preço ${m.direcao === "acima" ? "acima do dobro" : "abaixo da metade"} da mediana dos outros fornecedores deste item`,
+  parecido: () => "Nome parecido com um item já cadastrado (fornecedor não respondeu)",
+  pn_diferente: () => "Fornecedor disse que é o mesmo item, mas o PN dele é diferente",
+};
 
 function CartaoMestre({ m, titulo, C, tag }) {
   if (!m) return <div style={{ flex: "1 1 280px", color: C.sub, fontSize: 12 }}>—</div>;
@@ -25,22 +30,21 @@ function CartaoMestre({ m, titulo, C, tag }) {
 
 export default function ItensMestre({ token, chamar, C, input, card, btn, tag, onAviso }) {
   const [res, setRes] = useState(null);
-  const [revs, setRevs] = useState(null);
-  const [status, setStatus] = useState("pendente");
+  const [conf, setConf] = useState(null); // Q14
+  const [editando, setEditando] = useState(null);
+  const [form, setForm] = useState({});
   const [forn, setForn] = useState("");
   const [arquivo, setArquivo] = useState(null);
   const [importando, setImportando] = useState("");
   const [resultado, setResultado] = useState(null);
-  const [confirmar, setConfirmar] = useState(null);
   const [ligando, setLigando] = useState(false);
   const [busca, setBusca] = useState("");
   const [achados, setAchados] = useState(null);
 
   const erro = (e) => onAviso({ tipo: "erro", texto: e.message });
   const carregarResumo = () => chamar(token, "GET", "/itens-mestre/resumo").then(setRes).catch(erro);
-  const carregarRevs = () => chamar(token, "GET", `/itens-mestre/revisoes?status=${status}`).then(setRevs).catch(erro);
-  useEffect(() => { carregarResumo(); }, []); // eslint-disable-line
-  useEffect(() => { setRevs(null); carregarRevs(); }, [status]); // eslint-disable-line
+  const carregarRevs = () => chamar(token, "GET", "/itens-mestre/conferencia").then(setConf).catch(erro);
+  useEffect(() => { carregarResumo(); carregarRevs(); }, []); // eslint-disable-line
 
   const lerArquivo = (f) => {
     setResultado(null);
@@ -65,8 +69,8 @@ export default function ItensMestre({ token, chamar, C, input, card, btn, tag, o
     } catch (e) { erro(e); } finally { setImportando(""); }
   };
 
-  const resolver = async (rev, acao) => {
-    try { const r = await chamar(token, "POST", `/itens-mestre/revisoes/${rev.id}`, { acao }); onAviso({ tipo: "ok", texto: r.mensagem }); setConfirmar(null); carregarRevs(); carregarResumo(); } catch (e) { erro(e); }
+  const decidir = async (it, corpo) => {
+    try { const r = await chamar(token, "POST", `/itens-mestre/conferencia/${it.id}`, corpo); onAviso({ tipo: "ok", texto: `${it.nome}: ${r.mensagem}` }); setEditando(null); carregarRevs(); carregarResumo(); } catch (e) { erro(e); }
   };
 
   const ligarExistentes = async () => {
@@ -81,17 +85,16 @@ export default function ItensMestre({ token, chamar, C, input, card, btn, tag, o
 
   const procurar = () => chamar(token, "GET", `/itens-mestre?busca=${encodeURIComponent(busca)}`).then(setAchados).catch(erro);
 
-  const revItens = revs?.itens || [];
   return (
     <div>
       <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>🧩 Item padrão mestre</div>
       <div style={{ fontSize: 13, color: C.sub, marginBottom: 14, lineHeight: 1.5 }}>
         O mesmo item em todos os fornecedores, mesmo escrito diferente. <b>PN igual</b> ou <b>nome igual pela chave padrão</b> (sem acento, sem "de/da/do", ordem indiferente — "ABC DA SILVA" = "abc silva") liga sozinho.
-        Nome só <b>parecido</b> nunca liga sozinho: vem para a fila abaixo. Na cotação, a empresa vê o preço de todos os fornecedores ligados ao mesmo mestre (os locais dela e os globais).
+        Nome só <b>parecido</b> nunca liga sozinho. Depois do upload, o próprio fornecedor confere preço que mudou muito, preço fora do padrão e nome parecido; só o que ele não resolver chega até você. Na cotação, a empresa vê o preço de todos os fornecedores ligados ao mesmo mestre (os locais dela e os globais).
       </div>
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
-        {[["Itens mestre", res?.mestres], ["Produtos ligados", res?.produtos_ligados], ["Produtos sem ligação", res?.produtos_sem_ligacao], ["Possíveis iguais", res?.revisoes_pendentes]].map(([t, v]) => (
+        {[["Itens mestre", res?.mestres], ["Produtos ligados", res?.produtos_ligados], ["Sem ligação", res?.produtos_sem_ligacao], ["Conferência com você", res?.conferencia_plataforma], ["Com os fornecedores", res?.conferencia_fornecedores]].map(([t, v]) => (
           <div key={t} style={{ ...card, padding: "10px 14px", minWidth: 140 }}><div style={{ fontSize: 11, color: C.sub }}>{t}</div><div style={{ fontSize: 20, fontWeight: 700 }}>{v ?? "…"}</div></div>
         ))}
       </div>
@@ -112,32 +115,41 @@ export default function ItensMestre({ token, chamar, C, input, card, btn, tag, o
         </div>}
         {resultado && <div style={{ fontSize: 12.5, marginTop: 8 }}>
           ✓ {resultado.criados} novo(s) · {resultado.atualizados} atualizado(s){resultado.erros ? ` · ${resultado.erros} com erro` : ""}<br />
-          🧩 ligados pelo PN: {resultado.item_mestre.pn} · pelo nome: {resultado.item_mestre.chave} · mestres novos: {resultado.item_mestre.novo} · para revisar: {resultado.item_mestre.revisao}{resultado.item_mestre.falhou ? ` · falhou: ${resultado.item_mestre.falhou} (migration 136 rodou?)` : ""}
+          🧩 ligados pelo PN: {resultado.item_mestre.pn} · pelo nome: {resultado.item_mestre.chave} · mestres novos: {resultado.item_mestre.novo} · para revisar: {resultado.item_mestre.revisao} · em conferência: {resultado.em_conferencia || 0}{resultado.item_mestre.falhou ? ` · falhou: ${resultado.item_mestre.falhou} (migration 136 rodou?)` : ""}
         </div>}
       </div>
 
       <div style={{ ...card, padding: 14, marginBottom: 14 }}>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-          <div style={{ fontSize: 14, fontWeight: 700, flex: "1 1 auto" }}>🔎 Possíveis iguais</div>
-          {[["pendente", "Pendentes"], ["juntado", "Juntados"], ["separado", "Separados"], ["todas", "Todas"]].map(([k, l]) => <button key={k} type="button" onClick={() => setStatus(k)} style={{ ...btn(C.accent, status === k), cursor: "pointer", fontSize: 12 }}>{l}</button>)}
-        </div>
-        {!revs ? <div style={{ color: C.sub, fontSize: 12 }}>Carregando…</div> : !revItens.length ? <div style={{ color: C.sub, fontSize: 12 }}>Nada por aqui. 🎉</div> : revItens.map((r) => (
-          <div key={r.id} style={{ borderTop: `1px solid ${C.border}`, padding: "10px 0" }}>
-            <div style={{ fontSize: 11.5, color: C.sub, marginBottom: 6 }}>{MOTIVO[r.motivo] || r.motivo}{r.semelhanca != null ? ` · ${Math.round(Number(r.semelhanca) * 100)}% das palavras` : ""} · <span style={tag(r.status === "pendente" ? C.warn : C.sub)}>{r.status}</span></div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <CartaoMestre m={r.novo} titulo="CHEGOU AGORA" C={C} tag={tag} />
-              <CartaoMestre m={r.existente} titulo="JÁ EXISTIA" C={C} tag={tag} />
+        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>🔎 Conferência — com você</div>
+        <div style={{ fontSize: 12, color: C.sub, marginBottom: 10 }}>Só chega aqui o que o fornecedor não resolveu em 7 dias, o "é o mesmo" com PN diferente e o que você importou. Enquanto está aqui, o item não aparece nas cotações. <b>Ignorar</b> = não carrega; se vier igual de novo, continua ignorado.</div>
+        {!conf ? <div style={{ color: C.sub, fontSize: 12 }}>Carregando…</div> : !conf.itens.length ? <div style={{ color: C.sub, fontSize: 12 }}>Nada por aqui. 🎉</div> : conf.itens.map((it) => {
+          const par = it.motivos.find((m) => m.tipo === "parecido" || m.tipo === "pn_diferente");
+          return (
+            <div key={it.id} style={{ borderTop: `1px solid ${C.border}`, padding: "10px 0" }}>
+              <div style={{ fontSize: 14, fontWeight: 600, overflowWrap: "anywhere" }}>{it.nome} <span style={{ fontSize: 12, color: C.sub, fontWeight: 400 }}>· {it.pn ? `PN ${it.pn}` : "sem PN"} · {brl(it.preco)} · <span style={tag(C.accent)}>{it.fornecedor}</span></span></div>
+              {it.motivos.map((m, k) => <div key={k} style={{ fontSize: 12, color: C.warn, marginTop: 3 }}>• {TEXTO[m.tipo]?.(m) || m.tipo}</div>)}
+              {par?.mestre && <div style={{ display: "flex", marginTop: 6 }}><CartaoMestre m={par.mestre} titulo="ITEM JÁ CADASTRADO" C={C} tag={tag} /></div>}
+              {editando === it.id ? (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+                  <input value={form.nome} onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))} placeholder="Nome" style={{ ...input, flex: "2 1 200px" }} />
+                  <input value={form.pn} onChange={(e) => setForm((f) => ({ ...f, pn: e.target.value }))} placeholder="PN" style={{ ...input, flex: "1 1 110px" }} />
+                  <input value={form.preco} onChange={(e) => setForm((f) => ({ ...f, preco: e.target.value.replace(/[^\d,.]/g, "") }))} placeholder="Preço" style={{ ...input, flex: "1 1 90px" }} />
+                  <button type="button" onClick={() => decidir(it, { acao: "corrigir", ...form })} style={{ ...btn(C.accent), cursor: "pointer", fontSize: 12 }}>Salvar e liberar</button>
+                  <button type="button" onClick={() => setEditando(null)} style={{ ...btn(C.muted, false), cursor: "pointer", fontSize: 12 }}>Voltar</button>
+                </div>
+              ) : (
+                <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+                  {par ? <>
+                    <button type="button" onClick={() => decidir(it, { acao: "aprovar", mesmo: true })} style={{ ...btn(C.success), cursor: "pointer", fontSize: 12 }}>✓ Aprovar — é o mesmo</button>
+                    <button type="button" onClick={() => decidir(it, { acao: "aprovar", mesmo: false })} style={{ ...btn(C.success, false), cursor: "pointer", fontSize: 12 }}>✓ Aprovar — é outro item</button>
+                  </> : <button type="button" onClick={() => decidir(it, { acao: "aprovar" })} style={{ ...btn(C.success), cursor: "pointer", fontSize: 12 }}>✓ Aprovar</button>}
+                  <button type="button" onClick={() => { setEditando(it.id); setForm({ nome: it.nome || "", pn: it.pn || "", preco: String(it.preco ?? "").replace(".", ",") }); }} style={{ ...btn(C.accent, false), cursor: "pointer", fontSize: 12 }}>✎ Corrigir</button>
+                  <button type="button" onClick={() => decidir(it, { acao: "ignorar" })} style={{ ...btn(C.danger || "#ef4444", false), cursor: "pointer", fontSize: 12 }}>⛔ Ignorar</button>
+                </div>
+              )}
             </div>
-            {r.status === "pendente" && <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-              {confirmar === r.id
-                ? <><span style={{ fontSize: 12, alignSelf: "center" }}>Juntar move os preços e PNs de "{r.novo?.nome}" para "{r.existente?.nome}". Confirma?</span>
-                  <button type="button" onClick={() => resolver(r, "juntar")} style={{ ...btn(C.success), cursor: "pointer", fontSize: 12 }}>Sim, juntar</button>
-                  <button type="button" onClick={() => setConfirmar(null)} style={{ ...btn(C.muted, false), cursor: "pointer", fontSize: 12 }}>Voltar</button></>
-                : <><button type="button" onClick={() => setConfirmar(r.id)} style={{ ...btn(C.success), cursor: "pointer", fontSize: 12 }}>✓ É o mesmo item — juntar</button>
-                  <button type="button" onClick={() => resolver(r, "separar")} style={{ ...btn(C.muted, false), cursor: "pointer", fontSize: 12 }}>São diferentes — manter separados</button></>}
-            </div>}
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div style={{ ...card, padding: 14, marginBottom: 14 }}>
