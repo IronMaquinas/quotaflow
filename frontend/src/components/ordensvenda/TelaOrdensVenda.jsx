@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useOrdensVenda } from '../../hooks/useOrdensVenda';
+import ModalPrompt from '../shared/ModalPrompt'; // Q7b
+import apiService from '../../services/apiService'; // Q7b
 
 export default function TelaOrdensVenda({ fmtBRL, fmtD, C, s, ocInicialId = null, onOcAberta }) {
   const { ordens, loading, erro, listar, buscarPorId, atualizarStatus } = useOrdensVenda();
@@ -27,19 +29,22 @@ useEffect(() => {
     setSelected(id);
   };
 
-  const handleStatusChange = async (id, novoStatus) => {
-    if (!window.confirm(`Alterar status para "${novoStatus}"?`)) return;
+  // Q7b: ações pelo caminho da OC (sem select livre, sem window.confirm/alert) + cancelar com motivo
+  const [acao, setAcao] = useState(null); // null | { tipo: 'status'|'cancelar', status?, valor, erro }
+  const [ocupado, setOcupado] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const recarregar = async (id) => { await listar(); if (selected === id || id) { const data = await buscarPorId(id); setDetalhes(data); } };
+  const confirmarAcao = async () => {
+    setOcupado(true);
     try {
-      await atualizarStatus(id, novoStatus);
-      await listar(); // recarregar a lista
-      if (selected === id) {
-        const data = await buscarPorId(id);
-        setDetalhes(data);
-      }
-    } catch (err) {
-      alert('Erro ao atualizar status: ' + err.message);
-    }
+      if (acao.tipo === 'cancelar') { const r = await apiService.post(`/ordens-venda/${detalhes.id}/cancelar`, { motivo: acao.valor }); setAviso(r.mensagem); }
+      else { await atualizarStatus(detalhes.id, acao.status); setAviso(`${detalhes.numero}: ${ROTULO[acao.status]}`); }
+      setAcao(null); await recarregar(detalhes.id);
+    } catch (err) { setAcao((a) => a && { ...a, erro: err.message }); } finally { setOcupado(false); }
   };
+  const ROTULO = { aprovada: 'aprovada', rejeitada: 'rejeitada', faturada: 'faturada', pendente: 'reaberta (pendente)' };
+  const PROXIMOS = { pendente: ['aprovada', 'rejeitada'], rejeitada: ['pendente'], aprovada: ['faturada'], parcial_recebido: ['faturada'], recebido: ['faturada'] };
+  const BOTAO = { aprovada: ['✓ Aprovar', C.success], rejeitada: ['✕ Rejeitar', C.danger], faturada: ['🧾 Marcar faturada', C.accent], pendente: ['↩ Reabrir', C.muted] };
 
   if (loading) return <div style={{ padding: '22px 24px', textAlign: 'center' }}>Carregando ordens...</div>;
   if (erro) return <div style={{ padding: '22px 24px', color: '#ef4444' }}>Erro: {erro}</div>;
@@ -120,14 +125,30 @@ useEffect(() => {
                 </div>
               </div>
             </div>
-            <div style={{ marginTop: 20, display: 'flex', gap: 8 }}>
-              <select onChange={(e) => handleStatusChange(detalhes.id, e.target.value)} value={detalhes.status} style={{ ...s.input, width: 'auto' }}>
-                <option value="pendente">Pendente</option>
-                <option value="aprovada">Aprovada</option>
-                <option value="rejeitada">Rejeitada</option>
-                <option value="faturada">Faturada</option>
-              </select>
+            {aviso && <div style={{ marginTop: 14, fontSize: 12, color: C.success }}>✓ {aviso}</div>}
+            {detalhes.cancelada_em && <div style={{ marginTop: 14, fontSize: 12, color: C.danger }}>❌ Cancelada em {new Date(detalhes.cancelada_em).toLocaleString('pt-BR')}{detalhes.cancelada_por_nome ? ` por ${detalhes.cancelada_por_nome}` : ''}{detalhes.motivo_cancelamento ? ` — ${detalhes.motivo_cancelamento}` : ''}</div>}
+            <div style={{ marginTop: 20, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {(PROXIMOS[detalhes.status] || []).map((st) => (
+                <button key={st} type="button" onClick={() => setAcao({ tipo: 'status', status: st, valor: '' })}
+                  style={{ background: 'transparent', color: BOTAO[st][1], border: `1px solid ${BOTAO[st][1]}`, borderRadius: 6, padding: '8px 14px', fontSize: 13, cursor: 'pointer' }}>{BOTAO[st][0]}</button>
+              ))}
+              {!detalhes.cancelada_em && ['pendente', 'aprovada', 'parcial_recebido'].includes(detalhes.status) && (
+                <button type="button" onClick={() => setAcao({ tipo: 'cancelar', valor: '' })}
+                  style={{ background: 'transparent', color: C.danger, border: `1px solid ${C.danger}55`, borderRadius: 6, padding: '8px 14px', fontSize: 13, cursor: 'pointer', marginLeft: 'auto' }}>
+                  {detalhes.status === 'parcial_recebido' ? '❌ Cancelar o saldo que falta' : '❌ Cancelar OC'}</button>
+              )}
             </div>
+            {acao && (
+              <ModalPrompt aberto C={C} s={s} salvando={ocupado} erro={acao.erro}
+                titulo={acao.tipo === 'cancelar' ? `Cancelar ${detalhes.numero}` : `${BOTAO[acao.status][0]} — ${detalhes.numero}`}
+                descricao={acao.tipo === 'cancelar'
+                  ? (detalhes.status === 'parcial_recebido' ? 'O que já foi recebido fica; o que falta entregar é cancelado e a OC é encerrada.' : 'A OC é cancelada.') + (detalhes.status !== 'pendente' ? ' O fornecedor recebe um e-mail avisando.' : '')
+                  : acao.status === 'aprovada' ? 'O fornecedor recebe a ordem de compra por e-mail.' : 'Confirma a mudança de situação?'}
+                label={acao.tipo === 'cancelar' ? 'MOTIVO DO CANCELAMENTO' : 'OBSERVAÇÃO (OPCIONAL)'} obrigatorio={acao.tipo === 'cancelar'}
+                valor={acao.valor} onChange={(v) => setAcao((a) => ({ ...a, valor: v, erro: null }))}
+                onConfirmar={confirmarAcao} onCancelar={() => setAcao(null)}
+                confirmarTexto={acao.tipo === 'cancelar' ? 'Cancelar OC' : 'Confirmar'} corBotao={acao.tipo === 'cancelar' ? C.danger : C.accent} />
+            )}
           </div>
         </div>
       )}

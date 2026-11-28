@@ -10,6 +10,7 @@ export default function TelaEstoqueConsumiveis({ C, s, fmtBRL, fmtD }) {
   const [modal, setModal] = useState(null);
   const [modalConfig, setModalConfig] = useState(false);
   const [config, setConfig] = useState({ fluxo_aprovacao: false, notificar_recompra: true });
+  const [ajuste, setAjuste] = useState({ original: null, motivo: '', endereco: '', enderecos: null, erro: '' }); // Q7b: ajuste de saldo com motivo
   const [form, setForm] = useState({
     nome: '',
     sku: '',
@@ -268,8 +269,10 @@ const salvarConfig = async () => {
       if (modal === 'novo') {
         await apiService.post('/estoque/itens', dadosParaSalvar);
       } else {
-        await apiService.put(`/estoque/itens/${modal}`, dadosParaSalvar);
+        const mudou = ajuste.original != null && Math.abs((parseFloat(form.saldo_atual) || 0) - ajuste.original) > 1e-9; // Q7b
+        await apiService.put(`/estoque/itens/${modal}`, { ...dadosParaSalvar, ...(mudou ? { motivo_ajuste: ajuste.motivo, endereco_ajuste: ajuste.endereco || null } : {}) });
       }
+      setAjuste({ original: null, motivo: '', endereco: '', enderecos: null, erro: '' });
       setModal(null);
       setForm({
         nome: '',
@@ -291,11 +294,14 @@ const salvarConfig = async () => {
       });
       carregarItens();
     } catch (err) {
+      // Q7b: ajuste de saldo — o erro aparece junto do campo (motivo/endereço), não em alert
+      if (['ajuste_motivo', 'ajuste_endereco'].includes(err.body?.codigo) || err.body?.enderecos) { setAjuste((a) => ({ ...a, erro: err.message, enderecos: err.body?.enderecos || a.enderecos })); return; }
       alert('Erro ao salvar: ' + err.message);
     }
   };
 
   const abrirEditar = (item) => {
+    setAjuste({ original: parseFloat(item.saldo_atual) || 0, motivo: '', endereco: '', enderecos: null, erro: '' }); // Q7b
     setForm({
       nome: item.nome || '',
       sku: item.sku || '',
@@ -1360,10 +1366,28 @@ const salvarConfig = async () => {
                 </div>
               </div>
 
+              {modal !== 'novo' && ajuste.original != null && Math.abs((parseFloat(form.saldo_atual) || 0) - ajuste.original) > 1e-9 && ( // Q7b: ajuste exige motivo (e o endereço, se houver mais de um)
+                <div style={{ border: `1px solid ${C.warn}55`, background: `${C.warn}11`, borderRadius: 8, padding: 12, marginBottom: 12 }}>
+                  <div style={{ fontSize: 12, color: C.text, marginBottom: 6 }}>📋 O saldo mudou — isso fica registrado como <b>ajuste de inventário</b> (com o seu nome, a data e o motivo).</div>
+                  <label style={s.label}>MOTIVO DO AJUSTE</label>
+                  <input value={ajuste.motivo} onChange={e => setAjuste(a => ({ ...a, motivo: e.target.value, erro: '' }))} placeholder='ex.: "inventário de 28/11 — contagem física"' style={s.input} />
+                  {ajuste.enderecos && ajuste.enderecos.length > 1 && (<>
+                    <label style={{ ...s.label, marginTop: 8, display: 'block' }}>ENDEREÇO ONDE ESTÁ A DIFERENÇA</label>
+                    <select value={ajuste.endereco} onChange={e => setAjuste(a => ({ ...a, endereco: e.target.value, erro: '' }))} style={s.input}>
+                      <option value="">Escolha…</option>
+                      {ajuste.enderecos.map(e => <option key={e.endereco} value={e.endereco}>{e.endereco} (saldo {e.saldo})</option>)}
+                    </select>
+                  </>)}
+                  {ajuste.erro && <div style={{ marginTop: 6, fontSize: 11, color: C.danger }}>⚠ {ajuste.erro}</div>}
+                </div>
+              )}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
                 <div>
                   <label style={s.label}>SALDO ATUAL</label>
                   <input type="number" value={form.saldo_atual} onChange={e => setForm(f => ({...f, saldo_atual: e.target.value}))} style={s.input} />
+                  {modal !== 'novo' && ajuste.original != null && Math.abs((parseFloat(form.saldo_atual) || 0) - ajuste.original) > 1e-9 && ( // Q7b
+                    <div style={{ marginTop: 6, fontSize: 11, color: C.warn }}>Ajuste de inventário: {ajuste.original} → {parseFloat(form.saldo_atual) || 0}</div>
+                  )}
                 </div>
                 <div>
                   <label style={s.label}>LIMITE INFERIOR</label>

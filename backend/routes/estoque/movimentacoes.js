@@ -233,7 +233,7 @@ router.post('/transferir', tenantMiddleware, async (req, res) => {
       });
     }
     if (Number(origem.saldo) < q) {
-      return res.status(400).json({
+      return res.status(409).json({ // Q7b: regra de negócio → 409
         erro: `Saldo insuficiente em "${enderecoOrigem}" (tem ${origem.saldo}, tentou mover ${q}).`,
       });
     }
@@ -333,13 +333,20 @@ router.post('/', tenantMiddleware, async (req, res) => {
     const tenantId = req.tenantId;
     const { item_consumo_id, tipo, quantidade, observacao } = req.body;
 
-    // 🔥 VALIDAÇÕES BÁSICAS
-    if (!item_consumo_id || !tipo || !quantidade) {
+    // 🔥 VALIDAÇÕES BÁSICAS (Q7b: quantidade negativa/texto barrada; ajuste aceita 0 = contagem zerada)
+    if (!item_consumo_id || !tipo || quantidade === undefined || quantidade === null || quantidade === '') {
       return res.status(400).json({ erro: 'item_consumo_id, tipo e quantidade são obrigatórios' });
     }
 
     if (!['entrada', 'saida', 'ajuste'].includes(tipo)) {
       return res.status(400).json({ erro: 'tipo deve ser entrada, saida ou ajuste' });
+    }
+    const qtdNum = parseFloat(quantidade);
+    if (!Number.isFinite(qtdNum) || qtdNum < 0 || (tipo !== 'ajuste' && qtdNum <= 0)) {
+      return res.status(400).json({ erro: 'Quantidade inválida' });
+    }
+    if (tipo === 'ajuste' && !require('../../middleware/exigirPerfil').perfisDe(req).some((p) => ['admin', 'gestor', 'comprador'].includes(p))) {
+      return res.status(403).json({ erro: 'Seu perfil não pode ajustar o saldo. Perfis com acesso: admin, gestor, comprador.', sem_permissao: true });
     }
 
     // Buscar o item
@@ -369,6 +376,17 @@ router.post('/', tenantMiddleware, async (req, res) => {
         mensagem: 'Solicitação de retirada enviada para aprovação',
         status: 'pendente'
       });
+    }
+
+    // Q7b: ajuste de inventário pelo serviço único (motivo, endereço, movimento de → para)
+    if (tipo === 'ajuste') {
+      const aj = await require('../../services/ajusteEstoque').ajustarSaldo(DB, tenantId, item, qtdNum, { motivo: observacao, endereco: req.body.endereco || null, usuarioId: req.userId || null, numero: await gerarNumeroMovimento(tenantId) });
+      if (aj.erro) return res.status(aj.status || 409).json(aj);
+      return res.status(201).json({ movimentacao: aj.movimentacao || null, novo_saldo: aj.para ?? qtdNum, status: 'aprovado', sem_mudanca: !!aj.sem_mudanca });
+    }
+    // Q7b: saída sem saldo barrada ANTES de gravar (antes o movimento ficava registrado mesmo com o 409)
+    if (tipo === 'saida' && qtdNum > (parseFloat(item.saldo_atual) || 0) + 1e-9) {
+      return res.status(409).json({ erro: `Saldo insuficiente: há ${parseFloat(item.saldo_atual) || 0} ${item.unidade_medida || ''} de ${item.nome || 'item'} e a saída é de ${qtdNum}.`.replace(/\s+/g, ' ') });
     }
 
     // Registrar movimentação
@@ -407,7 +425,10 @@ router.post('/', tenantMiddleware, async (req, res) => {
       atualizado_em: new Date()
     }, tenantId);
     if (tipo === 'saida') await require('../../services/estoqueEnderecos').baixarEnderecos(DB, tenantId, item_consumo_id, qtd, req.body.endereco || null); // Q2
-    else if (tipo === 'entrada') await require('../../services/estoqueEnderecos').somarEndereco(DB, tenantId, item_consumo_id, qtd, req.body.endereco || 'RECEBIMENTO'); // Q2
+    else if (tipo === 'entrada') { // Q2 · Q7b: item sem endereço continua só no total (criar "RECEBIMENTO" quebrava saldo = soma dos endereços)
+      const temEnd = ((await DB.select('itens_consumo_enderecos', { item_consumo_id, tenant_id: tenantId }, tenantId)) || []).length > 0;
+      if (temEnd || req.body.endereco) await require('../../services/estoqueEnderecos').somarEndereco(DB, tenantId, item_consumo_id, qtd, req.body.endereco || 'RECEBIMENTO');
+    }
 
     res.status(201).json({
       movimentacao,

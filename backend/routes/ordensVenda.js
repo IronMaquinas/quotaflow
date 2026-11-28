@@ -2,6 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const { DB } = require('../db');
+const { exigirPerfil, PERFIS } = require('../middleware/exigirPerfil'); // Q5
 const { fornecedorDoTenant } = require('../services/fornecedoresVisiveis'); // fornecedores locais do tenant + globais
 const tenantMiddleware = require('../middleware/tenantMiddleware');
 const { enviarEmailCotacao } = require('../services/emailService');
@@ -141,8 +142,63 @@ router.get('/:id', tenantMiddleware, async (req, res) => {
   }
 });
 
+// ─── Q7b: POST /api/ordens-venda/:id/cancelar { motivo } ─────
+// Sem nada recebido → OC cancelada. Com entrega parcial → cancela só o saldo que falta (o recebido fica) e a OC fecha.
+// Recebimento em andamento (NF lançada / contagem sem entrada) → 409. Fornecedor avisado por e-mail se a OC já tinha sido aprovada.
+router.post('/:id/cancelar', tenantMiddleware, exigirPerfil(PERFIS.compras, 'cancelar ordens de compra'), async (req, res) => {
+  try {
+    const tenantId = req.tenantId;
+    const motivo = String(req.body?.motivo || '').trim();
+    if (motivo.length < 10) return res.status(400).json({ erro: 'Informe o motivo do cancelamento (mín. 10 caracteres)' });
+    const ov = await DB.selectOne('ordens_venda', { id: req.params.id }, tenantId);
+    if (!ov) return res.status(404).json({ erro: 'Ordem de compra não encontrada' });
+    if (ov.cancelada_em || ['cancelada', 'rejeitada', 'recebido', 'faturada'].includes(ov.status)) {
+      return res.status(409).json({ erro: `A ${ov.numero} está "${ov.cancelada_em ? 'cancelada' : ov.status}" — não pode ser cancelada` });
+    }
+    const RecOV = require('../services/recebimentoOV');
+    const itens = await DB.select('ordem_venda_itens', { ordem_venda_id: ov.id, tenant_id: tenantId }, tenantId);
+    const emAndamento = itens.filter((i) => RecOV.pendenteDe(i) > 0 && (i.numero_nota_fiscal || i.quantidade_recebida_fisica != null || i.status_contagem));
+    if (emAndamento.length) {
+      return res.status(409).json({ erro: `Recebimento em andamento (${emAndamento.map((i) => i.nome_item).join(', ')}): termine ou desfaça a conferência da NF antes de cancelar` });
+    }
+    const recebeuAlgo = itens.some((i) => (parseFloat(i.quantidade_recebida) || 0) > 0);
+    const cancelados = [];
+    for (const i of itens) {
+      const falta = RecOV.pendenteDe(i);
+      if (falta <= 1e-9) continue;
+      await DB.update('ordem_venda_itens', i.id, { quantidade_cancelada: Math.round(((parseFloat(i.quantidade_cancelada) || 0) + falta) * 10000) / 10000 }, tenantId);
+      cancelados.push(`${falta} ${i.nome_item}`);
+    }
+    const u = await DB.selectOne('usuarios', { id: req.userId }, tenantId).catch(() => null);
+    const agora = new Date().toISOString();
+    await DB.update('ordens_venda', ov.id, { status: recebeuAlgo ? 'recebido' : 'cancelada', status_recebimento: recebeuAlgo ? 'recebido' : ov.status_recebimento || null,
+      cancelada_em: agora, cancelada_por: req.userId || null, cancelada_por_nome: u?.nome || null, motivo_cancelamento: motivo, atualizado_em: new Date() }, tenantId);
+    // fornecedor só fica sabendo se a OC já tinha sido aprovada (o pedido chegou até ele)
+    let avisado = false;
+    if (['aprovada', 'parcial_recebido'].includes(ov.status) || ov.aprovada_em) {
+      try {
+        const f = await fornecedorDoTenant(DB, tenantId, ov.fornecedor_id);
+        const email = f?.email || f?.email_contato || null;
+        if (email) {
+          const { enviarEmailCotacao } = require('../services/emailService');
+          const tenant = await DB.selectOne('tenants', { id: tenantId }).catch(() => null);
+          await enviarEmailCotacao(email, `Ordem de compra ${ov.numero} ${recebeuAlgo ? '— saldo cancelado' : 'cancelada'}`,
+            `<h2>${recebeuAlgo ? 'Saldo cancelado' : 'Ordem de compra cancelada'} — ${ov.numero}</h2><p>${tenant?.nome || 'O cliente'} ${recebeuAlgo ? 'cancelou o que falta entregar desta ordem de compra' : 'cancelou esta ordem de compra'}.</p>`
+            + `<p><b>Itens que não devem mais ser entregues:</b></p><ul>${cancelados.map((c) => `<li>${c}</li>`).join('')}</ul><p><b>Motivo:</b> ${motivo.replace(/</g, '&lt;')}</p>`);
+          avisado = true;
+        }
+      } catch (e) { console.warn('⚠️ [OC] e-mail de cancelamento:', e.message); }
+    }
+    res.json({ ok: true, status: recebeuAlgo ? 'recebido' : 'cancelada', cancelados, fornecedor_avisado: avisado,
+      mensagem: `${ov.numero} ${recebeuAlgo ? `encerrada — saldo cancelado: ${cancelados.join(', ')}` : 'cancelada'}${avisado ? '. Fornecedor avisado por e-mail.' : ''}` });
+  } catch (err) {
+    if (/quantidade_cancelada|cancelada_em|motivo_cancelamento/.test(err.message)) return res.status(409).json({ erro: 'Rode a migration 134 antes (cancelar OC)' });
+    console.error('❌ [OC] cancelar:', err.message);
+    res.status(500).json({ erro: 'Erro ao cancelar a ordem de compra' });
+  }
+});
+
 // ─── PUT /api/ordens-venda/:id/status ──────────────────────
-const { exigirPerfil, PERFIS } = require('../middleware/exigirPerfil'); // Q5
 // Q5: caminho da OC — de onde para onde a situação pode ir por esta rota (recebimento/cancelamento têm rota própria)
 const TRANSICOES_OC = { pendente: ['aprovada', 'rejeitada'], rejeitada: ['pendente'], aprovada: ['faturada'], parcial_recebido: ['faturada'], recebido: ['faturada'], faturada: [] };
 router.put('/:id/status', tenantMiddleware, exigirPerfil(PERFIS.compras, 'aprovar, rejeitar ou faturar ordens de compra'), async (req, res) => {

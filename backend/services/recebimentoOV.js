@@ -1,11 +1,11 @@
 // services/recebimentoOV.js — etapa Q2: rodadas de recebimento (entrega parcial) e o efeito da NC no estoque
 const { baixarEnderecos, somarEndereco, textoEnderecos } = require('./estoqueEnderecos');
-const pendenteDe = (item) => Math.max(0, (parseFloat(item.quantidade) || 0) - (parseFloat(item.quantidade_recebida) || 0));
+const pendenteDe = (item) => Math.max(0, (parseFloat(item.quantidade) || 0) - (parseFloat(item.quantidade_recebida) || 0) - (parseFloat(item.quantidade_cancelada) || 0)); // Q7b: saldo cancelado não é esperado
 const esperadoRodada = (item) => { const nf = parseFloat(item.quantidade_nf); return nf > 0 ? nf : pendenteDe(item); };
 // soma o que entrou; se ainda falta do pedido, abre a próxima rodada (fiscal, contagem e entrada de novo, para a próxima NF)
 async function fecharRodada(DB, tenantId, item, entrou, extra = {}) {
   const recebida = Math.round(((parseFloat(item.quantidade_recebida) || 0) + (parseFloat(entrou) || 0)) * 10000) / 10000;
-  const falta = (parseFloat(item.quantidade) || 0) - recebida;
+  const falta = (parseFloat(item.quantidade) || 0) - recebida - (parseFloat(item.quantidade_cancelada) || 0); // Q7b
   const upd = { quantidade_recebida: recebida, ...extra };
   if (falta > 1e-9) Object.assign(upd, {
     rodada_recebimento: (parseInt(item.rodada_recebimento, 10) || 1) + 1, miro_por: null, miro_em: null, migo_por: null, migo_em: null,
@@ -24,7 +24,7 @@ async function proximoMov(DB, tenantId) {
 }
 async function statusOV(DB, tenantId, ovId) { // mesmos valores da entrada (movimentacoes /entrada)
   const itens = await DB.select('ordem_venda_itens', { ordem_venda_id: ovId, tenant_id: tenantId }, tenantId);
-  const tudo = itens.length && itens.every((i) => (parseFloat(i.quantidade_recebida) || 0) + 1e-9 >= (parseFloat(i.quantidade) || 0));
+  const tudo = itens.length && itens.every((i) => (parseFloat(i.quantidade_recebida) || 0) + (parseFloat(i.quantidade_cancelada) || 0) + 1e-9 >= (parseFloat(i.quantidade) || 0)); // Q7b: + cancelado
   const emNC = itens.some((i) => i.status_quarentena === 'nao_conforme');
   await DB.update('ordens_venda', ovId, { status: tudo ? 'recebido' : 'parcial_recebido', status_recebimento: tudo ? 'recebido' : emNC ? 'nao_conforme' : 'parcial', atualizado_em: new Date() }, tenantId);
 }
@@ -80,4 +80,4 @@ async function executarEstoqueNC(DB, tenantId, nc, plano, u) {
   if (resumo) await DB.update('nao_conformidades', nc.id, { estoque_movimentado_em: agora, estoque_movimento: resumo }, tenantId);
   return resumo;
 }
-module.exports = { pendenteDe, esperadoRodada, fecharRodada, statusOV, planoEstoqueNC, executarEstoqueNC };
+module.exports = { pendenteDe, esperadoRodada, fecharRodada, statusOV, planoEstoqueNC, executarEstoqueNC, proximoMov }; // Q7b: proximoMov

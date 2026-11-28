@@ -52,8 +52,12 @@ export default function PainelComprasItem({ itemId, C }) {
       </div>
       {ok && <div style={{ fontSize: 11, color: C.success, marginBottom: 6 }}>✓ {ok}</div>}
       {erro && <div style={{ fontSize: 11, color: C.danger, marginBottom: 6 }}>⚠ {erro}</div>}
-      <div style={{ fontSize: 11, color: C.textSub || C.muted, marginBottom: 8 }}>
-        Para planejar: <b style={{ color: C.text }}>{plan.dias != null ? `${plan.dias} dia(s)` : "sem lead time"}</b>{plan.origem ? ` (${origem[plan.origem]})` : ""} + {d.folga_dias} dia(s) de folga para cotar.
+      <div style={{ fontSize: 11, color: C.textSub || C.muted, marginBottom: 4 }}>
+        Lead time usado no planejamento: <b style={{ color: C.text }}>{plan.dias != null ? `${plan.dias} dia(s)` : "não informado"}</b>{plan.origem ? ` — ${origem[plan.origem]}` : ""}.
+      </div>
+      <div style={{ fontSize: 10.5, color: C.muted, marginBottom: 8, lineHeight: 1.45 }}>
+        Aqui é só o prazo de entrega do item. A folga para cotar ({d.folga_dias} dia(s)) é um padrão da empresa, definido em 📅 Calendário → Planos, e só entra no
+        lembrete de requisição das OS do plano de manutenção (lembrete = data da OS − lead time − folga).
       </div>
       {u ? (
         <div style={{ ...box, marginBottom: 8 }}>

@@ -716,8 +716,10 @@ export default function TelaCatalogo({
                             {forn.fornecedorNome || forn.nome}
                           </div>
                           <div style={{ fontSize: 10, color: C.muted, marginTop: 4 }}>
-                            {fmtBRL(forn.precoUnitario)} • {forn.estoqueStatus === "em_estoque" ? "✓ Estoque" : "⊘ Encomenda"} •{" "}
-                            {forn.tempoEntrega}d
+                            {(() => { // Q7b: campos em dois formatos; sem preço/prazo mostra "não informado" (antes "— • d")
+                              const preco = forn.precoUnitario ?? forn.preco_unitario; const prazo = forn.tempoEntrega ?? forn.tempo_entrega_dias; const est = forn.estoqueStatus ?? forn.estoque_status;
+                              return `${preco != null && preco !== "" ? fmtBRL(preco) : "preço não informado"} • ${est === "em_estoque" ? "✓ Estoque" : est ? "⊘ Encomenda" : "estoque não informado"} • ${prazo != null && prazo !== "" ? `entrega em ${prazo} dia(s)` : "prazo não informado"}`;
+                            })()}
                           </div>
                         </div>
                       ))}
