@@ -10,6 +10,7 @@ import { Toggle } from "../../plataforma/ModulosPlataforma";
 import { SeletorLocal } from "../fotoCartao/MapaFotos";
 import { TAMANHOS, AGRUPAR, imprimirCrachas } from "../../utils/crachasTurismo";
 import { comprimirImagem } from "../../utils/comprimirImagem";
+import LerCnhPassageiro from "./LerCnhPassageiro";
 import { avisar as avisarModal, confirmar } from "../shared/dialogos";
 
 const erroDe = (e) => e?.response?.data?.erro || e.message;
@@ -360,6 +361,7 @@ function CamposPassageiro({ C, s, p, set, enxuto = false, v = null, embarque = t
   const lab = { fontSize: 11, color: C.textSub, display: "block", marginBottom: 2 };
   const c = (k, l, t = "text", flex = "1 1 140px") => <div style={{ flex }}><span style={lab}>{l}</span><input type={t} value={p[k] || ""} onChange={(e) => set({ ...p, [k]: e.target.value })} style={{ ...s.input, width: "100%" }} /></div>;
   return <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+    {!enxuto && <LerCnhPassageiro C={C} s={s} p={p} set={set} />}
     {c("nome", "NOME COMPLETO", "text", "2 1 220px")}{c("documento", "RG / CPF")}{c("nascimento", "NASCIMENTO", "date")}{c("telefone", "TELEFONE")}
     {!enxuto && <>{c("emergencia_nome", "CONTATO DE EMERGÊNCIA")}{c("emergencia_telefone", "TEL. EMERGÊNCIA")}{c("obs", "OBSERVAÇÃO (saúde, alimentação…)", "text", "2 1 220px")}</>}
     <div style={{ flex: "0 1 110px" }}><span style={lab}>TIPO SANGUÍNEO</span><select value={p.tipo_sanguineo || ""} onChange={(e) => set({ ...p, tipo_sanguineo: e.target.value })} style={{ ...s.input, width: "100%" }}><option value="">—</option>{SANGUE.map((x) => <option key={x} value={x}>{x}</option>)}</select></div>
@@ -376,7 +378,10 @@ function FormReserva({ C, s, viagem: v, viagemId, r, onFechar, onSalvo }) {
   const [d, setD] = useState(r); const [msg, setMsg] = useState(""); const [salvando, setSalvando] = useState(false);
   const lab = { fontSize: 11.5, color: C.textSub, display: "block", marginBottom: 3 }; const grupo = d.passageiros.length > 1;
   const setP = (i, p) => setD({ ...d, passageiros: d.passageiros.map((x, j) => (j === i ? p : x)) });
-  const salvar = async () => { setMsg(""); if (d.situacao_pagamento === "parcial" && !(Number(d.valor_pago) > 0)) { setMsg("⚠ Informe quanto já foi pago."); return; } setSalvando(true); try { const x = await apiService.post(`/turismo/viagens/${viagemId}/reservas`, { ...d, valor: d.valor === "" ? null : d.valor }); onSalvo(`✔ Reserva ${x.reserva.codigo} criada (${x.passageiros.length} passageiro(s)).`); } catch (e) { setMsg(`⚠ ${erroDe(e)}`); } finally { setSalvando(false); } };
+  const salvar = async () => { setMsg(""); if (d.situacao_pagamento === "parcial" && !(Number(d.valor_pago) > 0)) { setMsg("⚠ Informe quanto já foi pago."); return; } setSalvando(true); try { const x = await apiService.post(`/turismo/viagens/${viagemId}/reservas`, { ...d, valor: d.valor === "" ? null : d.valor, passageiros: d.passageiros.map(({ _foto, _foto_url, ...p }) => p) });
+      let semFoto = 0; for (let i = 0; i < d.passageiros.length; i++) { const f = d.passageiros[i]._foto; const pid = x.passageiros?.[i]?.id; if (f && pid) { try { await apiService.post(`/turismo/passageiros/${pid}/foto`, { imagem: f }); } catch { semFoto++; } } }
+      if (semFoto) avisarModal(`⚠ Reserva criada, mas ${semFoto} foto(s) não subiram — envie de novo na ficha do passageiro.`);
+      onSalvo(`✔ Reserva ${x.reserva.codigo} criada (${x.passageiros.length} passageiro(s)).`); } catch (e) { setMsg(`⚠ ${erroDe(e)}`); } finally { setSalvando(false); } };
   return <Modal C={C} s={s} titulo={grupo ? "🎟 Reserva de grupo / família" : "🎟 Reserva"} onFechar={onFechar} largura={720}>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
       {grupo && <div style={{ flex: "2 1 220px" }}><span style={lab}>RESPONSÁVEL PELO GRUPO</span><input value={d.responsavel} onChange={(e) => setD({ ...d, responsavel: e.target.value })} placeholder="Em branco = 1º passageiro" style={{ ...s.input, width: "100%" }} /></div>}
@@ -406,7 +411,8 @@ function FormReserva({ C, s, viagem: v, viagemId, r, onFechar, onSalvo }) {
 
 function FormPassageiro({ C, s, viagem: v, p, onFechar, onMover, onSalvo, setConf }) {
   const [d, setD] = useState({ ...PASS_VAZIO, ...p }); const [msg, setMsg] = useState("");
-  const salvar = async () => { try { await apiService.put(`/turismo/passageiros/${p.id}`, d); onSalvo("✔ Passageiro atualizado."); } catch (e) { setMsg(`⚠ ${erroDe(e)}`); } };
+  useEffect(() => { if (p.foto_path) apiService.get(`/turismo/passageiros/${p.id}/foto`).then((r) => setD((x) => ({ ...x, _foto_url: r.foto_url }))).catch(() => {}); }, [p.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const salvar = async () => { try { const { _foto, _foto_url, _foto_remover, ...corpo } = d; await apiService.put(`/turismo/passageiros/${p.id}`, corpo); if (_foto || _foto_remover) await apiService.post(`/turismo/passageiros/${p.id}/foto`, { imagem: _foto || null }); onSalvo("✔ Passageiro atualizado."); } catch (e) { setMsg(`⚠ ${erroDe(e)}`); } };
   const tirar = () => setConf({ texto: `Tirar ${p.nome} da viagem? A poltrona fica livre.`, sim: async () => { try { await apiService.delete(`/turismo/passageiros/${p.id}`); onSalvo("✔ Passageiro removido."); } catch (e) { setMsg(`⚠ ${erroDe(e)}`); } } });
   return <Modal C={C} s={s} titulo={`${p.poltrona ? `Poltrona ${p.poltrona} · ` : ""}${p.nome}`} onFechar={onFechar} largura={620}>
     <div style={{ fontSize: 12.5, color: C.textSub }}>Reserva {p.reserva_codigo}{p.reserva_tipo === "grupo" ? ` · grupo de ${p.responsavel}` : ""}{p.idade != null ? ` · ${p.idade} anos` : ""}{p.menor ? " · menor de idade" : ""}</div>

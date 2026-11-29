@@ -179,4 +179,21 @@ function situacaoDocs(o, saidaEm) {
   return { itens, faltando, vencidos: itens.filter((d) => d.situacao === 'vencido').length, terceiro };
 }
 
-module.exports = { gerarLink, desativarLink, porToken, pagina, salvarPassageiro, enviarFoto, concluir, crachas, marcarImpressos, anexarDocumento, removerDocumento, linkDocumento, situacaoDocs, TIPOS_DOC };
+// ─── T2.1: foto do passageiro pela equipe (lida da CNH ou enviada) ──────────
+async function fotoInterna(sb, tenantId, pid, b = {}) {
+  const p = (await q(sb.from('viagem_passageiros').select('*').eq('tenant_id', tenantId).eq('id', pid)))[0]; if (!p) return { status: 404, erro: 'Passageiro não encontrado.' };
+  if (b.imagem === null) { await q(sb.from('viagem_passageiros').update({ foto_path: null }).eq('tenant_id', tenantId).eq('id', p.id).select()); return { ok: true, foto_url: null }; }
+  const m = String(b.imagem || '').match(/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/); if (!m) return { status: 400, erro: 'Envie uma foto (JPG ou PNG).' };
+  const buf = Buffer.from(m[2], 'base64'); if (buf.length < 1500 || buf.length > 5 * 1024 * 1024) return { status: 400, erro: 'Foto de até 5 MB.' };
+  const path = `turismo/${tenantId}/${p.viagem_id}/passageiro-${p.id}-${Date.now()}.${m[1] === 'png' ? 'png' : 'jpg'}`;
+  const { error } = await sb.storage.from('documentos').upload(path, buf, { contentType: `image/${m[1]}`, upsert: true });
+  if (error) throw new Error(`Falha ao subir a foto: ${error.message}`);
+  await q(sb.from('viagem_passageiros').update({ foto_path: path }).eq('tenant_id', tenantId).eq('id', p.id).select());
+  return { ok: true, foto_url: await D.linkArquivo(sb, path).catch(() => null) };
+}
+async function fotoUrl(sb, tenantId, pid) {
+  const p = (await q(sb.from('viagem_passageiros').select('*').eq('tenant_id', tenantId).eq('id', pid)))[0]; if (!p) return { status: 404, erro: 'Passageiro não encontrado.' };
+  return { foto_url: p.foto_path ? await D.linkArquivo(sb, p.foto_path).catch(() => null) : null };
+}
+
+module.exports = { fotoInterna, fotoUrl, gerarLink, desativarLink, porToken, pagina, salvarPassageiro, enviarFoto, concluir, crachas, marcarImpressos, anexarDocumento, removerDocumento, linkDocumento, situacaoDocs, TIPOS_DOC };

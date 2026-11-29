@@ -43,6 +43,17 @@ router.post('/viagens/:id/crachas/impressos', r((req) => TL.marcarImpressos(supa
 router.post('/onibus/:id/documentos', r((req) => TL.anexarDocumento(supabase, req.tenantId, req.params.id, b(req))));
 router.delete('/onibus/:id/documentos/:doc', r((req) => TL.removerDocumento(supabase, req.tenantId, req.params.id, req.params.doc)));
 router.get('/onibus/:id/documentos/:doc', r((req) => TL.linkDocumento(supabase, req.tenantId, req.params.id, req.params.doc)));
+// T2.1: 🪪 ler a CNH do passageiro (módulo adicional "Leitura de documentos") · 📷 foto do passageiro pela equipe
+router.post('/ler-cnh', require('../middleware/exigirModulo').exigirModulo('leitura_documentos'), async (req, res) => {
+  try {
+    const t = (await supabase.from('tenants').select('*').eq('id', req.tenantId)).data?.[0] || { id: req.tenantId };
+    const x = await require('../services/leituraCnh').ler(supabase, t, b(req));
+    if (x.erro) return res.status(x.status || 400).json(x);
+    res.json(x);
+  } catch (e) { console.error('ERR turismo ler-cnh', e.message); res.status(500).json({ erro: 'Não consegui ler a CNH agora.' }); }
+});
+router.post('/passageiros/:id/foto', r((req) => TL.fotoInterna(supabase, req.tenantId, req.params.id, b(req))));
+router.get('/passageiros/:id/foto', r((req) => TL.fotoUrl(supabase, req.tenantId, req.params.id)));
 router.put('/passageiros/:id', r((req) => T.salvarPassageiro(supabase, req.tenantId, req.params.id, b(req))));
 router.delete('/passageiros/:id', r((req) => T.excluirPassageiro(supabase, req.tenantId, req.params.id)));
 router.post('/passageiros/:id/mover', r((req) => T.mover(supabase, req.tenantId, req.params.id, b(req))));
