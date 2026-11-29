@@ -34,6 +34,15 @@ router.post('/viagens/:id/importar', r(async (req) => T.importar(supabase, req.t
 router.put('/reservas/:id', r((req) => T.editarReserva(supabase, req.tenantId, req.params.id, b(req))));
 router.delete('/reservas/:id', r((req) => T.excluirReserva(supabase, req.tenantId, req.params.id)));
 router.post('/reservas/:id/passageiros', r((req) => T.adicionarPassageiro(supabase, req.tenantId, req.params.id, b(req))));
+// T2: 🔗 link da reserva · 🪪 crachás · 📄 documentos do ônibus de terceiro
+const TL = require('../services/turismoLink');
+router.post('/reservas/:id/link', r((req) => TL.gerarLink(supabase, req.tenantId, req.params.id, { renovar: !!b(req).renovar })));
+router.post('/reservas/:id/link/desativar', r((req) => TL.desativarLink(supabase, req.tenantId, req.params.id)));
+router.get('/viagens/:id/crachas', r((req) => TL.crachas(supabase, req.tenantId, req.params.id)));
+router.post('/viagens/:id/crachas/impressos', r((req) => TL.marcarImpressos(supabase, req.tenantId, req.params.id, b(req).ids)));
+router.post('/onibus/:id/documentos', r((req) => TL.anexarDocumento(supabase, req.tenantId, req.params.id, b(req))));
+router.delete('/onibus/:id/documentos/:doc', r((req) => TL.removerDocumento(supabase, req.tenantId, req.params.id, req.params.doc)));
+router.get('/onibus/:id/documentos/:doc', r((req) => TL.linkDocumento(supabase, req.tenantId, req.params.id, req.params.doc)));
 router.put('/passageiros/:id', r((req) => T.salvarPassageiro(supabase, req.tenantId, req.params.id, b(req))));
 router.delete('/passageiros/:id', r((req) => T.excluirPassageiro(supabase, req.tenantId, req.params.id)));
 router.post('/passageiros/:id/mover', r((req) => T.mover(supabase, req.tenantId, req.params.id, b(req))));

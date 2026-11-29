@@ -184,6 +184,7 @@ app.use('/api/programacao', tenantMiddleware, exigirModulo('transporte'), requir
 app.use('/api/nps-link', require('./routes/npsLink')); // N1: ⭐ link público da pesquisa de satisfação
 app.use('/api/bid-link', require('./routes/bidLink')); // etapa 15b — link do cliente para o BID (público, token)
 app.use('/api/at-link', require('./routes/atLink')); // etapa 16c — link do motorista para a AT (público, token)
+app.use('/api/reserva-link', require('./routes/reservaLink')); // T2 — 🔗 link de cadastro da reserva de turismo (público, token)
 app.use('/api/notificacoes', tenantMiddleware, require('./routes/notificacoes').usuario); // etapa 18n: 🔔 Central de Notificações
 app.use('/api/notificacoes-fornecedor', fornecedorMiddleware, require('./routes/notificacoes').fornecedor); // etapa 18n
 app.use('/api/ocorrencias', tenantMiddleware, exigirModulo('ocorrencias'), require('./routes/ocorrencias')); // etapa 18h — ⚠️ ocorrências / sinistros (SIN)

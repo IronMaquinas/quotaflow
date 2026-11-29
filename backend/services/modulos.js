@@ -56,7 +56,8 @@ const SEGMENTOS = [
   { id: 'transporte', nome: '🚛 Transporte', sugere: ['crm_bid', 'frota_equipamentos', 'transporte', 'fiscal', 'ocorrencias', 'manutencao'] },
   { id: 'locacao', nome: '🏗 Locação de equipamentos', sugere: ['crm_bid', 'frota_equipamentos', 'contratos_locacao', 'medicao', 'ocorrencias', 'inspecoes', 'manutencao'] },
   { id: 'servicos', nome: '🔧 Manutenção / serviços', sugere: ['frota_equipamentos', 'manutencao', 'inspecoes', 'compras', 'estoque'] },
-  { id: 'turismo', nome: '🚌 Turismo / fretamento', sugere: ['turismo', 'frota_equipamentos', 'colaboradores'] }, // T1
+  { id: 'turismo', nome: '🚌 Turismo com frota própria', sugere: ['turismo', 'frota_equipamentos', 'manutencao', 'inspecoes', 'compras', 'estoque', 'colaboradores', 'treinamentos'] }, // T1 · T2: dona dos ônibus — o pacote amplo
+  { id: 'agencia_turismo', nome: '🧳 Agência de turismo', sugere: ['turismo'] }, // T2: só o Turismo; ônibus de terceiro, locado por viagem (CRLV/CNH anexados na viagem)
   { id: 'inspecao', nome: '🔎 Inspeção / ensaios', sugere: ['inspecao_campo', 'nao_conformidades', 'sgq', 'colaboradores', 'treinamentos'] }, // E6
   { id: 'outro', nome: '🏢 Outro', sugere: ['compras', 'fornecedores', 'estoque'] },
 ];

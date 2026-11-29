@@ -8,6 +8,9 @@ import { abrirListaPassageiros, lerPlanilha } from "../../utils/listaPassageiros
 import { carregarLogoEmpresa } from "../../utils/logoEmpresa";
 import { Toggle } from "../../plataforma/ModulosPlataforma";
 import { SeletorLocal } from "../fotoCartao/MapaFotos";
+import { TAMANHOS, AGRUPAR, imprimirCrachas } from "../../utils/crachasTurismo";
+import { comprimirImagem } from "../../utils/comprimirImagem";
+import { avisar as avisarModal, confirmar } from "../shared/dialogos";
 
 const erroDe = (e) => e?.response?.data?.erro || e.message;
 const STATUS = { planejada: "📋 Planejada", em_andamento: "🚌 Em andamento", concluida: "✅ Concluída", cancelada: "✖ Cancelada" };
@@ -174,7 +177,7 @@ function Viagem({ C, s, id, onVoltar }) {
   const [D, setD] = useState(null); const [msg, setMsg] = useState(""); const [busId, setBusId] = useState(null); const [modo, setModo] = useState("reservar");
   const [aba, setAba] = useState(() => { try { return localStorage.getItem("turismo_aba") || "viagem"; } catch { return "viagem"; } });
   const [sel, setSel] = useState([]); const [reserva, setReserva] = useState(null); const [pass, setPass] = useState(null); const [movendo, setMovendo] = useState(null);
-  const [novoBus, setNovoBus] = useState(null); const [importar, setImportar] = useState(false); const [conf, setConf] = useState(null); const [mapas, setMapas] = useState(null); const [distribuindo, setDistribuindo] = useState(false);
+  const [novoBus, setNovoBus] = useState(null); const [importar, setImportar] = useState(false); const [conf, setConf] = useState(null); const [mapas, setMapas] = useState(null); const [distribuindo, setDistribuindo] = useState(false); const [crachas, setCrachas] = useState(false);
   const irAba = (k) => { setAba(k); try { localStorage.setItem("turismo_aba", k); } catch { /* sem storage */ } };
   const carregar = () => apiService.get(`/turismo/viagens/${id}`).then((r) => { setD(r); setBusId((b) => (r.onibus.some((o) => String(o.id) === String(b)) ? b : r.onibus[0]?.id || null)); }).catch((e) => setMsg(`⚠ ${erroDe(e)}`));
   useEffect(() => { carregar(); apiService.get("/turismo/mapas").then(setMapas).catch(() => setMapas({ mapas: [], modelos: [] })); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -194,11 +197,12 @@ function Viagem({ C, s, id, onVoltar }) {
   const distribuir = async () => { setDistribuindo(true); try { const r = await apiService.post(`/turismo/viagens/${id}/distribuir`, {}); avisar(r.sem_lugar.length ? `⚠ ${r.distribuidos} acomodado(s); sem lugar: ${r.sem_lugar.join(", ")}` : `⚡ ${r.distribuidos} passageiro(s) acomodado(s).`); carregar(); } catch (e) { setMsg(`⚠ ${erroDe(e)}`); } finally { setDistribuindo(false); } };
   if (!D) return <div style={{ color: msg ? C.warn : C.textSub }}>{msg || "Carregando…"}</div>;
   const v = D.viagem; const pendBus = D.pendencias.veiculo + D.pendencias.motorista;
-  const selo = { viagem: 0, passageiros: D.incompletos, veiculos: pendBus, poltronas: D.sem_poltrona };
+  const selo = { viagem: 0, passageiros: D.incompletos, veiculos: pendBus + (D.pendencias.documentos || 0), poltronas: D.sem_poltrona };
   return <div style={{ display: "grid", gap: 12 }}>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
       <button type="button" onClick={onVoltar} style={{ ...s.btn(false), cursor: "pointer" }}>← Viagens</button>
       <span style={{ flex: 1 }} />
+      <button type="button" onClick={() => setCrachas(true)} style={{ ...s.btn(false), cursor: "pointer" }}>🪪 Crachás</button>
       <button type="button" onClick={() => { if (!abrirListaPassageiros(D)) setMsg("⚠ Libere pop-ups para abrir a lista."); }} style={{ ...s.btn(false), cursor: "pointer" }}>🖨 Lista de passageiros</button>
     </div>
     <div onClick={() => irAba("viagem")} title="Abrir os dados da viagem" style={{ ...s.card, padding: "12px 14px", display: "grid", gap: 6, cursor: "pointer" }}>
@@ -211,6 +215,10 @@ function Viagem({ C, s, id, onVoltar }) {
     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", borderBottom: `1px solid ${C.border}`, paddingBottom: 8 }}>
       {ABAS.map(([k, l]) => <button key={k} type="button" onClick={() => irAba(k)} style={{ ...s.btn(aba === k), cursor: "pointer" }}>{l}{selo[k] > 0 && <span style={{ marginLeft: 6, background: "#b7791f", color: "#fff", borderRadius: 9, padding: "0 6px", fontSize: 11 }}>{selo[k]}</span>}</button>)}
     </div>
+    {(D.pendencias.documentos > 0 || D.pendencias.dados_link > 0) && <div style={{ fontSize: 12.5, color: C.warn, display: "flex", gap: 12, flexWrap: "wrap" }}>
+      {D.pendencias.documentos > 0 && <span style={{ cursor: "pointer" }} onClick={() => irAba("veiculos")}>📄 {D.pendencias.documentos} documento(s) de ônibus vencido(s) ou faltando</span>}
+      {D.pendencias.dados_link > 0 && <span style={{ cursor: "pointer" }} onClick={() => irAba("passageiros")}>🔗 {D.pendencias.dados_link} reserva(s) com link enviado e dados ainda não preenchidos</span>}</div>}
+    {crachas && <ModalCrachas C={C} s={s} viagemId={v.id} onFechar={() => setCrachas(false)} />}
     {msg && <div style={{ fontSize: 13, color: msg.startsWith("⚠") ? C.warn : C.ok || "#4caf50" }}>{msg}</div>}
 
     {aba === "viagem" && <FormViagem key={v.atualizado_em} C={C} s={s} v={v} embutido onSalvo={(_, aviso) => { avisar(aviso || "✔ Viagem salva."); carregar(); }} />}
@@ -322,6 +330,7 @@ function Reservas({ C, s, D, onPass, onMudou, setConf, setMsg }) {
             <div style={{ fontSize: 11.5, color: C.textSub }}>{[r.telefone, r.email, r.origem_venda && `venda: ${r.origem_venda}`, r.obs].filter(Boolean).join(" · ")}</div>
             {v.acompanhar_pagamentos && <PagamentoReserva C={C} s={s} r={r} onSalvar={(b) => salvarR(r, b)} />}
             {pontos.length > 0 && <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12 }}>🚏 Grupo embarca em <select value={r._emb ?? ""} onChange={(e) => salvarR(r, { embarque_parada_id: e.target.value || null })} style={{ ...s.input, padding: "3px 6px" }}><option value="">{v.origem || "saída"} (origem)</option>{pontos.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select><span style={{ color: C.muted }}>(muda todos da reserva)</span></div>}
+            <LinkReserva C={C} s={s} r={r} onMudou={onMudou} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><button type="button" onClick={() => excluir(r)} style={{ ...s.btn(false), cursor: "pointer", padding: "3px 9px", fontSize: 12 }}>Cancelar reserva</button></div>
           </div>}
         </div>; })}
@@ -435,9 +444,90 @@ function FormOnibus({ C, s, viagem, viagemId, o, mapas, onFechar, onSalvo, setCo
       {d.motoristas.length > 1 && <button type="button" onClick={() => setD({ ...d, motoristas: d.motoristas.filter((_, j) => j !== i) })} style={{ ...s.btn(false), cursor: "pointer", padding: "4px 9px" }}>✕</button>}
     </div>)}
     {d.motoristas.length < 4 && <button type="button" onClick={() => setD({ ...d, motoristas: [...d.motoristas, { nome: "", colaborador_id: null, telefone: "" }] })} style={{ ...s.btn(false), cursor: "pointer", justifySelf: "start" }}>＋ Outro motorista (revezamento)</button>}
+    {o.id && <DocsOnibus C={C} s={s} o={o} onMudou={() => onSalvo(o)} />}
     {msg && <div style={{ color: C.warn, fontSize: 13 }}>{msg}</div>}
     <div style={{ display: "flex", gap: 8 }}>{o.id && <button type="button" onClick={excluir} style={{ ...s.btn(false), cursor: "pointer" }}>Tirar da viagem</button>}<span style={{ flex: 1 }} />{onFechar && <button type="button" onClick={onFechar} style={{ ...s.btn(false), cursor: "pointer" }}>{o.id ? "Voltar" : "Cancelar"}</button>}<button type="button" onClick={salvar} style={{ ...s.btn(true), cursor: "pointer" }}>{o.id ? "Salvar veículo" : "Incluir veículo"}</button></div>
   </Quadro>;
+}
+
+// T2: 🔗 link da reserva — o responsável preenche os passageiros (e a foto) pelo celular
+function LinkReserva({ C, s, r, onMudou }) {
+  const url = r.link_token ? `${window.location.origin}${window.location.pathname}#reserva?t=${r.link_token}` : null;
+  const ativo = url && r.link_ativo !== false;
+  const gerar = async (renovar = false) => {
+    if (renovar && !(await confirmar("Gerar um link novo? O link antigo para de funcionar.", { confirmarTexto: "Gerar novo" }))) return;
+    try { await apiService.post(`/turismo/reservas/${r.id}/link`, { renovar }); onMudou(); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } };
+  const desativar = async () => { if (!(await confirmar("Desativar o link desta reserva?"))) return; try { await apiService.post(`/turismo/reservas/${r.id}/link/desativar`, {}); onMudou(); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } };
+  const copiar = async () => { try { await navigator.clipboard.writeText(url); avisarModal("🔗 Link copiado."); } catch { avisarModal(url, { titulo: "Copie o link" }); } };
+  const zap = () => { const tel = String(r.telefone || "").replace(/\D/g, ""); const t = encodeURIComponent(`Olá ${r.responsavel || ""}! Preencha os dados dos passageiros da sua reserva ${r.codigo} por este link: ${url}`); window.open(`https://wa.me/${tel ? (tel.length <= 11 ? "55" + tel : tel) : ""}?text=${t}`, "_blank", "noopener"); };
+  const b = { ...s.btn(false), cursor: "pointer", padding: "3px 9px", fontSize: 12 };
+  if (!ativo) return <div style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12 }}><span style={{ color: C.textSub }}>🔗 Cadastro pelo link{url ? " (desativado)" : ""}</span><button type="button" onClick={() => gerar(!!url)} style={b}>{url ? "Gerar novo link" : "Gerar link"}</button></div>;
+  return <div style={{ display: "grid", gap: 4, fontSize: 12 }}>
+    <div style={{ color: r.dados_enviados_em ? C.ok || "#4caf50" : C.textSub }}>🔗 {r.dados_enviados_em ? `✓ Dados enviados em ${loc(r.dados_enviados_em)}` : r.link_aberto_em ? `Link aberto em ${loc(r.link_aberto_em)} — aguardando envio` : "Link gerado — ainda não aberto"}</div>
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><button type="button" onClick={copiar} style={b}>Copiar</button><button type="button" onClick={zap} style={b}>WhatsApp</button><button type="button" onClick={() => gerar(true)} style={b}>Renovar</button><button type="button" onClick={desativar} style={b}>Desativar</button></div>
+  </div>;
+}
+
+// T2: 🪪 crachás com QR — tamanho por folha, agrupamento, só os que faltam
+function ModalCrachas({ C, s, viagemId, onFechar }) {
+  const [d, setD] = useState(null); const [tam, setTam] = useState(8); const [agr, setAgr] = useState("onibus"); const [soFaltam, setSoFaltam] = useState(true); const [erro, setErro] = useState("");
+  const carregar = () => apiService.get(`/turismo/viagens/${viagemId}/crachas`).then(setD).catch((e) => setErro(erroDe(e)));
+  useEffect(() => { carregar(); }, [viagemId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lista = (d?.crachas || []).filter((c) => !soFaltam || !c.impresso_em);
+  const imprimir = async () => {
+    if (!lista.length) return; const ids = lista.map((c) => c.id);
+    if (!imprimirCrachas(d, { tamanho: tam, agrupar: agr, ids })) { avisarModal("⚠ Libere pop-ups para imprimir os crachás."); return; }
+    if (await confirmar(`Marcar ${ids.length} crachá(s) como impressos? Assim, da próxima vez, "só os que faltam" pula estes.`, { confirmarTexto: "Marcar impressos" })) {
+      try { await apiService.post(`/turismo/viagens/${viagemId}/crachas/impressos`, { ids }); carregar(); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } }
+  };
+  const lab = { fontSize: 11.5, color: C.textSub, display: "block", marginBottom: 3 };
+  return <Modal C={C} s={s} titulo="🪪 Crachás dos passageiros" onFechar={onFechar} largura={480}>
+    {erro ? <div style={{ color: C.warn }}>⚠ {erro}</div> : !d ? <div style={{ color: C.textSub }}>Carregando…</div> : <div style={{ display: "grid", gap: 10 }}>
+      <div><span style={lab}>TAMANHO (FOLHA A4)</span><select value={tam} onChange={(e) => setTam(Number(e.target.value))} style={{ ...s.input, width: "100%" }}>{TAMANHOS.map((t) => <option key={t.n} value={t.n}>{t.rotulo}</option>)}</select></div>
+      <div><span style={lab}>AGRUPAR</span><select value={agr} onChange={(e) => setAgr(e.target.value)} style={{ ...s.input, width: "100%" }}>{AGRUPAR.map((a) => <option key={a.id} value={a.id}>{a.rotulo}</option>)}</select></div>
+      <Toggle C={C} ligado={soFaltam} onChange={setSoFaltam} rotulo="Só os que faltam imprimir" />
+      <div style={{ fontSize: 12.5, color: C.textSub }}>{lista.length} crachá(s) · {d.crachas.length} passageiro(s) na viagem · {d.crachas.filter((c) => c.impresso_em).length} já impresso(s){d.viagem.foto_obrigatoria ? ` · ${d.crachas.filter((c) => !c.foto_url).length} sem foto` : ""}</div>
+      <div style={{ fontSize: 11.5, color: C.muted }}>Cada grupo começa numa folha nova; linha tracejada para cortar. O QR será lido no Modo Embarque.</div>
+      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}><button type="button" onClick={onFechar} style={{ ...s.btn(false), cursor: "pointer" }}>Voltar</button><button type="button" disabled={!lista.length} onClick={imprimir} style={{ ...s.btn(true), cursor: "pointer" }}>🖨 Imprimir {lista.length || ""}</button></div>
+    </div>}
+  </Modal>;
+}
+
+// T2: 📄 CRLV / CNH do ônibus e motorista de terceiro, com validade
+const ROT_DOC = { crlv: "CRLV", cnh: "CNH", outro: "Outro" };
+function DocsOnibus({ C, s, o, onMudou }) {
+  const [n, setN] = useState(null); const [env, setEnv] = useState(false); const docs = o.docs || { itens: [], faltando: [], vencidos: 0 };
+  const lab = { fontSize: 11.5, color: C.textSub, display: "block", marginBottom: 3 };
+  const lerArq = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
+  const enviar = async () => {
+    if (!n.arquivo) { avisarModal("⚠ Escolha o arquivo."); return; } setEnv(true);
+    try {
+      let mime = n.arquivo.type; let base64;
+      if (/^image\//.test(mime)) { const c = await comprimirImagem(n.arquivo, { lado: 1800, qualidade: 0.8 }); mime = c.mime; base64 = c.dataUrl.split(",")[1]; } else base64 = await lerArq(n.arquivo);
+      await apiService.post(`/turismo/onibus/${o.id}/documentos`, { tipo: n.tipo, validade: n.validade, motorista: n.motorista, nome: n.nome, mime, base64 }); setN(null); onMudou();
+    } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } finally { setEnv(false); }
+  };
+  const abrir = async (d) => { try { const r = await apiService.get(`/turismo/onibus/${o.id}/documentos/${d.id}`); window.open(r.url, "_blank", "noopener"); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } };
+  const remover = async (d) => { if (!(await confirmar(`Remover ${d.nome}?`))) return; try { await apiService.delete(`/turismo/onibus/${o.id}/documentos/${d.id}`); onMudou(); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } };
+  const cor = { vencido: C.danger || "#ef4444", vence_em_breve: C.warn, ok: C.textSub };
+  const mots = (o.motoristas || []).filter((m) => m?.nome && !m.colaborador_id).map((m) => m.nome);
+  return <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 8, display: "grid", gap: 6 }}>
+    <span style={{ ...lab, marginBottom: 0 }}>📄 DOCUMENTOS {docs.terceiro ? "(ônibus de terceiro)" : ""}</span>
+    {docs.itens.map((d) => <div key={d.id} style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12.5, flexWrap: "wrap" }}>
+      <span style={{ flex: "1 1 160px", cursor: "pointer", textDecoration: "underline" }} onClick={() => abrir(d)}>{ROT_DOC[d.tipo]} · {d.nome}{d.motorista ? ` · ${d.motorista}` : ""}</span>
+      {d.validade && <span style={{ color: cor[d.situacao] }}>{d.situacao === "vencido" ? "⛔ vencido" : d.situacao === "vence_em_breve" ? "🟡 vence" : "válido até"} {new Date(`${d.validade}T12:00:00`).toLocaleDateString("pt-BR")}</span>}
+      <button type="button" onClick={() => remover(d)} style={{ ...s.btn(false), cursor: "pointer", padding: "2px 8px", fontSize: 11.5 }}>✕</button></div>)}
+    {docs.faltando.map((f) => <div key={f} style={{ fontSize: 12.5, color: C.warn }}>🟡 Falta: {f}</div>)}
+    {!n ? <button type="button" onClick={() => setN({ tipo: docs.faltando.some((f) => f.startsWith("CRLV")) ? "crlv" : "cnh", validade: "", motorista: mots[0] || "", nome: "", arquivo: null })} style={{ ...s.btn(false), cursor: "pointer", justifySelf: "start", fontSize: 12 }}>＋ Anexar CRLV / CNH</button>
+      : <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "flex-end" }}>
+        <div><span style={lab}>TIPO</span><select value={n.tipo} onChange={(e) => setN({ ...n, tipo: e.target.value })} style={s.input}><option value="crlv">CRLV do veículo</option><option value="cnh">CNH do motorista</option><option value="outro">Outro</option></select></div>
+        {n.tipo === "cnh" && <div><span style={lab}>MOTORISTA</span><input list={`mot-${o.id}`} value={n.motorista} onChange={(e) => setN({ ...n, motorista: e.target.value })} style={s.input} /><datalist id={`mot-${o.id}`}>{mots.map((m) => <option key={m} value={m} />)}</datalist></div>}
+        {n.tipo === "outro" && <div><span style={lab}>NOME</span><input value={n.nome} onChange={(e) => setN({ ...n, nome: e.target.value })} style={s.input} /></div>}
+        <div><span style={lab}>VALIDADE{n.tipo === "outro" ? " (opcional)" : ""}</span><input type="date" value={n.validade} onChange={(e) => setN({ ...n, validade: e.target.value })} style={s.input} /></div>
+        <div><span style={lab}>ARQUIVO (PDF/JPG/PNG)</span><input type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setN({ ...n, arquivo: e.target.files?.[0] || null })} style={{ fontSize: 12, color: C.text }} /></div>
+        <button type="button" onClick={() => setN(null)} style={{ ...s.btn(false), cursor: "pointer" }}>Cancelar</button><button type="button" disabled={env} onClick={enviar} style={{ ...s.btn(true), cursor: "pointer" }}>{env ? "Enviando…" : "Anexar"}</button>
+      </div>}
+  </div>;
 }
 
 function Importar({ C, s, D, onFechar, onFeito }) {
