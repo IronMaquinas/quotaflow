@@ -191,7 +191,7 @@ async function conferirPoltronas(sb, tenantId, viagemId, itens, ignorar = []) {
 }
 async function criarReserva(sb, tenantId, quem, viagemId, b = {}) {
   const v = (await q(sb.from('viagens').select('*').eq('tenant_id', tenantId).eq('id', viagemId)))[0]; if (!v) return { status: 404, erro: 'Viagem não encontrada.' };
-  const passageiros = (Array.isArray(b.passageiros) ? b.passageiros : []).slice(0, 80).map((p) => ({ ...limparPass(p), embarque_parada_id: embarqueDe(v, p.embarque_parada_id ?? b.embarque_parada_id), onibus_id: p.onibus_id || null, poltrona: txt(p.poltrona, 6), menor_de: Number.isInteger(p.menor_de) ? p.menor_de : null })).filter((p) => p.nome);
+  const passageiros = (Array.isArray(b.passageiros) ? b.passageiros : []).slice(0, 80).map((p) => ({ ...limparPass(p), embarque_parada_id: embarqueDe(v, p.embarque_parada_id ?? b.embarque_parada_id), ...('desembarque_parada_id' in (p || {}) ? { desembarque_parada_id: require('./turismoEmbarque').desembarqueDe(v, p.desembarque_parada_id) } : {}), onibus_id: p.onibus_id || null, poltrona: txt(p.poltrona, 6), menor_de: Number.isInteger(p.menor_de) ? p.menor_de : null })).filter((p) => p.nome);
   if (!passageiros.length) return { status: 400, erro: 'Inclua ao menos um passageiro.' };
   const responsavel = txt(b.responsavel, 120) || passageiros[0].nome;
   const err = await conferirPoltronas(sb, tenantId, v.id, passageiros); if (err) return { status: 409, erro: err };
@@ -216,13 +216,15 @@ async function excluirReserva(sb, tenantId, id) { await q(sb.from('viagem_passag
 async function salvarPassageiro(sb, tenantId, id, b = {}) {
   const p = (await q(sb.from('viagem_passageiros').select('*').eq('tenant_id', tenantId).eq('id', id)))[0]; if (!p) return { status: 404, erro: 'Passageiro não encontrado.' };
   const d = limparPass({ ...p, ...b }); if (!d.nome) return { status: 400, erro: 'Informe o nome.' };
-  if ('embarque_parada_id' in b) { const v = (await q(sb.from('viagens').select('*').eq('tenant_id', tenantId).eq('id', p.viagem_id)))[0]; d.embarque_parada_id = embarqueDe(v, b.embarque_parada_id); }
+  if ('embarque_parada_id' in b || 'desembarque_parada_id' in b) { const v = (await q(sb.from('viagens').select('*').eq('tenant_id', tenantId).eq('id', p.viagem_id)))[0];
+    if ('embarque_parada_id' in b) d.embarque_parada_id = embarqueDe(v, b.embarque_parada_id);
+    if ('desembarque_parada_id' in b) d.desembarque_parada_id = require('./turismoEmbarque').desembarqueDe(v, b.desembarque_parada_id); } // T3: onde desce na volta
   return { passageiro: (await q(sb.from('viagem_passageiros').update({ ...d, atualizado_em: new Date().toISOString() }).eq('tenant_id', tenantId).eq('id', id).select()))[0] };
 }
 async function adicionarPassageiro(sb, tenantId, reservaId, b = {}) {
   const r = (await q(sb.from('viagem_reservas').select('*').eq('tenant_id', tenantId).eq('id', reservaId)))[0]; if (!r) return { status: 404, erro: 'Reserva não encontrada.' };
   const vg = (await q(sb.from('viagens').select('*').eq('tenant_id', tenantId).eq('id', r.viagem_id)))[0];
-  const d = { ...limparPass(b), embarque_parada_id: embarqueDe(vg, b.embarque_parada_id), onibus_id: b.onibus_id || null, poltrona: txt(b.poltrona, 6) }; if (!d.nome) return { status: 400, erro: 'Informe o nome.' };
+  const d = { ...limparPass(b), embarque_parada_id: embarqueDe(vg, b.embarque_parada_id), ...('desembarque_parada_id' in b ? { desembarque_parada_id: require('./turismoEmbarque').desembarqueDe(vg, b.desembarque_parada_id) } : {}), onibus_id: b.onibus_id || null, poltrona: txt(b.poltrona, 6) }; if (!d.nome) return { status: 400, erro: 'Informe o nome.' };
   const err = await conferirPoltronas(sb, tenantId, r.viagem_id, [d]); if (err) return { status: 409, erro: err };
   const agora = new Date().toISOString(); const novo = (await q(sb.from('viagem_passageiros').insert([{ ...d, tenant_id: tenantId, viagem_id: r.viagem_id, reserva_id: r.id, criado_em: agora, atualizado_em: agora }]).select()))[0];
   if (r.tipo === 'individual') await q(sb.from('viagem_reservas').update({ tipo: 'grupo' }).eq('tenant_id', tenantId).eq('id', r.id).select());

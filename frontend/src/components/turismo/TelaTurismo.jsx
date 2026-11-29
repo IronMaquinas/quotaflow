@@ -11,6 +11,7 @@ import { SeletorLocal } from "../fotoCartao/MapaFotos";
 import { TAMANHOS, AGRUPAR, imprimirCrachas } from "../../utils/crachasTurismo";
 import { comprimirImagem } from "../../utils/comprimirImagem";
 import LerCnhPassageiro from "./LerCnhPassageiro";
+import ModoEmbarque from "./ModoEmbarque";
 import { avisar as avisarModal, confirmar } from "../shared/dialogos";
 
 const erroDe = (e) => e?.response?.data?.erro || e.message;
@@ -173,7 +174,7 @@ function FormViagem({ C, s, v, onFechar, onSalvo, embutido = false }) {
 }
 
 // ─── viagem aberta — T1.2: uma tela só, resumo fixo + abas Viagem · Passageiros · Veículos · Poltronas ─────────
-const ABAS = [["viagem", "🧭 Viagem"], ["passageiros", "👥 Passageiros"], ["veiculos", "🚌 Veículos e motoristas"], ["poltronas", "💺 Poltronas"]];
+const ABAS = [["viagem", "🧭 Viagem"], ["passageiros", "👥 Passageiros"], ["veiculos", "🚌 Veículos e motoristas"], ["poltronas", "💺 Poltronas"], ["embarque", "🚦 Embarque"]];
 function Viagem({ C, s, id, onVoltar }) {
   const [D, setD] = useState(null); const [msg, setMsg] = useState(""); const [busId, setBusId] = useState(null); const [modo, setModo] = useState("reservar");
   const [aba, setAba] = useState(() => { try { return localStorage.getItem("turismo_aba") || "viagem"; } catch { return "viagem"; } });
@@ -235,6 +236,7 @@ function Viagem({ C, s, id, onVoltar }) {
       {!novoBus && <button type="button" onClick={() => setNovoBus({ mapa_id: mapas?.mapas?.[0]?.id || "tpl:conv46", nome: "", placa: "", empresa: "", motoristas: [], equipamento_id: "" })} style={{ ...s.btn(true), cursor: "pointer", justifySelf: "start" }}>＋ Veículo</button>}
     </div>}
 
+    {aba === "embarque" && <ModoEmbarque C={C} s={s} viagemId={v.id} />}
     {aba === "poltronas" && <>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
         {D.onibus.map((o) => <button key={o.id} type="button" onClick={() => { setBusId(o.id); setSel([]); }} style={{ ...s.btn(String(o.id) === String(busId)), cursor: "pointer" }}>🚌 {o.nome}{o.placa ? ` · ${o.placa}` : ""} <span style={{ opacity: .75 }}>({o.ocupados}/{o.lugares})</span></button>)}
@@ -371,6 +373,9 @@ function CamposPassageiro({ C, s, p, set, enxuto = false, v = null, embarque = t
       {p.seguro_viagem && <><input value={p.seguro_nome || ""} onChange={(e) => set({ ...p, seguro_nome: e.target.value })} placeholder="Seguradora" style={{ ...s.input, flex: "1 1 140px" }} /><input value={p.seguro_apolice || ""} onChange={(e) => set({ ...p, seguro_apolice: e.target.value })} placeholder="Nº da apólice" style={{ ...s.input, flex: "1 1 140px" }} /></>}</div>
     <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5, flex: "1 1 100%" }}><Toggle C={C} ligado={!!p.assistencia} rotulo="Precisa de assistência" onChange={(x) => set({ ...p, assistencia: x })} /> Precisa de assistência (idoso, mobilidade…)</div>
     {embarque && v && <CampoEmbarque C={C} s={s} v={v} valor={p.embarque_parada_id || null} onChange={(x) => set({ ...p, embarque_parada_id: x })} />}
+    {embarque && v && pontosEmbarque(v).length > 0 && <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12.5, flex: "1 1 100%" }}>Desce na volta em
+      <select value={p.desembarque_parada_id || ""} onChange={(e) => set({ ...p, desembarque_parada_id: e.target.value || null })} style={{ ...s.input, padding: "4px 8px" }}>
+        <option value="">o mesmo ponto do embarque ({nomeEmbarque(v, p.embarque_parada_id)})</option><option value="saida">🏁 {v.local_saida || v.origem || "saída"}</option>{pontosEmbarque(v).map((x) => <option key={x.id} value={x.id}>🚏 {x.nome}</option>)}</select></div>}
   </div>;
 }
 

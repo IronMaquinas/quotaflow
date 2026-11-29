@@ -43,6 +43,11 @@ router.post('/viagens/:id/crachas/impressos', r((req) => TL.marcarImpressos(supa
 router.post('/onibus/:id/documentos', r((req) => TL.anexarDocumento(supabase, req.tenantId, req.params.id, b(req))));
 router.delete('/onibus/:id/documentos/:doc', r((req) => TL.removerDocumento(supabase, req.tenantId, req.params.id, req.params.doc)));
 router.get('/onibus/:id/documentos/:doc', r((req) => TL.linkDocumento(supabase, req.tenantId, req.params.id, req.params.doc)));
+// T3: 🚦 Modo Embarque — quadro por ponto, marcar (✔ ✖ ↔ / QR do crachá), histórico do passageiro
+const TE = require('../services/turismoEmbarque');
+router.get('/viagens/:id/embarque', r((req) => TE.quadro(supabase, req.tenantId, req.params.id, { trecho: req.query.trecho, onibus_id: req.query.onibus || null })));
+router.post('/viagens/:id/embarque', r(async (req) => TE.marcar(supabase, req.tenantId, await quem(req), req.params.id, b(req))));
+router.get('/viagens/:id/embarque/passageiros/:pid', r((req) => TE.historico(supabase, req.tenantId, req.params.id, req.params.pid)));
 // T2.1: 🪪 ler a CNH do passageiro (módulo adicional "Leitura de documentos") · 📷 foto do passageiro pela equipe
 router.post('/ler-cnh', require('../middleware/exigirModulo').exigirModulo('leitura_documentos'), async (req, res) => {
   try {
