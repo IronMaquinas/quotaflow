@@ -624,11 +624,13 @@ const CONSULTAS = [
       const forn = await Visiveis.mapaFornecedoresDoTenant(db, ctx.tenantId, { somenteAtivos: true }).catch(() => ({}));
       const l = [];
       for (const it of itens) {
-        const ofertas = fi.filter((x) => String(x.item_catalogo_id) === String(it.id) && x.ativo !== false && forn[String(x.fornecedor_id)])
-          .sort((a, b) => (Number(a.preco_unitario) || 9e12) - (Number(b.preco_unitario) || 9e12));
+        const ofertas = fi.filter((x) => String(x.item_catalogo_id) === String(it.id) && x.ativo !== false && forn[String(x.fornecedor_id)]);
+        // Q23: + a lista de preços dos fornecedores (locais e globais visíveis) ligados ao mesmo 🧩 item mestre — já sem os em conferência
+        try { const m = await require('./itemMestre').ofertas({ catItem: it, visiveis: forn }); for (const o of m.ofertas) if (!ofertas.some((x) => String(x.fornecedor_id) === String(o.fornecedor_id))) ofertas.push({ fornecedor_id: o.fornecedor_id, preco_unitario: o.preco_unitario, da_lista: true }); } catch { /* sem a migration 136/137 */ }
+        ofertas.sort((a, b) => (Number(a.preco_unitario) || 9e12) - (Number(b.preco_unitario) || 9e12));
         const nome = `${it.codigo ? `${it.codigo} — ` : ''}${it.nome}${it.marca ? ` (${it.marca})` : ''}`;
         if (!ofertas.length) { l.push(`• ${nome}: está no catálogo, mas nenhum fornecedor ativo tem na tabela.`); continue; }
-        l.push(`• ${nome}: ${ofertas.length} fornecedor(es)\n${ofertas.slice(0, 5).map((o) => `   ${forn[String(o.fornecedor_id)].nome_fantasia || forn[String(o.fornecedor_id)].nome} — ${o.preco_unitario != null ? brl(o.preco_unitario) : 'sem preço'}${o.data_tabela ? ` (tabela de ${dBR(o.data_tabela)})` : ''}`).join('\n')}`);
+        l.push(`• ${nome}: ${ofertas.length} fornecedor(es)\n${ofertas.slice(0, 5).map((o) => `   ${forn[String(o.fornecedor_id)].nome_fantasia || forn[String(o.fornecedor_id)].nome} — ${o.preco_unitario != null ? brl(o.preco_unitario) : 'sem preço'}${o.da_lista ? ' (lista de preços)' : ''}${o.data_tabela ? ` (tabela de ${dBR(o.data_tabela)})` : ''}`).join('\n')}`);
       }
       return { texto: l.join('\n'), link: { tela: 'catalogo' } };
     },
