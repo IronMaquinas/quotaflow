@@ -179,7 +179,7 @@ router.post('/demandas/:id/encerrar', tenantMiddleware, async (req, res) => {
     const id = Number(req.params.id);
     const demanda = await DB.selectOne('demandas_spot', { id }, req.tenantId);
     if (!demanda) return res.status(404).json({ erro: 'Demanda não encontrada' });
-    if (demanda.status === 'encerrada') return res.status(400).json({ erro: 'Demanda já está encerrada' });
+    if (demanda.status === 'encerrada') return res.status(409).json({ erro: 'Demanda já está encerrada' }); // Q24: 409
 
     const { motivo, fornecedor_vencedor_id, observacao } = req.body || {};
     if (!MOTIVOS_VALIDOS.includes(motivo)) {
@@ -193,6 +193,7 @@ router.post('/demandas/:id/encerrar', tenantMiddleware, async (req, res) => {
       // O vencedor precisa ser um dos fornecedores que manifestaram interesse
       const interesse = await DB.selectOne('interesses_spot', { demanda_id: id, fornecedor_id: vencedorId });
       if (!interesse) return res.status(400).json({ erro: 'Esse fornecedor não manifestou interesse na demanda' });
+      if (interesse.desistiu_em) return res.status(409).json({ erro: 'Esse fornecedor desistiu da demanda — escolha outro' }); // Q24
     }
 
     await DB.update('demandas_spot', id, {
@@ -329,7 +330,10 @@ router.get('/fornecedor/demandas', fornecedorMiddleware, exigirAcessoSpot, async
     // O histórico completo continua no banco para os indicadores.
     const DIA_MS = 24 * 60 * 60 * 1000;
     const agora = Date.now();
+    const podeT = require('../services/rotinaTenants').criarFiltro(supabase); // Q24: empresa recusada / só leitura não aparece na rede (não teria como responder)
+    const tAtivos = new Set(); for (const tid of [...new Set((todas || []).map((d) => String(d.tenant_id)))]) if (await podeT(tid)) tAtivos.add(tid);
     const demandas = (todas || []).filter(d => {
+      if (!tAtivos.has(String(d.tenant_id)) && !meuPorDemanda[d.id]) return false;
       if (meuPorDemanda[d.id]?.desistiu_em) return false;          // 18m: desistiu → sai da lista dele
       if (d.status !== 'encerrada') return !prazoDemanda(d, agora).expirada_rede; // 18m: 30 dias sem decisão → sai da rede
       const mi = meuPorDemanda[d.id];
@@ -345,12 +349,12 @@ router.get('/fornecedor/demandas', fornecedorMiddleware, exigirAcessoSpot, async
 
     // Busca dados de contato de quem postou cada demanda
     const compradorIds = [...new Set(demandas.map(d => d.comprador_id).filter(Boolean))];
-    const usuarios = compradorIds.length ? await DB.select('usuarios', {}) : [];
+    const usuarios = compradorIds.length ? ((await supabase.from('usuarios').select('id, nome, email, telefone').in('id', compradorIds)).data || []) : []; // Q24: só quem postou (antes lia todos os usuários da plataforma)
     const uById = {};
     for (const u of usuarios) uById[u.id] = u;
 
     const tenantIds = [...new Set(demandas.map(d => d.tenant_id).filter(Boolean))];
-    const tenants = tenantIds.length ? await DB.select('tenants', {}) : [];
+    const tenants = tenantIds.length ? ((await supabase.from('tenants').select('*').in('id', tenantIds)).data || []) : []; // Q24: só as empresas das demandas
     const tById = {};
     for (const t of tenants) tById[t.id] = t;
 
@@ -492,7 +496,9 @@ router.post('/fornecedor/interesse', fornecedorMiddleware, exigirAcessoSpot, asy
 
     const demanda = await DB.selectOne('demandas_spot', { id: demanda_id });
     if (!demanda) return res.status(404).json({ erro: 'Demanda não encontrada' });
-    if (demanda.status === 'encerrada') return res.status(400).json({ erro: 'Demanda encerrada' });
+    if (demanda.status === 'encerrada') return res.status(409).json({ erro: 'Demanda encerrada' });
+    if (prazoDemanda(demanda).expirada_rede) return res.status(409).json({ erro: 'Esta demanda saiu da rede (30 dias sem decisão do comprador).' }); // Q24
+    if (!(await require('../services/rotinaTenants').criarFiltro(supabase)(demanda.tenant_id))) return res.status(409).json({ erro: 'Esta demanda não está mais disponível.' }); // Q24: empresa recusada / só leitura
 
     const ja = await DB.selectOne('interesses_spot', { demanda_id, fornecedor_id: req.fornecedorId });
     if (ja) return res.status(409).json({ erro: 'Interesse já registrado' });

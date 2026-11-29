@@ -46,7 +46,7 @@ const ESPERADO = {
   'routes/fornecedores.js': '660117dfc3c38415ef6cc535c274999a', // etapa Q5
   'routes/auth.js': '710d93b495b31951745d312afcea6efe', // etapa Q15
   'services/convitesFornecedor.js': 'e3d3837cb171b57e7d5200d9971df968', // etapa 11a.3
-  'routes/spot.js': '48e95667aab67f1ae9bab2fe17ff8a6f', // etapa Q15
+  'routes/spot.js': '7447da02d52220af005ab7bfad718e24', // etapa Q24
   'services/matchSpot.js': 'fe4275090b82bd1efd52498d2176a90c', // etapa 7
   'routes/configuracoes.js': '73570cdc07dea4449770588984d7fa4f', // etapa 18g.4
   'routes/fornecedor.js': 'cefb4f205cf1daa2711af51e3bdde224', // etapa Q12
@@ -540,9 +540,9 @@ const ESPERADO = {
   'front:dialogos.jsx': '845c9858421f195cb951c86d9e61dc94', // etapa Q22 (novo)
 };
 
-// Antes de copiar a etapa Q23 — base: Q22 (63d891f)
+// Antes de copiar a etapa Q24 — base: Q23 (2396204)
 const ANTES = {
-  'services/betaConsultas.js': '316b5fd331f501227d97bbfe85d90802',
+  'routes/spot.js': '48e95667aab67f1ae9bab2fe17ff8a6f',
 };
 
 const RAIZ = process.cwd();
@@ -580,7 +580,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q23)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q24)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);
