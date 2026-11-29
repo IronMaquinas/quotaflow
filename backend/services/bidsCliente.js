@@ -349,8 +349,12 @@ async function aceitar(supabase, b, body = {}, { ip } = {}) {
   const v = (await versoesDe(supabase, b.tenant_id, b.id)).find((x) => x.versao === b.versao_enviada);
   const em = new Date().toISOString(); const email = b.envio_para || b.contato_email;
   const hash = crypto.createHash('sha256').update(`${v?.hash}|${nome}|${email}|${em}|${png}`).digest('hex');
-  await upd(supabase, b.tenant_id, b, { fase: 'aceito', fase_desde: em, ganho_em: em, aceite_canal: 'link', aceite_nome: nome, aceite_cargo: texto(body.cargo, 80), aceite_email: email, aceite_em: em, aceite_png: png,
-    aceite_hash: hash, aceite_versao: b.versao_enviada, aceite_ip: texto(ip, 60), codigo_hash: null, codigo_expira: null, codigo_tentativas: 0 });
+  { // Q20: aceite atômico — dois cliques (ou duas abas) ao mesmo tempo não geram dois pedidos
+    const { data: ok, error: eA } = await supabase.from('bids').update({ ...{ fase: 'aceito', fase_desde: em, ganho_em: em, aceite_canal: 'link', aceite_nome: nome, aceite_cargo: texto(body.cargo, 80), aceite_email: email, aceite_em: em, aceite_png: png,
+    aceite_hash: hash, aceite_versao: b.versao_enviada, aceite_ip: texto(ip, 60), codigo_hash: null, codigo_expira: null, codigo_tentativas: 0 }, atualizado_em: em }).eq('id', b.id).eq('tenant_id', b.tenant_id).eq('fase', 'aguardando_aceite').select();
+    if (eA) throw new Error(eA.message);
+    if (!ok || !ok.length) return { status: 409, erro: 'Esta proposta já foi aceita' };
+  }
   await atividade(supabase, b.tenant_id, { usuarioNome: `${nome} (cliente)` }, { bid_id: b.id, cliente_id: b.cliente_id, tipo: 'evento', texto: `✍ Aceito pelo cliente — ${nome}${texto(body.cargo, 80) ? `, ${texto(body.cargo, 80)}` : ''} (v${b.versao_enviada}, código confirmado em ${email})` });
   // 15c: PV (ou aplica o aditivo) ANTES do e-mail — o nº do pedido vai na confirmação.
   // 15c.2: o responsável não recebe mais um e-mail "aceitou" aqui — o "🎉 Parabéns! … pedido gerado" (ou "aditivo aceito") já avisa.

@@ -212,7 +212,7 @@ const ESPERADO = {
   'front:gerarBid.js': '22e048e4f81d260222995d4607127c72', // etapa 16d
   'migrations/052_bid_cliente.sql': 'a8b6f934576474b54a7246fda86d3eda', // etapa 15b (novo)
   'routes/bidLink.js': 'e566a5246b48e24430a997fda8d32e27', // etapa 15b (novo)
-  'services/bidsCliente.js': '1118fa93b155b8f9af8e2465b07a3562', // etapa Q17
+  'services/bidsCliente.js': '03be410d23096844c1566658ccca1178', // etapa Q20
   'front:TelaBidPublica.jsx': 'b4ac367ec733727d25699230beb5d64a', // etapa 16d
   'front:EnviarBid.jsx': '4d97c008534b17bcf66a71f186b4f31a', // etapa 15b.3
   'migrations/053_pedidos_venda.sql': '4036d7fd11c94032774e96372e098942', // etapa 15c (novo)
@@ -527,12 +527,9 @@ const ESPERADO = {
   'services/rotinaTenants.js': '799e073733e65da47f16ca4088d3cba9', // etapa Q17 (novo)
 };
 
-// Antes de copiar a etapa Q19 — base: Q18 (41b6f63)
+// Antes de copiar a etapa Q20 — base: Q19 (39ec7c3)
 const ANTES = {
-  'middleware/tenantMiddleware.js': '8279da15c6398a8517c4b024213d7222',
-  'routes/tarefas.js': '5a8402766b6244f6ecd1a78d81274354',
-  'services/tarefasFiscais.js': '33e3612095512809943f0d8f5d6372f4',
-  'front:ChecklistFiscal.jsx': '9e9e9863a2bc74886344400973645c82',
+  'services/bidsCliente.js': '1118fa93b155b8f9af8e2465b07a3562',
 };
 
 const RAIZ = process.cwd();
@@ -570,7 +567,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q19)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q20)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);
