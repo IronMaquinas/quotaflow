@@ -365,7 +365,9 @@ async function aceitar(supabase, b, body = {}, { ip } = {}) {
 async function avisosDiarios(supabase, { hoje = hojeBR() } = {}) {
   const alvo = somaDias(hoje, 2); let n = 0;
   const bs = (await q(supabase.from('bids').select('*'))).filter((b) => B.COM_CLIENTE.includes(b.fase) && b.valido_ate === alvo);
+  const pode = require('./rotinaTenants').criarFiltro(supabase); // Q17
   for (const b of bs) {
+    if (!(await pode(b.tenant_id, 'crm_bid'))) continue;
     const para = await emailResponsavel(supabase, b.tenant_id, b); if (!para) continue;
     const emp = await empresaDe(supabase, b.tenant_id);
     if (!(await mandar(para, `⌛ A proposta ${b.numero} (${b.cliente_nome}) vence em 2 dias`, casca(emp, `<p>A proposta <b>${esc(b.numero)}</b> para <b>${esc(b.cliente_nome)}</b> vence em ${dBR(alvo)} e ${b.fase === 'aguardando_aceite' ? 'ainda falta o cliente assinar o aceite' : b.visto_primeiro_em ? `foi aberta ${b.visto_qtd}× sem resposta` : 'ainda não foi aberta'}.</p>`)))) n++;

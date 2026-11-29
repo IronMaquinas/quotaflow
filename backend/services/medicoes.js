@@ -437,7 +437,9 @@ async function avisosDiarios(supabase, { hoje = hojeBR(), enviar = null } = {}) 
   const r = { medicao: 0, inspecao: 0, emails: 0, falhas: 0 };
   let cs; try { cs = (await q(supabase.from('locacao_contratos').select('*'))).filter((c) => c.status === 'ativo' && (c.medicao_locatario || c.checklist_locatario)); } catch (e) { if (sem062(e)) return r; throw e; }
   const porTenant = new Map(); for (const c of cs) { const k = String(c.tenant_id); if (!porTenant.has(k)) porTenant.set(k, []); porTenant.get(k).push(c); }
+  const pode = require('./rotinaTenants').criarFiltro(supabase); // Q17
   for (const [tenantId, lista] of porTenant) {
+    if (!(await pode(tenantId, 'medicao'))) continue;
     if (!diaUtil(hoje, await feriadosDe(supabase, tenantId))) continue; // 18zc.4: lembrete só em dia útil (sai no próximo)
     let enviados; try { enviados = await q(supabase.from('avisos_enviados').select('*').eq('tenant_id', tenantId)); } catch { continue; } // sem a 029
     const ja = new Set(enviados.map((a) => `${a.chave}|${a.marco}`));
@@ -505,8 +507,10 @@ async function envioAutomatico(supabase, { hoje = hojeBR() } = {}) {
   const r = { enviadas: 0, fechadas: 0, avisos_vespera: 0, bloqueadas: 0 };
   let cs; try { cs = (await q(supabase.from('locacao_contratos').select('*'))).filter((c) => c.status === 'ativo' && c.medicao_auto); } catch { return r; } // sem a 087
   const ferCache = new Map();
+  const pode = require('./rotinaTenants').criarFiltro(supabase); // Q17: envio automático da medição só para quem pode agir
   for (const c of cs) {
     const tenantId = c.tenant_id;
+    if (!(await pode(tenantId, 'medicao'))) continue;
     if (!ferCache.has(String(tenantId))) ferCache.set(String(tenantId), await feriadosDe(supabase, tenantId));
     const fer = ferCache.get(String(tenantId));
     for (const x of ciclos(c, hoje)) {

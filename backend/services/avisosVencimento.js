@@ -113,7 +113,9 @@ async function enviarAvisosVencimento({ agora = new Date(), enviar = enviarEmail
   catch (e) { console.warn('⚠️ [avisos] colaboradores indisponível:', e.message); }
   const tenantIds = [...new Set([...comVenc.filter((d) => d.vence_em).map((d) => String(d.tenant_id)), ...comColab.map((c) => String(c.tenant_id))])];
 
+  const pode = require('./rotinaTenants').criarFiltro(supabase); // Q17: só empresa que pode agir (não recusada, não só-leitura)
   for (const tenantId of tenantIds) {
+    if (!(await pode(tenantId))) continue;
     try {
       const docs = await listarDocumentos(supabase, tenantId, { agora });
       const ids = docs.map((d) => d.id);

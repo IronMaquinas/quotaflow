@@ -242,7 +242,9 @@ async function pendentesInformar(sb, tenantId, { agora = new Date(), usuarioId =
 async function rotinaDiaria(sb, { agora = new Date() } = {}) {
   const dia = Number(hojeBR(agora).slice(8, 10)); let tenants = []; const out = { fechadas: 0, avisos: 0 };
   try { tenants = [...new Set((await q(sb.from('metas_negocio').select('tenant_id'))).map((x) => String(x.tenant_id)))]; } catch { return out; }
+  const pode = require('./rotinaTenants').criarFiltro(sb); // Q17
   for (const t of tenants) {
+    if (!(await pode(t, 'paineis'))) continue;
     try { out.fechadas += (await fecharMes(sb, t, { agora })).fechadas; } catch (e) { console.warn('⚠️ [metas] fechar mês', t, e.message); }
     if (dia !== 1 && dia !== 5) continue;
     for (const p of await pendentesInformar(sb, t, { agora })) {

@@ -95,14 +95,16 @@ async function avisosDiarios(supabase, { agora = new Date(), diasSemResposta = 7
   const pend = await q(supabase.from('nao_conformidade_plano_acao').select('*')).catch(() => []);
   const ncsPorId = new Map();
   const ncDe = async (id) => { if (!ncsPorId.has(String(id))) { const r = await q(supabase.from('nao_conformidades').select('*').eq('id', id)).catch(() => []); ncsPorId.set(String(id), r[0] || null); } return ncsPorId.get(String(id)); };
+  const pode = require('./rotinaTenants').criarFiltro(supabase); // Q17
   for (const pa of pend) {
     if (!pa.prazo || String(pa.prazo).slice(0, 10) >= hoje || ['concluida', 'cancelada'].includes(pa.status) || !pa.responsavel_id) continue;
-    const nc = await ncDe(pa.nc_id); if (!nc || ENCERRADAS.includes(nc.status) || await jaAvisou(`ncplano:${pa.id}:vencido`)) continue;
+    const nc = await ncDe(pa.nc_id); if (!nc || ENCERRADAS.includes(nc.status) || !(await pode(nc.tenant_id, 'nao_conformidades')) || await jaAvisou(`ncplano:${pa.id}:vencido`)) continue;
     planos += await N.avisarUsuarios(supabase, nc.tenant_id, [pa.responsavel_id], { tipo: 'nc_prazo', chave: `ncplano:${pa.id}:vencido`, titulo: `⏰ Ação da ${nc.numero_nc || 'NC'} vencida`, texto: `${String(pa.acao || '').slice(0, 100)} — prazo ${String(pa.prazo).slice(0, 10).split('-').reverse().join('/')}`, link: { tela: 'nao_conformidades', id: nc.id } });
   }
   const limite = new Date(agora.getTime() - diasSemResposta * 864e5).toISOString();
   const comForn = await q(supabase.from('nao_conformidades').select('*').in('fornecedor_tratativa_status', ['enviado', 'visualizado', 'devolvida'])).catch(() => []);
   for (const nc of comForn) {
+    if (!(await pode(nc.tenant_id, 'nao_conformidades'))) continue;
     if (ENCERRADAS.includes(nc.status) || String(nc.atualizado_em || nc.criado_em || '') > limite || await jaAvisou(`nc:${nc.id}:sem-resposta:${nc.rodada || 1}`)) continue;
     semResposta += await avisarComprador(nc.tenant_id, nc, { titulo: `⏳ ${nc.numero_nc || 'NC'}: fornecedor sem resposta há ${diasSemResposta}+ dias`, texto: `${nc.fornecedor_nome || 'Fornecedor'} — cobre ou reenvie a notificação`, chave: `nc:${nc.id}:sem-resposta:${nc.rodada || 1}` }, null);
   }

@@ -21,7 +21,9 @@ async function enviar(supabase, { tenantId = null, enviarEmail = require('./emai
   const r = { avisos: 0, emails: 0 };
   let tenants = tenantId ? [String(tenantId)] : null;
   if (!tenants) { const a = (await q(supabase.from('colaboradores').select('tenant_id, admissao')).catch(() => [])).filter((c) => c.admissao).map((c) => String(c.tenant_id)); tenants = [...new Set(a)]; }
+  const pode = require('./rotinaTenants').criarFiltro(supabase); // Q17
   for (const t of tenants) {
+    if (!(await pode(t, 'colaboradores'))) continue;
     try {
       const itens = await AP.feriasAVencer(supabase, t); if (!itens.length) continue;
       const env = await q(supabase.from('avisos_enviados').select('*').eq('tenant_id', t)).catch(() => null); if (!env) continue; // sem a 029: não avisa

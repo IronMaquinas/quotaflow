@@ -624,7 +624,9 @@ async function avisosPrazoVencido(supabase, { hoje = hojeBR() } = {}) {
   const vencidas = ts.filter((t) => !['concluida', 'cancelada'].includes(t.status) && t.prazo && String(t.prazo).slice(0, 10) < hoje && t.checklist && !t.checklist.aviso_vencido_em);
   const porTenant = {}; vencidas.forEach((t) => { (porTenant[t.tenant_id] = porTenant[t.tenant_id] || []).push(t); });
   let empresas = 0; let tarefas = 0;
+  const pode = require('./rotinaTenants').criarFiltro(supabase); // Q17
   for (const [tenantId, l] of Object.entries(porTenant)) {
+    if (!(await pode(tenantId, 'fiscal'))) continue;
     const linhas = l.map((t) => { const r = resumo(t.checklist); const falta = ORDEM.filter((k) => !r.itens[k]).map((k) => ITENS[k]).join(', ');
       return `<tr><td style="padding:4px 8px;border-bottom:1px solid #ddd"><b>${escH(t.numero || '')}</b></td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${escH(String(t.titulo || '').replace(/^🧾 Documentos fiscais — /, ''))}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd">${escH(String(t.prazo).slice(0, 10).split('-').reverse().join('/'))}</td><td style="padding:4px 8px;border-bottom:1px solid #ddd;color:#b91c1c">${escH(falta || '—')}</td></tr>`; }).join('');
     const n = await enviarAviso(supabase, tenantId, `⏰ ${l.length} tarefa(s) fiscal(is) com prazo vencido`,

@@ -108,7 +108,8 @@ async function enviar(supabase, tenantId, ym, { forcar = false } = {}) {
 async function enviarMensal(supabase, agora = new Date()) {
   const hoje = require('./rotinasInspecao').hojeBR(agora); const ym = mesAnterior(hoje); const out = [];
   const rots = await q(supabase.from('equipamento_rotinas').select('*')).catch(() => []);
-  for (const t of [...new Set(rots.map((r) => String(r.tenant_id)))]) { try { out.push({ tenant: t, ...(await enviar(supabase, t, ym)) }); } catch (e) { console.error('⚠️ [analista mensal]', t, e.message); } }
+  const pode = require('./rotinaTenants').criarFiltro(supabase); // Q17
+  for (const t of [...new Set(rots.map((r) => String(r.tenant_id)))]) { if (!(await pode(t, 'inspecoes'))) continue; try { out.push({ tenant: t, ...(await enviar(supabase, t, ym)) }); } catch (e) { console.error('⚠️ [analista mensal]', t, e.message); } }
   return out;
 }
 
