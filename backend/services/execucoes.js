@@ -333,9 +333,13 @@ async function editar(supabase, tenantId, quem, id, body = {}) {
   const m = await montar(supabase, tenantId, quem, body, ex); if (m.erro) return m;
   const mudouConj = (m.dados.conjunto || []).map((c) => String(c.id)).join(',') !== (ex.conjunto || []).map((c) => String(c.id)).join(',');
   const fx = await montarFluxo(supabase, tenantId, body, m.dados.conjunto, ex.fluxo || [], mudouConj); if (fx.erro) return fx;
-  const { data, error } = await supabase.from('execucoes').update({ ...m.dados, fluxo: fx.fluxo, itens: itensSerie, atualizado_em: new Date().toISOString() }).eq('id', ex.id).eq('tenant_id', tenantId).select();
+  // Q18: trocou o motorista → link novo (o anterior para de abrir: ele não vê mais a viagem nem a CNH do novo motorista)
+  const trocouMotorista = m.dados.motorista_id !== undefined && String(m.dados.motorista_id ?? '') !== String(ex.motorista_id ?? '');
+  const extra = trocouMotorista ? { token: novoToken(), link_visto_em: null } : {};
+  const { data, error } = await supabase.from('execucoes').update({ ...m.dados, ...extra, fluxo: fx.fluxo, itens: itensSerie, atualizado_em: new Date().toISOString() }).eq('id', ex.id).eq('tenant_id', tenantId).select();
   if (error) throw new Error(error.message);
-  return { execucao: data[0], avisos: m.avisos, conflitos: m.conflitos, docs: m.docs };
+  if (trocouMotorista) await registrar(supabase, tenantId, quem, data[0], `🔗 ${data[0].numero}: motorista trocado (${ex.motorista_nome || '—'} → ${data[0].motorista_nome || '—'}) — link novo; o anterior não abre mais`).catch(() => null);
+  return { execucao: data[0], avisos: m.avisos, conflitos: m.conflitos, docs: m.docs, link_novo: trocouMotorista || undefined };
 }
 /** 💾 descartar um rascunho (só rascunho — AT programada se cancela, com motivo) */
 async function descartar(supabase, tenantId, quem, id) {
@@ -676,14 +680,16 @@ async function paginaMotorista(supabase, ex) {
   const assinar = async (path) => { if (!path) return null; const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, TTL_LINK, { download: false }); return data?.signedUrl || null; };
   const docs = avaliarDocs(await carregarDocs(supabase, ex.tenant_id), { motorista_id: ex.motorista_id, motorista_nome: ex.motorista_nome, conjunto: ex.conjunto || [], inicio: ex.inicio_previsto, fim: ex.fim_previsto });
   const kit = [];
-  for (const d of docs) kit.push({ grupo: 'cadastro', rotulo: `${d.rotulo} — ${d.dono}`, status: d.status, vence_em: d.vence_em, url: await assinar(d.path), nome: d.arquivo_nome || null });
-  for (const a of (ex.anexos || []).filter((x) => !x.retirado)) kit.push({ /* 18g.2.7: retirado por engano não vai para o motorista */ grupo: 'fiscal', rotulo: ANEXOS[a.tipo] || a.tipo, status: 'ok', url: await assinar(a.path), nome: a.atualizado_em ? `${a.nome} · 🔁 versão atualizada em ${dataHora(a.atualizado_em)} — use esta` : a.nome, mime: a.mime, atualizado_em: a.atualizado_em || null }); // 18g.2.4
+  // Q18: documentos (CNH, CRLV, NF-e, CT-e, MDF-e) só enquanto a viagem vale: programada, em execução ou concluída há até 3 dias
+  const kitAberto = ['programada', 'em_execucao'].includes(ex.status) || (ex.status === 'concluida' && ex.concluida_em && Date.now() - Date.parse(ex.concluida_em) <= 3 * 864e5);
+  if (kitAberto) for (const d of docs) kit.push({ grupo: 'cadastro', rotulo: `${d.rotulo} — ${d.dono}`, status: d.status, vence_em: d.vence_em, url: await assinar(d.path), nome: d.arquivo_nome || null });
+  if (kitAberto) for (const a of (ex.anexos || []).filter((x) => !x.retirado)) kit.push({ /* 18g.2.7: retirado por engano não vai para o motorista */ grupo: 'fiscal', rotulo: ANEXOS[a.tipo] || a.tipo, status: 'ok', url: await assinar(a.path), nome: a.atualizado_em ? `${a.nome} · 🔁 versão atualizada em ${dataHora(a.atualizado_em)} — use esta` : a.nome, mime: a.mime, atualizado_em: a.atualizado_em || null }); // 18g.2.4
   const pvM = await q(supabase.from('pedidos_venda').select('*').eq('id', ex.pv_id)).catch(() => []);
   const exR = comRef(ex, pvM);
   return { numero: ex.numero, ref: exR.ref, status: ex.status, status_nome: STATUS[ex.status], cliente_nome: ex.cliente_nome, pv_numero: ex.pv_numero, grupo_titulo: ex.grupo_titulo,
     origem: ex.origem, destino: ex.destino, inicio_previsto: ex.inicio_previsto, fim_previsto: ex.fim_previsto, motorista_nome: ex.motorista_nome, conjunto: ex.conjunto || [],
     itens: (exR.itens || []).map((i) => ({ id: i.id, n: i.n ?? null, serie: i.serie || '', volumes: i.volumes ?? null, valores: i.valores || {}, quantidade: i.quantidade ?? 1 })), colunas: (ex.colunas || []).filter((c) => c.chave !== 'data_prevista' && c.tipo !== 'moeda'),
-    observacoes: ex.observacoes, cancelada_motivo: ex.cancelada_motivo, empresa: { nome: emp.nome_fantasia || emp.nome || emp.razao_social || '', telefone: emp.telefone || '' }, kit,
+    observacoes: ex.observacoes, cancelada_motivo: ex.cancelada_motivo, kit_encerrado: !kitAberto || undefined, empresa: { nome: emp.nome_fantasia || emp.nome || emp.razao_social || '', telefone: emp.telefone || '' }, kit,
     fluxo: FV().comLiberacao(ex.fluxo || []).map((x) => ({ id: x.id, tipo: x.tipo, rotulo: x.rotulo, status: x.status, liberada: x.liberada, feita_em: x.feita_em || null, por: x.por || null,
       inspecao_numero: x.inspecao_numero || null, resultado: x.resultado || null, liberacao: x.liberacao ? { em: x.liberacao.em } : null, equipamento_tag: x.equipamento_tag || null, modelo_nome: x.modelo_nome || null })),
     motorista_id: ex.motorista_id ?? null };

@@ -137,6 +137,14 @@ async function marcar(supabase, ex, etapaId, { gps, em, por } = {}) {
   if (c.ja) return { execucao: ex, repetido: true };
   if (c.erro) return c;
   if (c.etapa.tipo !== 'marco') return { status: 400, erro: 'Esta etapa é uma inspeção — faça a inspeção' };
+  if (ex.status === 'programada') { // Q18: começar a viagem pelo link segue as mesmas travas do ▶ Iniciar da programação
+    const pv = ex.pv_id != null ? ((await supabase.from('pedidos_venda').select('*').eq('id', ex.pv_id).eq('tenant_id', ex.tenant_id)).data || [])[0] : null;
+    if (pv?.status === 'cancelado') return { status: 409, erro: 'O pedido desta viagem foi cancelado — ligue para a programação.' };
+    const ids = (ex.conjunto || []).map((x) => String(x.id));
+    const eqs = ids.length ? ((await supabase.from('equipamentos').select('*').eq('tenant_id', ex.tenant_id)).data || []).filter((e) => ids.includes(String(e.id))) : [];
+    const bloq = eqs.find((e) => e.bloqueado);
+    if (bloq) return { status: 409, erro: `🔒 ${bloq.tag || bloq.nome} está bloqueado por inspeção — não saia com ele. Ligue para a programação.`, codigo: 'bloqueado' };
+  }
   // 18g.2d: saída da base (ou, sem ela no fluxo, a saída para a viagem) sem CT-e/MDF-e → alerta informativo na etapa + e-mail ao gestor
   const TF = require('./tarefasFiscais');
   const ehSaida = c.etapa.marco === 'saida_base' || (c.etapa.marco === 'saida_viagem' && !(ex.fluxo || []).some((x) => x.marco === 'saida_base'));

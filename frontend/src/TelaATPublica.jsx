@@ -163,10 +163,10 @@ export default function TelaATPublica({ tokenFixo, onVoltar } = {}) { // 17a: ta
               {k.url ? <a href={k.url} target="_blank" rel="noreferrer" style={{ background: "#0f172a", color: "#fff", borderRadius: 8, padding: "8px 14px", fontSize: 13, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>Abrir</a>
                 : <span style={{ fontSize: 12, color: "#94a3b8" }}>sem arquivo</span>}
             </div>))}
-          {!(d.kit || []).length && <div style={{ fontSize: 13, color: "#64748b" }}>Nenhum documento ainda.</div>}
+          {!(d.kit || []).length && <div style={{ fontSize: 13, color: "#64748b" }}>{d.kit_encerrado ? "Viagem encerrada — os documentos não ficam mais disponíveis por este link." : "Nenhum documento ainda."}</div>}{/* Q18 */}
           <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 8 }}>Dica: abra cada documento e salve no celular antes de pegar a estrada (sem sinal, o link não abre).</div>
         </div>
-        <CnhPeloLink token={token} kit={d.kit || []} caixa={caixa} rot={rot} onEnviada={carregar} />{/* 18zw */}
+        {!d.kit_encerrado && <CnhPeloLink token={token} kit={d.kit || []} caixa={caixa} rot={rot} onEnviada={carregar} />}{/* 18zw */}
         <div style={caixa}>
           <div style={rot}>👤 Motorista e conjunto</div>
           <div style={{ fontSize: 14, fontWeight: 600 }}>{d.motorista_nome || "—"}</div>

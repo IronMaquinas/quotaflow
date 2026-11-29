@@ -221,7 +221,7 @@ const ESPERADO = {
   'migrations/054_tarefa_atribuida.sql': '586bd43f09653a76e8d6a299e55905e3', // etapa 15c.1 (novo)
   'scripts/previaEmailsBid.js': '45b4dbeb2d2d8d84a24e7a31f6826049', // etapa 15c.3 (novo)
   'migrations/055_execucoes_at.sql': 'fc0a780d147f0b3d7e4c92ec71c4554f', // etapa 16a (novo)
-  'services/execucoes.js': '1b80594154b9e255e521c72924618e6f', // etapa Q8
+  'services/execucoes.js': '19d6ea90ace0686d2ff51c764c0966be', // etapa Q18
   'routes/programacao.js': '98c064abc94e08bd5556d578748a8235', // etapa 18g.2.7
   'front:gerarAT.js': 'd05187877f31e92708abba3c7f338ce3', // etapa 16e.1
   'front:TelaProgramacao.jsx': '4412d157e3d7d579b7c36891e4fe7353', // etapa 18g.2.1
@@ -231,8 +231,8 @@ const ESPERADO = {
   'routes/atLink.js': '5a4b15c9d8a1208ebc0e704d54d4857a', // etapa 18zw
   'front:EditorAT.jsx': 'ef1747e618e17854e4c33ba2bac0682a', // etapa B2.0
   'front:VerArquivo.jsx': '5c185f4161c960689249989919522a22', // etapa 18ze
-  'front:TelaATPublica.jsx': '2707c4819c9173856f7128468440a432', // etapa 18zw
-  'services/fluxoViagem.js': '236b345499c70a8a68d37aab686790f0', // etapa 18g.2d
+  'front:TelaATPublica.jsx': 'e57dbf5ecc29c1cf4bef50d17f2ccbcb', // etapa Q18
+  'services/fluxoViagem.js': 'ae6325f777f8b17fcf1e2e303a7cefae', // etapa Q18
   'migrations/057_fluxo_viagem.sql': '42cdc0800d3c622f541639bada16b252', // etapa 16e (novo)
   'front:EditorFluxo.jsx': 'eadf4403ff94cd4dad1cf4c98d581dbe', // etapa 16e.1
   'migrations/058_base_frota.sql': '726daccca8ec58b7bc09dc7ff3a57cf6', // etapa 16e.3 (novo)
@@ -527,16 +527,11 @@ const ESPERADO = {
   'services/rotinaTenants.js': '799e073733e65da47f16ca4088d3cba9', // etapa Q17 (novo)
 };
 
-// Antes de copiar a etapa Q17 — base: Q16 (efa17f3)
+// Antes de copiar a etapa Q18 — base: Q17 (b72eaf4)
 const ANTES = {
-  'services/avisosVencimento.js': '5e44509d6b1b33205d323e2b9bbd52a5',
-  'services/avisosFerias.js': '1979ed4f16c0d03b1106950a60e69fab',
-  'services/bidsCliente.js': 'eb8e5a254090027082f0ac520c5f92aa',
-  'services/medicoes.js': '5a058d4fed3e19abd4688b7f3d97cd83',
-  'services/tarefasFiscais.js': '9f387c1513816d6164290f2c0e013abd',
-  'services/ncFornecedor.js': 'a9de0d2cfd0db00277b7683edd4212d4',
-  'services/metas.js': 'c9f7f147de4fa800c3b722cc202260d1',
-  'services/analistaMensal.js': '816e02e2538a5ca13a8cd75531d03bf4',
+  'services/execucoes.js': '1b80594154b9e255e521c72924618e6f',
+  'services/fluxoViagem.js': '236b345499c70a8a68d37aab686790f0',
+  'front:TelaATPublica.jsx': '2707c4819c9173856f7128468440a432',
 };
 
 const RAIZ = process.cwd();
@@ -574,7 +569,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q17)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q18)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);
