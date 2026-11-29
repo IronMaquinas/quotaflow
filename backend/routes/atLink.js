@@ -15,7 +15,7 @@ const FV = require('../services/fluxoViagem');
 
 const usos = new Map(); const JANELA = 3600 * 1000, MAX = 60;
 function excedeu(k) { const e = usos.get(k); const agora = Date.now(); if (!e || agora - e.desde > JANELA) { usos.set(k, { n: 1, desde: agora }); return false; } e.n++; return e.n > MAX; }
-const ip = (req) => String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+const ip = (req) => String(req.ip || ''); // Q21: o 1º X-Forwarded-For vem do navegador (dá para inventar e furar o limite); com trust proxy, req.ip é o IP real
 
 // 16e: 🧭 fluxo da viagem pelo link — a ordem é conferida no servidor
 const etapa = (fn) => async (req, res) => {

@@ -141,10 +141,10 @@ async function marcarConcluido(supabase, tenantId, ctx, { nota = null, hash, ago
 async function enviarProva(supabase, tenantId, colaboradorId, turmaId, { respostas, meio, usuarioId = null, ip = null, agora = new Date() }) {
   const ctx = await contexto(supabase, tenantId, colaboradorId, turmaId);
   if (ctx.erro) return ctx;
-  if (ctx.turma.status !== 'agendada') return { status: 400, erro: 'Esta turma já foi encerrada' };
+  if (ctx.turma.status !== 'agendada') return { status: 409, erro: 'Esta turma já foi encerrada' };
   if (!ctx.prova) return { status: 400, erro: 'Este treinamento não tem prova' };
-  if (ctx.p.presente && ctx.p.aprovado !== false) return { status: 400, erro: 'Você já foi aprovado neste treinamento' };
-  if (ctx.tents.length >= ctx.max) return { status: 400, erro: 'Tentativas esgotadas — peça ao responsável para liberar de novo' };
+  if (ctx.p.presente && ctx.p.aprovado !== false) return { status: 409, erro: 'Você já foi aprovado neste treinamento' };
+  if (ctx.tents.length >= ctx.max) return { status: 409, erro: 'Tentativas esgotadas — peça ao responsável para liberar de novo' };
   const n = ctx.prova.perguntas.length;
   if (!Array.isArray(respostas) || respostas.length !== n || respostas.some((r) => !Number.isInteger(Number(r)) || Number(r) < 0)) return { status: 400, erro: 'Responda todas as perguntas' };
   const resp = respostas.map(Number);
@@ -167,7 +167,7 @@ async function enviarProva(supabase, tenantId, colaboradorId, turmaId, { respost
 async function concluirSemProva(supabase, tenantId, colaboradorId, turmaId, { meio, agora = new Date() } = {}) {
   const ctx = await contexto(supabase, tenantId, colaboradorId, turmaId);
   if (ctx.erro) return ctx;
-  if (ctx.turma.status !== 'agendada') return { status: 400, erro: 'Esta turma já foi encerrada' };
+  if (ctx.turma.status !== 'agendada') return { status: 409, erro: 'Esta turma já foi encerrada' };
   if (ctx.prova) return { status: 400, erro: 'Este treinamento tem prova — faça a prova para concluir' };
   if (ctx.p.presente) return { status: 400, erro: 'Já concluído' };
   const hash = crypto.createHash('sha256').update(JSON.stringify({ turma: String(ctx.turma.id), colaborador: String(colaboradorId), declaracao: 'conclui_conteudo', meio, em: agora.toISOString() })).digest('hex');

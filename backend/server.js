@@ -19,6 +19,9 @@ const tarefasRoutes = require('./routes/tarefas');
 const catalogoRoutes = require("./routes/catalogo");
 
 const app = express();
+// Q21: o Render fica na frente (1 proxy). Sem isto, req.ip era o IP do proxy: o limite de tentativas da prova / BID / AT / NPS
+// valia para TODO MUNDO do mesmo link, e o IP gravado como evidência (aceite do BID, prova) era o do Render. TRUST_PROXY=0 desliga.
+app.set('trust proxy', process.env.TRUST_PROXY === undefined ? 1 : (/^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY));
 const PORT = process.env.PORT || 3001;
 const ordensVendaRoutes = require('./routes/ordensVenda');
 const spotRoutes = require('./routes/spot');

@@ -53,7 +53,7 @@ const ESPERADO = {
   'routes/recomendacoes.js': '05628793a30bc9cc5905c137c90fdb9c', // etapa 18g.2d
   'services/recomendacoesEmail.js': '7bc5475ccffb4fd2fcec53be78e64123', // etapa 10c
   'services/emailService.js': '2daf0e597ff370e006585f919c63b525', // etapa 9
-  'server.js': '7a052e7e7972b884ced664fc8a2bc9d1', // etapa Q16
+  'server.js': '55ff121bdca050c93e8104ec57fa2119', // etapa Q21
   'routes/atuacao.js': 'cc196661189e2714bcfad96e5c1e8ad9',
   'services/atuacao.js': '8509ac0206906a7f93384350e77132bf',
   'front:SeletorAtuacao.jsx': '17afaaf69d6e4cf0c105490267d188a7',
@@ -111,7 +111,7 @@ const ESPERADO = {
   'migrations/031_treinamentos_conteudo_horas.sql': 'ec5ffd0cf4814b65add59c253be196fa', // etapa 12e.2a (novo)
   'front:BibliotecaTreinamentos.jsx': 'bc7bf51426be20050569f0beab486d19', // etapa 12e.2b
   'front:EditorConteudoTreinamento.jsx': 'a770330072bfc50fcf5f5e8ab5485d51', // etapa 12e.2b
-  'services/provaOnline.js': 'c69bf55c1438261660eb3cc70b4ccffc', // etapa 18zz.5
+  'services/provaOnline.js': 'cc9d845412ecb50ae98bc0c322fbe09f', // etapa Q21
   'routes/meusTreinamentos.js': '2325068ee6d623683677fa3aee7947ab', // etapa 12e.2c
   'routes/provaPublica.js': '88db8424e165984224d9ff2550c27e06', // etapa 12e.2c
   'middleware/tenantMiddleware.js': 'e44c7d7fb2b446987015758eafc4480a', // etapa Q19
@@ -211,7 +211,7 @@ const ESPERADO = {
   'front:TelaComercial.jsx': '7a11feb187d663f1f516fe91c81485d6', // etapa 18g.2c
   'front:gerarBid.js': '22e048e4f81d260222995d4607127c72', // etapa 16d
   'migrations/052_bid_cliente.sql': 'a8b6f934576474b54a7246fda86d3eda', // etapa 15b (novo)
-  'routes/bidLink.js': 'e566a5246b48e24430a997fda8d32e27', // etapa 15b (novo)
+  'routes/bidLink.js': 'b980bf09d8a610d81188bf8ea4e2c4ae', // etapa Q21
   'services/bidsCliente.js': '03be410d23096844c1566658ccca1178', // etapa Q20
   'front:TelaBidPublica.jsx': 'b4ac367ec733727d25699230beb5d64a', // etapa 16d
   'front:EnviarBid.jsx': '4d97c008534b17bcf66a71f186b4f31a', // etapa 15b.3
@@ -228,7 +228,7 @@ const ESPERADO = {
   'front:FichaAT.jsx': '33d73febf93c6156968abfd3f1ece2b1', // etapa 18zq
   'front:MesaProgramacao.jsx': '0fe89411ff4d5c7f4274b99d58a7de98', // etapa 18zq
   'migrations/056_at_rascunho_link_motorista.sql': '4e9a9185cbb0a1f9770e1fe666fc77f3', // etapa 16c (novo)
-  'routes/atLink.js': '5a4b15c9d8a1208ebc0e704d54d4857a', // etapa 18zw
+  'routes/atLink.js': '7b4729ba648980eec306b6cc8510b04f', // etapa Q21
   'front:EditorAT.jsx': 'ef1747e618e17854e4c33ba2bac0682a', // etapa B2.0
   'front:VerArquivo.jsx': '5c185f4161c960689249989919522a22', // etapa 18ze
   'front:TelaATPublica.jsx': 'e57dbf5ecc29c1cf4bef50d17f2ccbcb', // etapa Q18
@@ -434,7 +434,7 @@ const ESPERADO = {
   'migrations/112_nps.sql': '07863015ca6c983a8c331c65bc18095e', // etapa N1 (novo)
   'services/nps.js': 'ef6249506b3fddf65fe3978c95eb13ed', // etapa N1.1
   'routes/nps.js': '7c445b06cafe6ca7dc1d57272187e18b', // etapa N1.1
-  'routes/npsLink.js': 'a80748b5770cad152000f0d6099e839b', // etapa N1 (novo)
+  'routes/npsLink.js': '7ae488a019aa07b1d86261ad5bb626a7', // etapa Q21
   'front:TelaNpsPublica.jsx': 'cc4c6f850504b2b3aecb15427f228567', // etapa N1.1
   'front:TelaNps.jsx': '256837cf4aecddcd3cc8b0a81153d361', // etapa N1.1
   'migrations/113_nps_modelos.sql': '4d758575db058c4785eee9e580ca9001', // etapa N1.1 (novo)
@@ -527,9 +527,13 @@ const ESPERADO = {
   'services/rotinaTenants.js': '799e073733e65da47f16ca4088d3cba9', // etapa Q17 (novo)
 };
 
-// Antes de copiar a etapa Q20 — base: Q19 (39ec7c3)
+// Antes de copiar a etapa Q21 — base: Q20 (e706c29)
 const ANTES = {
-  'services/bidsCliente.js': '1118fa93b155b8f9af8e2465b07a3562',
+  'server.js': '7a052e7e7972b884ced664fc8a2bc9d1',
+  'routes/bidLink.js': 'e566a5246b48e24430a997fda8d32e27',
+  'routes/atLink.js': '5a4b15c9d8a1208ebc0e704d54d4857a',
+  'routes/npsLink.js': 'a80748b5770cad152000f0d6099e839b',
+  'services/provaOnline.js': 'c69bf55c1438261660eb3cc70b4ccffc',
 };
 
 const RAIZ = process.cwd();
@@ -567,7 +571,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q20)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q21)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);

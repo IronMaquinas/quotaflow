@@ -7,7 +7,7 @@ const { supabase } = require('../db');
 const N = require('../services/nps');
 const usos = new Map(); const JANELA = 3600e3; const MAX = 30;
 const excedeu = (k) => { const e = usos.get(k); const t = Date.now(); if (!e || t - e.desde > JANELA) { usos.set(k, { n: 1, desde: t }); if (usos.size > 5000) usos.clear(); return false; } e.n++; return e.n > MAX; };
-const ip = (req) => String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+const ip = (req) => String(req.ip || ''); // Q21: o 1º X-Forwarded-For vem do navegador (dá para inventar e furar o limite); com trust proxy, req.ip é o IP real
 const r = (fn) => async (req, res) => {
   try {
     const p = await N.porToken(supabase, req.params.token); if (!p) return res.status(404).json({ erro: 'Pesquisa não encontrada — confira o link.' });
