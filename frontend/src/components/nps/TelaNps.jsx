@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import apiService from "../../services/apiService";
 import FiltroPeriodo, { faixaPeriodo } from "../shared/FiltroPeriodo";
 import ModelosNps from "./ModelosNps"; // N1.1
+import ConfigNps from "./ConfigNps"; // Q26
 
 const dBR = (d) => (d ? String(d).slice(0, 10).split("-").reverse().join("/") : "—");
 const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -27,11 +28,12 @@ export default function TelaNps({ C, s }) {
   return (
     <div style={{ padding: "20px clamp(12px, 3vw, 28px)", display: "grid", gap: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <div><div style={{ fontSize: 22, fontWeight: 800 }}>⭐ NPS — satisfação dos clientes</div><div style={{ fontSize: 13, color: C.textSub, marginTop: 2 }}>A pesquisa sai sozinha quando um pedido fica Concluído. Nota 0–6 vira tarefa para a gestão tratar.</div></div>
+        <div><div style={{ fontSize: 22, fontWeight: 800 }}>⭐ NPS — satisfação dos clientes</div><div style={{ fontSize: 13, color: C.textSub, marginTop: 2 }}>Envie a pesquisa ao cliente (ou ligue o envio automático ao concluir o pedido em ⚙ Configurações). Nota 0–6 vira tarefa para a gestão tratar.</div></div>
         <button type="button" onClick={abrirNova} style={{ ...s.btn(true), cursor: "pointer" }}>＋ Nova pesquisa</button>
       </div>
-      <div style={{ display: "flex", gap: 6, borderBottom: `1px solid ${C.border}` }}>{[["painel", "Painel"], ["modelos", "⚙ Modelos"]].map(([k, r]) => <button key={k} type="button" onClick={() => setAba(k)} style={{ background: "none", border: "none", borderBottom: `2px solid ${aba === k ? C.accent : "transparent"}`, color: aba === k ? C.text : C.textSub, padding: "8px 12px", fontWeight: aba === k ? 700 : 500, cursor: "pointer", fontSize: 13.5 }}>{r}</button>)}</div>
+      <div style={{ display: "flex", gap: 6, borderBottom: `1px solid ${C.border}` }}>{[["painel", "Painel"], ["modelos", "⚙ Modelos"], ["config", "⚙ Configurações"]].map(([k, r]) => <button key={k} type="button" onClick={() => setAba(k)} style={{ background: "none", border: "none", borderBottom: `2px solid ${aba === k ? C.accent : "transparent"}`, color: aba === k ? C.text : C.textSub, padding: "8px 12px", fontWeight: aba === k ? 700 : 500, cursor: "pointer", fontSize: 13.5 }}>{r}</button>)}</div>
       {aba === "modelos" && <ModelosNps C={C} s={s} onMsg={setMsg} />}
+      {aba === "config" && <ConfigNps C={C} s={s} onMsg={setMsg} />}
       {aba === "painel" && <FiltroPeriodo C={C} s={s} valor={per} onChange={setPer} />}
       {msg && <div style={{ fontSize: 13, color: /^⚠/.test(msg) ? C.warn : "#22c55e" }}>{msg}</div>}
       {erro && <div style={{ ...card, color: C.danger }}>{erro}</div>}

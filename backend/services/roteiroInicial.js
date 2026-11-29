@@ -91,7 +91,7 @@ async function montar(supabase, tenantId) {
     const acs = (await da('analises_criticas')).filter((x) => x.status === 'concluida' && String(x.data_reuniao || x.periodo_ate || '').startsWith(new Date().toISOString().slice(0, 4))); // R2
     P('sgq', 'sgq_analise_critica', 'Análise crítica pela direção no ano', 'Uma vez por ano (ISO 9001, 9.3): o sistema monta as entradas com os dados do período; a direção comenta, decide (as decisões viram tarefas) e assina a ata.', acs.length > 0, { tela: 'analise_critica', obrigatorio: false });
   }
-  if (liga('nps')) P('nps', 'nps_pesquisa', 'Pesquisa de satisfação (NPS)', 'Ela sai sozinha quando o pedido fica Concluído. Revise o modelo (⚙ Modelos) e confira se os pedidos têm o e-mail do contato do cliente.', (await da('nps_modelos')).length > 0 || (await da('nps_pesquisas')).length > 0, { tela: 'nps', obrigatorio: false });
+  if (liga('nps')) P('nps', 'nps_pesquisa', 'Pesquisa de satisfação (NPS)', 'Revise o modelo (⚙ Modelos) e decida se a pesquisa sai sozinha quando o pedido fica Concluído (⚙ Configurações — vem desligado; você pode preferir enviar uma a uma). Se ligar, confira se os pedidos têm o e-mail do contato do cliente.', (await da('nps_modelos')).length > 0 || (await da('nps_pesquisas')).length > 0, { tela: 'nps', obrigatorio: false });
   P('inspecoes', 'modelo_inspecao', 'Modelo de inspeção', 'O checklist das inspeções (pode importar da biblioteca).', (await da('inspecao_modelos')).length > 0, { tela: 'inspecoes' });
   // ── suprimentos
   P('fornecedores', 'fornecedores', 'Fornecedores', 'Seus fornecedores locais (os da plataforma já aparecem). Cotação vai para eles.', (await da('fornecedores')).length > 0, { tela: 'fornecedores', obrigatorio: false });

@@ -103,6 +103,8 @@ async function criar(sb, tenantId, quem, d = {}) {
 async function aoConcluirPV(sb, tenantId, pv) {
   try {
     if (!pv?.id) return null;
+    const emp = await empresa(sb, tenantId).catch(() => ({})); // Q26: só se a empresa ligou o envio automático (⭐ NPS → ⚙ Configurações)
+    if (emp.nps_envio_automatico !== true) return null;
     const ja = (await q(sb.from('nps_pesquisas').select('*').eq('tenant_id', tenantId).eq('origem_tipo', 'pv').eq('origem_id', String(pv.id))))[0]; if (ja) return null;
     const r = await criar(sb, tenantId, { nome: 'automático' }, { origem_tipo: 'pv', origem_id: pv.id, origem_ref: [pv.numero, pv.titulo].filter(Boolean).join(' — '), cliente_id: pv.cliente_id, cliente_nome: pv.cliente_nome || 'Cliente', contato_nome: pv.contato_nome, email: pv.contato_email && EMAIL.test(pv.contato_email) ? pv.contato_email : null });
     console.log(`⭐ [nps] pesquisa ${r.pesquisa?.numero} criada para o pedido ${pv.numero}${r.aviso ? ` (${r.aviso})` : ' e enviada'}`); return r;
@@ -193,4 +195,13 @@ async function tratarDetrator(sb, p) {
   } catch (e) { console.error('⚠️ [nps] detrator sem tarefa/aviso:', e.message); }
 }
 
-module.exports = { TIPOS, PADRAO, modelos, salvarModelo, excluirModelo, definirPadrao, limparModelo, MOTIVOS, classe, criar, aoConcluirPV, reenviar, cancelar, painel, porToken, publico, responder, linkDe, _definirEnvio };
+// Q26: ⚙ configuração do NPS da empresa
+async function config(sb, tenantId) { const e = await empresa(sb, tenantId).catch(() => ({})); return { envio_automatico: e.nps_envio_automatico === true }; }
+async function salvarConfig(sb, tenantId, d = {}) {
+  if (typeof d.envio_automatico !== 'boolean') return { status: 400, erro: 'Informe se o envio automático fica ligado.' };
+  const { error } = await sb.from('tenants').update({ nps_envio_automatico: d.envio_automatico }).eq('id', tenantId);
+  if (error) { if (/nps_envio_automatico/.test(error.message)) return { status: 409, erro: 'Falta rodar a migration 139 no Supabase.' }; throw new Error(error.message); }
+  return { envio_automatico: d.envio_automatico, mensagem: d.envio_automatico ? 'Ligado: a pesquisa sai sozinha quando o pedido fica Concluído.' : 'Desligado: a pesquisa só sai quando alguém enviar.' };
+}
+
+module.exports = { config, salvarConfig, TIPOS, PADRAO, modelos, salvarModelo, excluirModelo, definirPadrao, limparModelo, MOTIVOS, classe, criar, aoConcluirPV, reenviar, cancelar, painel, porToken, publico, responder, linkDe, _definirEnvio };

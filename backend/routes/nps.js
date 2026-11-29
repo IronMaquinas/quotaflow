@@ -12,6 +12,8 @@ const resp = (fn) => async (req, res) => {
   try { const r = await fn(req); if (r?.erro) return res.status(r.status || 400).json(r); res.json(r); }
   catch (err) { if (/nps_pesquisas|nps_modelos|does not exist|schema cache/.test(String(err.message))) return res.status(409).json({ erro: 'Falta rodar a migration do NPS (112 / 113).' }); console.error('❌ [nps]', err.message); res.status(500).json({ erro: 'Não consegui agora.' }); }
 };
+router.get('/config', resp((req) => N.config(supabase, req.tenantId))); // Q26
+router.put('/config', resp((req) => (perfisDe(req).some((p) => ['admin', 'gestor'].includes(p)) ? N.salvarConfig(supabase, req.tenantId, req.body || {}) : { status: 403, erro: 'Só admin ou gestor liga/desliga o envio automático.' })));
 router.get('/painel', resp((req) => N.painel(supabase, req.tenantId, { de: req.query.de || null, ate: req.query.ate || null })));
 router.post('/', resp(async (req) => N.criar(supabase, req.tenantId, await quem(req), req.body || {})));
 router.post('/:id/reenviar', resp((req) => N.reenviar(supabase, req.tenantId, req.params.id, req.body || {})));
