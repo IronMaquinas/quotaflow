@@ -114,7 +114,7 @@ const ESPERADO = {
   'services/provaOnline.js': 'c69bf55c1438261660eb3cc70b4ccffc', // etapa 18zz.5
   'routes/meusTreinamentos.js': '2325068ee6d623683677fa3aee7947ab', // etapa 12e.2c
   'routes/provaPublica.js': '88db8424e165984224d9ff2550c27e06', // etapa 12e.2c
-  'middleware/tenantMiddleware.js': '8279da15c6398a8517c4b024213d7222', // etapa Q15
+  'middleware/tenantMiddleware.js': 'e44c7d7fb2b446987015758eafc4480a', // etapa Q19
   'migrations/032_prova_online_colaborador.sql': '89db0b8f09c60f29496ee58e87b5685f', // etapa 12e.2b (novo)
   'front:AreaTreinamentoColaborador.jsx': '17b6470004ffaf44ef64d77e05207af7', // etapa 18zz.5
   'front:TelaMeusTreinamentos.jsx': 'd4e7b799bc8009d69ea3e5d48220e811', // etapa 18zz.5
@@ -243,7 +243,7 @@ const ESPERADO = {
   'front:CalendarioComercial.jsx': 'f03618691545d994545ed6a80583944e', // etapa 18g.2c
   'migrations/060_prospeccao_evento.sql': 'f52ed7775d71d71c9ce65f0f57982098', // etapa 18b (novo)
   'front:PainelProspeccao.jsx': 'b6b4bfe7c50fc16f692cc5251bae8658', // etapa 18g.2c
-  'routes/tarefas.js': '5a8402766b6244f6ecd1a78d81274354', // etapa 18g.3
+  'routes/tarefas.js': 'c7da8e9e001d7c3db6594ba086515da1', // etapa Q19
   'migrations/061_prospeccao_oportunidades.sql': '528a098239312cff4b7b389d4325b2f3', // etapa 18b.2 (novo)
   'front:TelaPlanoAcaoNova.jsx': '9afe276ba34de63f07a1d6669dcf8a98', // etapa E3
   'front:ConcluirTarefa.jsx': 'de3f60dc997a047cc1a29cd2a20ac92d', // etapa 18b.3 (novo)
@@ -269,8 +269,8 @@ const ESPERADO = {
   'migrations/065_tarefas_rastreabilidade.sql': '3902af0a80d08839d542bd2a65e99d87', // etapa 18g (novo)
   'services/tarefas.js': 'd6338f2619aa78a9a9404ae7154c9638', // etapa Q7
   'migrations/066_fiscal_transporte.sql': 'eeef7d2fb80ae6ad0ec6069a3342e0ff', // etapa 18g.1 (novo)
-  'services/tarefasFiscais.js': '33e3612095512809943f0d8f5d6372f4', // etapa Q17
-  'front:ChecklistFiscal.jsx': '9e9e9863a2bc74886344400973645c82', // etapa 18g.6
+  'services/tarefasFiscais.js': '0b040d5b1414d3fc1dc4714a6cd5d196', // etapa Q19
+  'front:ChecklistFiscal.jsx': 'd232b3fe47fec9a57c2737e8f72cc48d', // etapa Q19
   'front:ConfigFiscal.jsx': '9fd57da5d2627b93c19ca338720462fc', // etapa 18g.4
   'front:lerXmlFiscal.js': '8d657863784b4e6c468b29bd8152e53f', // etapa 18g.1.1 (novo)
   'migrations/067_tarefa_responsavel.sql': '3e718fa4290311abef8fdb5b2e68eb6b', // etapa 18g.2a (novo)
@@ -527,11 +527,12 @@ const ESPERADO = {
   'services/rotinaTenants.js': '799e073733e65da47f16ca4088d3cba9', // etapa Q17 (novo)
 };
 
-// Antes de copiar a etapa Q18 — base: Q17 (b72eaf4)
+// Antes de copiar a etapa Q19 — base: Q18 (41b6f63)
 const ANTES = {
-  'services/execucoes.js': '1b80594154b9e255e521c72924618e6f',
-  'services/fluxoViagem.js': '236b345499c70a8a68d37aab686790f0',
-  'front:TelaATPublica.jsx': '2707c4819c9173856f7128468440a432',
+  'middleware/tenantMiddleware.js': '8279da15c6398a8517c4b024213d7222',
+  'routes/tarefas.js': '5a8402766b6244f6ecd1a78d81274354',
+  'services/tarefasFiscais.js': '33e3612095512809943f0d8f5d6372f4',
+  'front:ChecklistFiscal.jsx': '9e9e9863a2bc74886344400973645c82',
 };
 
 const RAIZ = process.cwd();
@@ -569,7 +570,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q18)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q19)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);

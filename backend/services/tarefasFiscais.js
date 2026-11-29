@@ -334,6 +334,16 @@ async function registrarDoc(supabase, tenantId, quem, id, item, body = {}) {
   const ck0 = t.checklist || novoChecklist();
   const dup = chave && jsonArr(ck0[item]?.entradas).some((e) => e.chave === chave);
   if (dup) return { status: 409, erro: `Esse ${ITENS[item]} (chave ${chave.slice(-8)}) já está na tarefa${jsonArr(ck0[item]?.entradas).find((e) => e.chave === chave && !e.pdf_anexo) ? ' — use "＋ anexar PDF" na linha dele' : ''}` };
+  // Q19: o mesmo CT-e / MDF-e não pode estar em dois trechos (tarefa fiscal ativa). NF-e pode (uma nota dividida em viagens).
+  let avisoCnpj = null;
+  if (chave && ['cte', 'mdfe'].includes(item)) {
+    const outras = (await q(supabase.from('tarefas').select('*').eq('tenant_id', tenantId).eq('origem', 'fiscal')).catch(() => []))
+      .filter((o) => String(o.id) !== String(t.id) && o.status !== 'cancelada' && jsonArr(o.checklist?.[item]?.entradas).some((e) => e.chave === chave));
+    if (outras.length) return { status: 409, erro: `Este ${ITENS[item]} (chave …${chave.slice(-8)}) já está em outra tarefa fiscal: ${outras[0].titulo || `#${outras[0].id}`}. Um ${ITENS[item]} serve para um trecho só.` };
+    const emp = (await q(supabase.from('tenants').select('*').eq('id', tenantId)).catch(() => []))[0];
+    const cnpjEmp = String(emp?.cnpj || '').replace(/\D/g, '');
+    if (cnpjEmp.length === 14 && chave.slice(6, 20) !== cnpjEmp) avisoCnpj = `Atenção: o ${ITENS[item]} foi emitido por outro CNPJ (${chave.slice(6, 20)}), não pelo da empresa. Confira se é subcontratação.`;
+  }
   const ent = { id: crypto.randomBytes(5).toString('hex'), numero, chave, pdf_anexo: pdf?.id || null, xml_anexo: xml?.id || null, dados, por: quem?.nome || null, em: new Date().toISOString(), origem: 'tarefa' };
   const ck = { ...ck0, [item]: { entradas: [...jsonArr(ck0[item]?.entradas), ent] } };
   const novosAnexos = [pdf, xml].filter(Boolean).map(({ _buf, ...a }) => ({ ...a, por: quem?.nome || null, fiscal: item }));
@@ -344,7 +354,7 @@ async function registrarDoc(supabase, tenantId, quem, id, item, body = {}) {
   if (error) throw new Error(error.message);
   const pvId = String(t.origem_ref || '').split(':')[0]; if (pvId) await sincronizar(supabase, tenantId, { pvId, quem }).catch(() => null);
   const final = (await q(supabase.from('tarefas').select('*').eq('tenant_id', tenantId).eq('id', t.id)))[0] || data[0];
-  return { tarefa: final, entrada: ent, resumo: resumo(final.checklist) };
+  return { tarefa: final, entrada: ent, resumo: resumo(final.checklist), ...(avisoCnpj ? { aviso: avisoCnpj } : {}) };
 }
 
 async function removerDoc(supabase, tenantId, quem, id, item, entradaId) {

@@ -34,6 +34,14 @@ router.post("/", tenantMiddleware, responder(async (req) => T.criar(supabase, re
 router.put("/:id", tenantMiddleware, responder(async (req) => T.atualizar(supabase, req.tenantId, await quem(req), req.params.id, req.body || {})));
 router.delete("/:id", tenantMiddleware, responder((req) => T.excluir(supabase, req.tenantId, req.params.id)));
 router.post("/:id/comentario", tenantMiddleware, responder(async (req) => T.comentar(supabase, req.tenantId, await quem(req), req.params.id, req.body?.texto)));
+// Q19: 🧾 documentos fiscais da tarefa — módulo Fiscal no plano; registrar / remover / substituir / dispensar só admin, gestor, operação e fiscal
+const PERFIS_FISCAIS = ["admin", "gestor", "operacao", "fiscal"];
+router.use("/:id/fiscal", tenantMiddleware, require("../middleware/exigirModulo").exigirModulo("fiscal"), (req, res, next) => {
+  if (req.method === "GET") return next();
+  const perfis = Array.isArray(req.perfis) && req.perfis.length ? req.perfis : [req.userPerfil].filter(Boolean);
+  if (!perfis.some((p) => PERFIS_FISCAIS.includes(p))) return res.status(409).json({ erro: "Só admin, gestor, operação ou fiscal mexem nos documentos fiscais" });
+  next();
+});
 router.get("/:id/fiscal/ficha-cte", tenantMiddleware, responder((req) => require("../services/fichaCte").ficha(supabase, req.tenantId, req.params.id))); // 18g.3: 📋 ficha do CT-e
 router.post("/:id/fiscal/mdfe/:entrada/programar", tenantMiddleware, responder(async (req) => { // 18g.2: AT em rascunho a partir do MDF-e
   const perfis = Array.isArray(req.perfis) && req.perfis.length ? req.perfis : [req.userPerfil].filter(Boolean);

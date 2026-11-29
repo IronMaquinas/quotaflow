@@ -47,7 +47,7 @@ export default function ChecklistFiscal({ C, s, tarefa, onAtualizou, onErro, onO
       if (f.pdf) corpo.pdf = { nome: f.pdf.name, mime: mimeDe(f.pdf), base64: await lerBase64(f.pdf) };
       if (f.xml) corpo.xml = { nome: f.xml.name, base64: await lerBase64(f.xml) };
       const res = await apiService.post(`/tarefas/${tarefa.id}/fiscal/${k}`, corpo);
-      setAbrindo(null); onOk?.(`🧾 ${ITENS_FISCAIS.find((x) => x[0] === k)[1]} ✓${res?.resumo ? ` — ${res.resumo.feitos}/${res.resumo.total}` : ""}${res?.resumo?.feitos === res?.resumo?.total ? " · tarefa concluída ✓" : ""}`);
+      setAbrindo(null); onOk?.(`🧾 ${ITENS_FISCAIS.find((x) => x[0] === k)[1]} ✓${res?.resumo ? ` — ${res.resumo.feitos}/${res.resumo.total}` : ""}${res?.resumo?.feitos === res?.resumo?.total ? " · tarefa concluída ✓" : ""}${res?.aviso ? ` · ⚠️ ${res.aviso}` : ""}`); // Q19
       await onAtualizou?.();
     } catch (e) { onErro?.(e); } finally { setOcupado(false); }
   };
