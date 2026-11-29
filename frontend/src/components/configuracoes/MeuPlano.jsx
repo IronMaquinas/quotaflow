@@ -62,6 +62,7 @@ function Assinatura({ C, s, d, contato, onPedido }) {
   return <>
     <div style={{ ...s.card, padding: 16, marginBottom: 14 }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginBottom: 10 }}><b style={{ fontSize: 15 }}>💳 Minha assinatura</b><span style={{ fontSize: 13 }}>{SITUACAO[d.situacao] || d.situacao}</span>
+        {d.situacao === "inadimplente" && d.suspensao_em && <span style={{ fontSize: 12.5, color: d.somente_leitura ? C.danger : (C.warn || "#f59e0b") }}>{d.somente_leitura ? "passou de 30 dias — sistema só para consulta" : `regularize até ${dt(d.suspensao_em)} — depois disso o sistema fica só para consulta`}</span>}{/* Q16 */}
         {d.situacao === "teste" && d.teste_ate && <span style={{ fontSize: 12.5, color: d.somente_leitura ? C.danger : C.textSub }}>{d.somente_leitura ? `terminou em ${dt(d.teste_ate)} — sistema só para consulta` : `até ${dt(d.teste_ate)} (faltam ${d.dias_teste} dia(s))`}</span>}</div>
       {a ? <div style={{ display: "flex", gap: 22, flexWrap: "wrap" }}>
         {linha("PLANO", a.plano_nome || "—")}{linha("MODALIDADE", MOD_CURTO[a.modalidade] || a.modalidade)}

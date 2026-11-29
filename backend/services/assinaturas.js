@@ -24,6 +24,11 @@ function datasDa(modalidade, inicio) {
 /** preço do plano na modalidade (valor por mês, ou por ano no pré-pago) */
 const precoNa = (plano, modalidade) => (!plano ? null : modalidade === 'anual_prepago' ? plano.preco_anual : modalidade === 'anual_mensal' ? plano.preco_anual_mensal ?? plano.preco_mensal : plano.preco_mensal) ?? null;
 const DIA = 864e5;
+const PRAZO_INADIMPLENCIA = 30; // Q16: dias inadimplente até suspender (só leitura)
+const hoje10 = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // dia em Brasília
+/** Q16: data em que a inadimplência vira suspensão */
+const suspensaoEm = (a) => (a?.situacao === 'inadimplente' && a.inadimplente_desde ? new Date(Date.parse(`${data10(a.inadimplente_desde)}T12:00:00Z`) + PRAZO_INADIMPLENCIA * DIA).toISOString().slice(0, 10) : null);
+const inadimplenciaVencida = (a) => { const d = suspensaoEm(a); return !!d && d <= hoje10(); };
 const sem077 = (e) => /tenant_assinatura|preco_mensal|teste_aviso_em|does not exist|schema cache/i.test(String(e?.message || e));
 async function q(p) { const { data, error } = await p; if (error) throw new Error(error.message); return data || []; }
 const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Math.round(Number(v) * 100) / 100);
@@ -51,7 +56,7 @@ async function daEmpresa(supabase, tenantId) {
   hist.sort((x, y) => Date.parse(y.em) - Date.parse(x.em));
   const dias = t.plano === 'teste' && t.teste_ate ? Math.ceil((Date.parse(t.teste_ate) - Date.now()) / DIA) : null;
   let pedidos = []; try { pedidos = (await q(supabase.from('tenant_plano_pedidos').select('*').eq('tenant_id', tenantId))).sort((x, y) => Date.parse(y.criado_em) - Date.parse(x.criado_em)); } catch { /* sem a 078 */ }
-  return { pedidos, modalidades: MODALIDADES, migrou, assinatura: a, situacao: situacaoDerivada(t, a), teste_ate: t.teste_ate || null, dias_teste: dias, somente_leitura: testeAcabou(t), historico: hist.slice(0, 50) };
+  return { pedidos, modalidades: MODALIDADES, migrou, assinatura: a, situacao: situacaoDerivada(t, a), teste_ate: t.teste_ate || null, dias_teste: dias, somente_leitura: testeAcabou(t) || inadimplenciaVencida(a), suspensao_em: suspensaoEm(a), prazo_inadimplencia: PRAZO_INADIMPLENCIA, historico: hist.slice(0, 50) }; // Q16
 }
 
 /** Console: salva a assinatura (e, opcional, um novo fim de teste). quem = admin da plataforma */
@@ -70,6 +75,8 @@ async function salvar(supabase, tenantId, body = {}, quem = null) {
     modalidade, valor: tem('valor') && body.valor !== '' ? num(body.valor) : (!a0.id || String(planoId ?? '') !== String(a0.plano_id ?? '') || modalidade !== (a0.modalidade || 'mensal') ? num(precoNa(plano, modalidade)) ?? num(a0.valor) : num(a0.valor)), desconto_pct: tem('desconto_pct') ? num(body.desconto_pct) : num(a0.desconto_pct),
     inicio: tem('inicio') ? data10(body.inicio) : data10(a0.inicio), proxima_renovacao: data10(body.proxima_renovacao), obs: (tem('obs') ? String(body.obs || '').trim().slice(0, 500) : a0.obs) || null, atualizado_em: new Date().toISOString() };
   if (linha.desconto_pct != null && (linha.desconto_pct < 0 || linha.desconto_pct > 100)) return { status: 400, erro: 'Desconto entre 0 e 100%' };
+  // Q16: conta os 30 dias a partir de quando passou para inadimplente; sair de inadimplente zera
+  linha.inadimplente_desde = situacao !== 'inadimplente' ? null : a0.situacao === 'inadimplente' && a0.inadimplente_desde ? data10(a0.inadimplente_desde) : (data10(body.inadimplente_desde) || hoje10());
   if (situacao === 'ativa' && !linha.inicio) linha.inicio = new Date().toISOString().slice(0, 10);
   // 18w: datas pela modalidade (se não vierem preenchidas); proxima_renovacao = fim do compromisso (ou próxima cobrança no mensal)
   const calc = datasDa(modalidade, linha.inicio);
@@ -79,6 +86,7 @@ async function salvar(supabase, tenantId, body = {}, quem = null) {
   const a = atual.assinatura;
   const gravar = (l) => (a ? supabase.from('tenant_assinaturas').update(l).eq('id', a.id).select() : supabase.from('tenant_assinaturas').insert([l]).select());
   let r = await gravar(linha);
+  if (r.error && /inadimplente_desde/.test(r.error.message)) { const { inadimplente_desde: _i, ...sem } = linha; r = await gravar(sem); } // sem a 138
   if (r.error && /modalidade|proxima_cobranca|fim_compromisso/.test(r.error.message)) { const { modalidade: _m, proxima_cobranca: _p, fim_compromisso: _f, ...sem } = linha; r = await gravar(sem); } // sem a 078
   if (r.error) throw new Error(r.error.message);
   // o tenant: ativa → sai do teste; volta para teste com nova data → estende
@@ -87,7 +95,7 @@ async function salvar(supabase, tenantId, body = {}, quem = null) {
   if (linha.plano_nome && situacao !== 'teste') updT.plano_nome = linha.plano_nome; // 18x: o cabeçalho do ⭐ Meu plano mostra o nome do plano contratado
   if (situacao === 'teste' && data10(body.teste_ate)) { updT.plano = 'teste'; updT.teste_ate = new Date(`${data10(body.teste_ate)}T23:59:59-03:00`).toISOString(); updT.teste_aviso_em = null; }
   if (Object.keys(updT).length) { const u = await supabase.from('tenants').update(updT).eq('id', tenantId); if (u.error && !/teste_aviso_em/.test(u.error.message)) throw new Error(u.error.message); }
-  const campos = ['plano_nome', 'situacao', 'modalidade', 'moeda', 'valor', 'desconto_pct', 'inicio', 'proxima_cobranca', 'fim_compromisso'];
+  const campos = ['inadimplente_desde', 'plano_nome', 'situacao', 'modalidade', 'moeda', 'valor', 'desconto_pct', 'inicio', 'proxima_cobranca', 'fim_compromisso'];
   const mudou = {}; for (const c of campos) { const de = a ? a[c] ?? null : c === 'situacao' ? atual.situacao : null; const para = linha[c] ?? null; if (String(de ?? '') !== String(para ?? '')) mudou[c] = { de, para }; }
   if (updT.teste_ate) mudou.teste_ate = { de: atual.teste_ate, para: updT.teste_ate };
   if (Object.keys(mudou).length) await supabase.from('tenant_assinatura_historico').insert([{ tenant_id: tenantId, evento: a ? 'alterada' : 'criada', detalhe: mudou, quem: quem || null }]);
@@ -105,7 +113,7 @@ async function doCliente(supabase, tenantId) {
   planos = planos.sort((x, y) => (Number(x.preco_mensal) || 0) - (Number(y.preco_mensal) || 0)).map((p) => ({ id: p.id, nome: p.nome, descricao: p.descricao, moeda: p.moeda || 'BRL', metrica: p.metrica || 'empresa',
     preco_mensal: p.preco_mensal, preco_anual_mensal: p.preco_anual_mensal, preco_anual: p.preco_anual, preco_unidade: p.preco_unidade, franquia: p.franquia, modulos: MOD.resolver(p.modulos).map((id) => nomes.get(id) || id), atual: a?.plano_id != null && String(a.plano_id) === String(p.id) }));
   const pend = (d.pedidos || []).find((x) => x.status === 'pendente') || null;
-  return { situacao: d.situacao, teste_ate: d.teste_ate, dias_teste: d.dias_teste, somente_leitura: d.somente_leitura, modalidades: MODALIDADES,
+  return { situacao: d.situacao, teste_ate: d.teste_ate, dias_teste: d.dias_teste, somente_leitura: d.somente_leitura, suspensao_em: d.suspensao_em, modalidades: MODALIDADES, // Q16
     assinatura: a ? { plano_nome: a.plano_nome, modalidade: a.modalidade || (a.ciclo === 'anual' ? 'anual_prepago' : 'mensal'), moeda: a.moeda, valor: a.valor, desconto_pct: a.desconto_pct,
       valor_liquido: a.valor != null ? Math.round(Number(a.valor) * (1 - (Number(a.desconto_pct) || 0) / 100) * 100) / 100 : null, inicio: a.inicio, proxima_cobranca: a.proxima_cobranca || a.proxima_renovacao, fim_compromisso: a.fim_compromisso || null } : null,
     planos, pedido_pendente: pend ? { id: pend.id, plano_nome: pend.plano_nome, modalidade: pend.modalidade, valor: pend.valor, moeda: pend.moeda, em: pend.criado_em, pedido_por: pend.pedido_por } : null };
@@ -209,7 +217,8 @@ function somenteLeituraNoFimDoTeste(supabaseFn) {
       try {
         const t = (await q(supabaseFn().from('tenants').select('*').eq('id', tid)))[0];
         // Q5: assinatura suspensa ou cancelada também deixa só para consulta (antes não travava nada)
-        let sit = null; try { sit = (await q(supabaseFn().from('tenant_assinaturas').select('*').eq('tenant_id', tid)))[0]?.situacao || null; } catch { sit = null; }
+        let as = null; try { as = (await q(supabaseFn().from('tenant_assinaturas').select('*').eq('tenant_id', tid)))[0] || null; } catch { as = null; }
+        const sit = inadimplenciaVencida(as) ? 'suspensa' : as?.situacao || null; // Q16: 30 dias inadimplente = suspensa, mesmo antes da rotina rodar
         c = { acabou: testeAcabou(t), parada: ['suspensa', 'cancelada'].includes(sit) ? sit : null, em: Date.now() };
       } catch { c = { acabou: false, parada: null, em: Date.now() }; }
       cache.set(String(tid), c);
@@ -238,4 +247,27 @@ async function avisarFimDoTeste(supabase, agora = Date.now()) {
   return res;
 }
 
-module.exports = { financeiro, proximaEfetiva, MODALIDADES, datasDa, precoNa, doCliente, pedirPlano, decidirPedido, pendentes, _definirAvisoPlataforma, SITUACOES, METRICAS, MOEDAS, precoDoPlano, testeAcabou, daEmpresa, salvar, somenteLeituraNoFimDoTeste, avisarFimDoTeste, limparCache, _definirEmail };
+// ─── Q16: ⚠️ inadimplência — aviso 7 dias antes e suspensão automática aos 30 dias (cron diário) ─────────
+async function rotinaInadimplencia(supabase) {
+  let as; try { as = await q(supabase.from('tenant_assinaturas').select('*').eq('situacao', 'inadimplente')); } catch (e) { if (sem077(e)) return { suspensas: 0, avisadas: 0 }; throw e; }
+  const res = { suspensas: 0, avisadas: 0 }; const hoje = hoje10(); const N = require('./notificacoes');
+  for (const a of as) {
+    const quando = suspensaoEm(a); if (!quando) continue;
+    const t = (await q(supabase.from('tenants').select('*').eq('id', a.tenant_id)))[0]; if (!t) continue;
+    const para = t.email_admin || t.email; const dataBR = new Date(`${quando}T12:00:00Z`).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+    if (quando <= hoje) {
+      const r = await salvar(supabase, a.tenant_id, { situacao: 'suspensa' }, `automático — ${PRAZO_INADIMPLENCIA} dias inadimplente`);
+      if (r.erro) continue; res.suspensas++;
+      await N.avisarPerfis(supabase, t.id, ['gestor'], { tipo: 'assinatura_suspensa', chave: `assinatura:suspensa:${quando}`, titulo: '⏸ Assinatura suspensa — sistema só para consulta', texto: 'O pagamento ficou pendente por 30 dias. Seus dados estão guardados; regularize para voltar a usar normalmente.', link: { tela: 'meu_plano' } }).catch(() => {});
+      if (para) await enviarEmail(para, '⏸ Assinatura do QuotaFlow suspensa', `<p>Olá!</p><p>O pagamento da assinatura da <b>${t.nome || 'sua empresa'}</b> ficou pendente por ${PRAZO_INADIMPLENCIA} dias e o acesso foi suspenso: o sistema continua aberto <b>só para consulta</b> e todos os dados estão guardados.</p><p>Para voltar a usar normalmente, regularize o pagamento ou responda este e-mail.</p>`).catch(() => {});
+      try { await avisarPlataforma(`⏸ ${t.nome || 'Empresa'} suspensa automaticamente`, `<p><b>${t.nome || ''}</b> estava inadimplente desde ${data10(a.inadimplente_desde)} e foi suspensa hoje (só leitura). Reative no Console → 💰 Financeiro / Planos.</p>`); } catch { /* aviso é extra */ }
+    } else if (Math.ceil((Date.parse(`${quando}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / DIA) === 7) {
+      res.avisadas++;
+      await N.avisarPerfis(supabase, t.id, ['gestor'], { tipo: 'assinatura_inadimplente', chave: `assinatura:aviso7:${quando}`, titulo: `⚠️ Pagamento pendente — o acesso fica só para consulta em ${dataBR}`, texto: 'Regularize o pagamento para não ter o sistema suspenso.', link: { tela: 'meu_plano' } }).catch(() => {});
+      if (para) await enviarEmail(para, `⚠️ Pagamento pendente — QuotaFlow fica só para consulta em ${dataBR}`, `<p>Olá!</p><p>A assinatura da <b>${t.nome || 'sua empresa'}</b> está com pagamento pendente. Se não for regularizada, em <b>${dataBR}</b> o sistema fica <b>só para consulta</b> (os dados continuam guardados).</p><p>Já pagou? Responda este e-mail que a gente confere.</p>`).catch(() => {});
+    }
+  }
+  return res;
+}
+
+module.exports = { financeiro, proximaEfetiva, MODALIDADES, datasDa, precoNa, doCliente, pedirPlano, decidirPedido, pendentes, _definirAvisoPlataforma, SITUACOES, METRICAS, MOEDAS, precoDoPlano, testeAcabou, daEmpresa, salvar, somenteLeituraNoFimDoTeste, avisarFimDoTeste, limparCache, _definirEmail, rotinaInadimplencia, suspensaoEm, PRAZO_INADIMPLENCIA };

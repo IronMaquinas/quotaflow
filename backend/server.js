@@ -292,6 +292,7 @@ if (process.env.CRON_INTERNO === '1') {
   }, { timezone: 'America/Sao_Paulo' });
   cron.schedule('0 9 * * *', () => { // 18v: 🎁 aviso "faltam 3 dias" do teste grátis
     require('./services/assinaturas').avisarFimDoTeste(require('./db').supabase).then((r) => { if (r.avisados) console.log('🎁 [assinaturas] avisos de fim de teste:', r.avisados); }).catch((e) => console.error('⚠️ [assinaturas] fim do teste:', e.message));
+    require('./services/assinaturas').rotinaInadimplencia(require('./db').supabase).then((r) => { if (r.suspensas || r.avisadas) console.log('⚠️ [assinaturas] inadimplência:', JSON.stringify(r)); }).catch((e) => console.error('⚠️ [assinaturas] inadimplência:', e.message)); // Q16
   }, { timezone: 'America/Sao_Paulo' });
   cron.schedule('0 7 1 * *', () => { // 18zj/18zk: 🧠 relatório mensal do analista da rotina de inspeção → gestores (parecer da IA se ligada)
     require('./services/analistaMensal').enviarMensal(require('./db').supabase).then((r) => console.log('[CRON] Analista mensal:', JSON.stringify(r))).catch(console.error);
