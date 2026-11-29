@@ -26,6 +26,7 @@ import {
   sugerirCategoria,
   exportarCSV,
 } from "../../services/catalogoService";
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaCatalogo({ 
   itens = [],
@@ -100,7 +101,7 @@ export default function TelaCatalogo({
 
   const handleImportarFornecedor = useCallback(async () => {
     if (!importForn.fornecedorSelecionado || !importForn.arquivo) {
-      alert("Selecione fornecedor e arquivo");
+      avisar("Selecione fornecedor e arquivo");
       return;
     }
 
@@ -133,10 +134,10 @@ export default function TelaCatalogo({
       setImportForn({ fornecedorSelecionado: null, arquivo: null, carregando: false, mensagem: null });
       setAbaPrincipal("lista");
       
-      alert(`✅ ${data.dados.criados} criados, ${data.dados.vinculados} vinculados`);
+      avisar(`✅ ${data.dados.criados} criados, ${data.dados.vinculados} vinculados`);
     } catch (e) {
       console.error('❌', e);
-      alert("Erro: " + e.message);
+      avisar("Erro: " + e.message);
       setImportForn((p) => ({ ...p, carregando: false }));
     }
   }, [importForn, catalogo]);
@@ -146,19 +147,19 @@ export default function TelaCatalogo({
    */
   const handleProcessarCSVFornecedor = useCallback(() => {
     if (!importFornecedor.fornecedorSelecionado) {
-      alert("Selecione um fornecedor");
+      avisar("Selecione um fornecedor");
       return;
     }
   
     if (!importFornecedor.csvRaw.trim()) {
-      alert("Cole ou envie um CSV");
+      avisar("Cole ou envie um CSV");
       return;
     }
   
     // Parse CSV
     const resultado = processarCSV(importFornecedor.csvRaw);
     if (resultado.erro) {
-      alert(resultado.erro);
+      avisar(resultado.erro);
       return;
     }
   
@@ -288,11 +289,11 @@ export default function TelaCatalogo({
       });
   
       setAbaPrincipal("lista");
-      alert(
+      avisar(
         `✅ Importação concluída!\n${itensAdicionados} itens criados\n${itensVinculados} itens vinculados`
       );
     } catch (e) {
-      alert("Erro: " + e.message);
+      avisar("Erro: " + e.message);
       setImportFornecedor((prev) => ({
         ...prev,
         carregando: false,
@@ -309,7 +310,7 @@ export default function TelaCatalogo({
     const validacao = validarItem(formNovoItem);
 
     if (!validacao.valido) {
-      alert("Erros:\n" + validacao.erros.join("\n"));
+      avisar("Erros:\n" + validacao.erros.join("\n"));
       return;
     }
 
@@ -333,7 +334,7 @@ export default function TelaCatalogo({
     setItens([...itens, novoItem]);
     setFormNovoItem({ nome: "", codigo: "", categoria: "", marca: "", modelo: "", ano_modelo: "" });
     setAbaPrincipal("lista");
-    alert("Item cadastrado com sucesso!");
+    avisar("Item cadastrado com sucesso!");
   }, [formNovoItem, itens]);
 
   const handleDetectarCategoria = useCallback(() => {
@@ -355,14 +356,14 @@ export default function TelaCatalogo({
 
   const handleProcessarCSV = useCallback(() => {
     if (!importacao.csv.trim()) {
-      alert("Cole o conteúdo do CSV");
+      avisar("Cole o conteúdo do CSV");
       return;
     }
 
     const resultado = processarCSV(importacao.csv);
 
     if (resultado.erro) {
-      alert(resultado.erro);
+      avisar(resultado.erro);
       return;
     }
 
@@ -384,7 +385,7 @@ export default function TelaCatalogo({
     setItens([...itens, ...novosItens]);
     setAbaPrincipal("lista");
     setImportacao({ csv: "", preview: [], erros: [], carregando: false });
-    alert(`${novosItens.length} itens importados com sucesso!`);
+    avisar(`${novosItens.length} itens importados com sucesso!`);
   }, [importacao.preview, itens]);
 
   const handleCarregarArquivo = useCallback((e) => {
@@ -404,7 +405,7 @@ export default function TelaCatalogo({
 
   const handleAdicionarFornecedor = useCallback(async () => {
     if (!vinculacaoForm.itemId || !vinculacaoForm.fornecedorId || !vinculacaoForm.precoUnitario) {
-      alert("Preencha todos os campos");
+      avisar("Preencha todos os campos");
       return;
     }
 
@@ -449,9 +450,9 @@ export default function TelaCatalogo({
 
       setVinculacaoForm({ itemId: null, fornecedorId: null, precoUnitario: "", estoqueStatus: "em_estoque", tempoEntrega: 3 });
       setModal(null);
-      alert("Fornecedor vinculado com sucesso!");
+      avisar("Fornecedor vinculado com sucesso!");
     } catch (err) {
-      alert("Erro: " + err.message);
+      avisar("Erro: " + err.message);
     }
   }, [vinculacaoForm, fornecedores, token]);
 
@@ -1309,7 +1310,7 @@ export default function TelaCatalogo({
                   if (arquivo && arquivo.name.endsWith(".csv")) {
                     setImportForn((prev) => ({ ...prev, arquivo }));
                   } else {
-                    alert("Selecione um arquivo .csv");
+                    avisar("Selecione um arquivo .csv");
                   }
                 }}
               >

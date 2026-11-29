@@ -1,5 +1,6 @@
 // components/financeiro/TelaFinanceiroNova.jsx
 import { useState } from "react";
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 const C = {
   bg: "#0a0e14",
@@ -233,7 +234,7 @@ export default function TelaFinanceiroNova({ chamados, cotacoes, equipamentos })
             ))}
           </select>
           <button
-            onClick={() => alert("Exportação disponível na versão com backend.")}
+            onClick={() => avisar("Exportação disponível na versão com backend.")}
             style={{
               background: C.surface,
               border: `1px solid ${C.border}`,

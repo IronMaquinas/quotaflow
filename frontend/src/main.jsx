@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import ReactDOM from "react-dom/client";
+import Dialogos from "./components/shared/dialogos"; // Q22: 💬 avisos/confirmações no modal do app
 import TelaLogin from "./TelaLogin";
 import TelaSignup from "./TelaSignup";
 import App from "./App";
@@ -156,5 +157,6 @@ function Router() {
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Router />
+    <Dialogos />
   </React.StrictMode>
 );

@@ -13,6 +13,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import apiService from "../../../services/apiService";
 import { novoMaterial, novoServico, categoriaCfgMap, urgenciaCfgMap } from "../helpers";
+import { avisar, confirmar } from "../../shared/dialogos"; // Q22
 
 export default function ModalCarregarTemplate({
   qtdItensExistentes, onCancelar, onConfirmar, s, C,
@@ -110,7 +111,7 @@ export default function ModalCarregarTemplate({
       });
       setItensSelecionados(mapa);
     } catch (e) {
-      alert("Erro ao carregar itens do modelo: " + (e.message || "erro"));
+      avisar("Erro ao carregar itens do modelo: " + (e.message || "erro"));
     } finally {
       setCarregandoItens(false);
     }

@@ -7,6 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import apiService from '../../services/apiService';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export function CotacaoAutomaticaView({
   cotacao,
@@ -27,7 +28,7 @@ export function CotacaoAutomaticaView({
   }, {});
 
   async function handleRemoverItem(itemId) {
-    if (!window.confirm('Remover este item da cotação?')) return;
+    if (!(await confirmar('Remover este item da cotação?'))) return;
 
     setCarregando(true);
     try {

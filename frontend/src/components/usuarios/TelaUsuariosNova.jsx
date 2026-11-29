@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import './phone-input.css';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaUsuariosNova({ useUsuarios, C, s }) {
   const token = localStorage.getItem('access_token');
@@ -36,11 +37,11 @@ export default function TelaUsuariosNova({ useUsuarios, C, s }) {
   // Handlers
   const handleSubmit = async () => {
     if (!form.nome || !form.email) {
-      alert('Nome e e-mail são obrigatórios');
+      avisar('Nome e e-mail são obrigatórios');
       return;
     }
     if (modal === 'novo' && !form.senha) {
-      alert('Senha é obrigatória para novo usuário');
+      avisar('Senha é obrigatória para novo usuário');
       return;
     }
 
@@ -61,9 +62,9 @@ export default function TelaUsuariosNova({ useUsuarios, C, s }) {
       }
       setModal(null);
       setForm({ nome: '', email: '', telefone: '', senha: '', perfis: ['comprador'], ativo: true });
-      alert(modal === 'novo' ? 'Usuário criado!' : 'Usuário atualizado!');
+      avisar(modal === 'novo' ? 'Usuário criado!' : 'Usuário atualizado!');
     } catch (e) {
-      alert('Erro: ' + e.message);
+      avisar('Erro: ' + e.message);
     } finally {
       setProcessando(false);
     }
@@ -71,7 +72,7 @@ export default function TelaUsuariosNova({ useUsuarios, C, s }) {
 
   const handleToggleAtivo = async (usuario) => {
     if (usuario.id === JSON.parse(localStorage.getItem('usuario'))?.id) {
-      alert('Você não pode desativar sua própria conta');
+      avisar('Você não pode desativar sua própria conta');
       return;
     }
     try {
@@ -81,16 +82,16 @@ export default function TelaUsuariosNova({ useUsuarios, C, s }) {
         await ativar(usuario.id);
       }
     } catch (e) {
-      alert('Erro: ' + e.message);
+      avisar('Erro: ' + e.message);
     }
   };
 
   const handleDeletar = async (id) => {
-    if (!window.confirm('Tem certeza? Esta ação não pode ser desfeita.')) return;
+    if (!(await confirmar('Tem certeza? Esta ação não pode ser desfeita.'))) return;
     try {
       await deletar(id);
     } catch (e) {
-      alert('Erro: ' + e.message);
+      avisar('Erro: ' + e.message);
     }
   };
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { cotacoesService } from "../../services/cotacoesService";
 import apiService from "../../services/apiService";
 import ModalJustificativaCnpj from "../compliance/ModalJustificativaCnpj"; // 14e
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 // ─────────────────────────────────────────────────────────────────────────
 // calcularMinimoFornecedores — set cover mínimo via DP com bitmask.
@@ -190,7 +191,7 @@ export default function TelaMonitorarRespostas({
       setJustificativas({});
     } catch (err) {
       console.error('❌ Erro:', err);
-      alert('Erro ao carregar: ' + err.message);
+      avisar('Erro ao carregar: ' + err.message);
     } finally {
       setLoading(false);
     }
@@ -310,7 +311,7 @@ export default function TelaMonitorarRespostas({
 
   async function handleCancelarCotacao() {
     if (!motivoCancelamentoCotacao.trim()) {
-      alert('Informe o motivo do cancelamento.');
+      avisar('Informe o motivo do cancelamento.');
       return;
     }
     setCancelandoCotacao(true);
@@ -325,7 +326,7 @@ export default function TelaMonitorarRespostas({
       // Volta pra lista — a cotação cancelada sai do monitor
       onVoltar();
     } catch (e) {
-      alert('Erro ao cancelar cotação: ' + e.message);
+      avisar('Erro ao cancelar cotação: ' + e.message);
     } finally {
       setCancelandoCotacao(false);
     }
@@ -340,7 +341,7 @@ export default function TelaMonitorarRespostas({
     // Motivo obrigatório pra remover/mover (destrutivo), opcional pra
     // restaurar (corretivo).
     if (!ehRestaurar && !motivoCancelamento.trim()) {
-      alert('Informe o motivo.');
+      avisar('Informe o motivo.');
       return;
     }
 
@@ -372,7 +373,7 @@ export default function TelaMonitorarRespostas({
       setMotivoCancelamento('');
       await carregarDados();
     } catch (e) {
-      alert('Erro: ' + e.message);
+      avisar('Erro: ' + e.message);
     } finally {
       setCancelandoItem(false);
     }
@@ -415,11 +416,11 @@ export default function TelaMonitorarRespostas({
 
   async function confirmarAdicionarFornecedores() {
     if (selecionadosAdd.length === 0) {
-      alert("Selecione ao menos 1 fornecedor.");
+      avisar("Selecione ao menos 1 fornecedor.");
       return;
     }
     if (itensSelecionados.length === 0) {
-      alert("Selecione ao menos 1 item para o fornecedor cotar.");
+      avisar("Selecione ao menos 1 item para o fornecedor cotar.");
       return;
     }
     setAdicionando(true);
@@ -429,9 +430,9 @@ export default function TelaMonitorarRespostas({
       );
       setModalAddForn(false);
       await carregarDados();
-      alert(`✅ ${selecionadosAdd.length - (resAdd?.bloqueados_cnpj?.length || 0)} fornecedor(es) adicionado(s) para ${itensSelecionados.length} item(ns).${resAdd?.bloqueados_cnpj?.length ? `\n🛡 Não adicionado(s) — CNPJ irregular na Receita: ${resAdd.bloqueados_cnpj.map(b => `${b.nome} (${b.situacao})`).join(', ')}` : ''}`);
+      avisar(`✅ ${selecionadosAdd.length - (resAdd?.bloqueados_cnpj?.length || 0)} fornecedor(es) adicionado(s) para ${itensSelecionados.length} item(ns).${resAdd?.bloqueados_cnpj?.length ? `\n🛡 Não adicionado(s) — CNPJ irregular na Receita: ${resAdd.bloqueados_cnpj.map(b => `${b.nome} (${b.situacao})`).join(', ')}` : ''}`);
     } catch (e) {
-      alert("Erro ao adicionar: " + e.message);
+      avisar("Erro ao adicionar: " + e.message);
     } finally {
       setAdicionando(false);
     }
@@ -440,15 +441,15 @@ export default function TelaMonitorarRespostas({
   // Handler novo: emite 1 OC por fornecedor via endpoint /emitir-ocs
   async function handleEmitirOCs() {
     if (!todosItensComSelecao) {
-      alert('Selecione um fornecedor para cada item antes de emitir.');
+      avisar('Selecione um fornecedor para cada item antes de emitir.');
       return;
     }
     if (faltaJustificativa) {
-      alert('Preencha a justificativa nos itens onde você escolheu um fornecedor diferente do sugerido.');
+      avisar('Preencha a justificativa nos itens onde você escolheu um fornecedor diferente do sugerido.');
       return;
     }
 
-    if (!window.confirm(`Emitir ${fornecedoresUnicos.length} OC(s)?`)) return;
+    if (!(await confirmar(`Emitir ${fornecedoresUnicos.length} OC(s)?`))) return;
 
     setAtualizando(true);
     try {
@@ -466,12 +467,12 @@ export default function TelaMonitorarRespostas({
       });
 
       const resultado = await cotacoesService.emitirOCs(token, cotacaoId, selecoes);
-      alert(`✅ ${resultado.total} OC(s) emitida(s): ${resultado.ocs.map(o => o.numero).join(', ')}`);
+      avisar(`✅ ${resultado.total} OC(s) emitida(s): ${resultado.ocs.map(o => o.numero).join(', ')}`);
       onVoltar();
     } catch (err) {
       // 14e: fornecedor com CNPJ irregular → pede a justificativa (modal) e tenta de novo
       if (err.body?.codigo === 'cnpj_irregular' || err.body?.codigo === 'nc_aberta') { setTravaCnpj({ ...err.body, selecoes: dados.itens.map(item => ({ cotacao_item_id: item.id, fornecedor_id: selecoesPorItem[item.id], justificativa: justificativas[item.id]?.trim() || null, sugerido_fornecedor_id: sugeridosPorItem[item.id]?.fornecedor_id || null, valor_sugerido: sugeridosPorItem[item.id]?.total != null ? parseFloat(sugeridosPorItem[item.id].total) : null })) }); return; }
-      alert('Erro ao emitir OCs: ' + err.message);
+      avisar('Erro ao emitir OCs: ' + err.message);
     } finally {
       setAtualizando(false);
     }
@@ -481,11 +482,11 @@ export default function TelaMonitorarRespostas({
     const modoPorItem = itensEdicao.length > 0;
 
     if (!formEdicao.prazo) {
-      alert('Preencha o prazo');
+      avisar('Preencha o prazo');
       return;
     }
     if (!modoPorItem && !formEdicao.valor) {
-      alert('Preencha valor e prazo');
+      avisar('Preencha valor e prazo');
       return;
     }
 
@@ -536,7 +537,7 @@ export default function TelaMonitorarRespostas({
       await carregarDados();
     } catch (err) {
       console.error('❌ Erro:', err);
-      alert('Erro ao salvar: ' + err.message);
+      avisar('Erro ao salvar: ' + err.message);
     } finally {
       setAtualizando(false);
     }
@@ -960,10 +961,10 @@ export default function TelaMonitorarRespostas({
           valor_renegociado: forn.valor_renegociado
         }
       );
-      alert('✅ Valor renegociado salvo!');
+      avisar('✅ Valor renegociado salvo!');
       await carregarDados();
     } catch (err) {
-      alert('Erro ao salvar: ' + err.message);
+      avisar('Erro ao salvar: ' + err.message);
     }
   };
 
@@ -1162,7 +1163,7 @@ export default function TelaMonitorarRespostas({
 
   async function revalidarFornecedor(forn) {
     if (!comoConfirmou) {
-      alert('Informe como confirmou.');
+      avisar('Informe como confirmou.');
       return;
     }
     setRevalidando(true);
@@ -1176,7 +1177,7 @@ export default function TelaMonitorarRespostas({
       setObsRevalidar('');
       await carregarDados();
     } catch (e) {
-      alert('Erro ao revalidar: ' + e.message);
+      avisar('Erro ao revalidar: ' + e.message);
     } finally {
       setRevalidando(false);
     }
@@ -1338,11 +1339,11 @@ export default function TelaMonitorarRespostas({
             const ehNC = travaCnpj.codigo === 'nc_aberta'; // Q4: CNPJ já liberado fica registrado; agora vai a ciência da NC
             const resultado = await cotacoesService.emitirOCs(token, cotacaoId, travaCnpj.selecoes, ehNC ? null : liberacoes, ehNC ? liberacoes : null);
             setTravaCnpj(null);
-            alert(`✅ ${resultado.total} OC(s) emitida(s): ${resultado.ocs.map(o => o.numero).join(', ')} — justificativa registrada.`);
+            avisar(`✅ ${resultado.total} OC(s) emitida(s): ${resultado.ocs.map(o => o.numero).join(', ')} — justificativa registrada.`);
             onVoltar();
           } catch (err) {
             if (err.body?.codigo === 'cnpj_irregular' || err.body?.codigo === 'nc_aberta') setTravaCnpj({ ...err.body, selecoes: travaCnpj.selecoes });
-            else { setTravaCnpj(null); alert('Erro ao emitir OCs: ' + err.message); }
+            else { setTravaCnpj(null); avisar('Erro ao emitir OCs: ' + err.message); }
           } finally { setAtualizando(false); }
         }} />}
       {/* HEADER */}
@@ -2342,9 +2343,9 @@ export default function TelaMonitorarRespostas({
                               await cotacoesService.reenviarEmailFornecedor(
                                 token, cotacaoId, forn.fornecedor_id
                               );
-                              alert(`✅ Email reenviado para ${forn.fornecedor_email}`);
+                              avisar(`✅ Email reenviado para ${forn.fornecedor_email}`);
                             } catch (err) {
-                              alert("Erro ao reenviar: " + err.message);
+                              avisar("Erro ao reenviar: " + err.message);
                             }
                           }}
                           title="Reenviar email de cotação"
@@ -2370,7 +2371,7 @@ export default function TelaMonitorarRespostas({
                           // .../null e vazava dados de outro fornecedor
                           // (PostgREST interpreta 'null' como IS NULL).
                           if (!forn.token_acesso) {
-                            alert(
+                            avisar(
                               "⚠️ Este fornecedor ainda não tem link gerado.\n\n" +
                               "Isso acontece quando a cotação foi criada antes " +
                               "desta correção. Envie a cotação (botão 'Enviar') " +
@@ -2381,7 +2382,7 @@ export default function TelaMonitorarRespostas({
                           }
                           const url = `${window.location.origin}/#/portal/cotacao/${cotacaoId}/${forn.token_acesso}`;
                           navigator.clipboard.writeText(url)
-                            .then(() => alert(`✅ Link copiado:\n${url}\n\nCole no WhatsApp/email do fornecedor.`))
+                            .then(() => avisar(`✅ Link copiado:\n${url}\n\nCole no WhatsApp/email do fornecedor.`))
                             .catch(() => {
                               prompt("Copie o link abaixo:", url);
                             });

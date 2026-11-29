@@ -74,6 +74,7 @@ import {
   useRelatorio,
   useEmail,
 } from './hooks';
+import { avisar, confirmar } from "./components/shared/dialogos"; // Q22
 
 let cotacaoCounter = 9;
 const gerarCOT = () => { cotacaoCounter++; return `COT-${new Date().getFullYear()}-${String(cotacaoCounter).padStart(4,"0")}`; };
@@ -1123,7 +1124,7 @@ function TelaFornecedores({ fornecedores, setFornecedores }) {
   };
 
   const abrirNovo = () => { setForm(formVazio()); setModal("novo"); };
-  const excluir = id => { if(confirm("Excluir fornecedor?")) setFornecedores(prev=>prev.filter(f=>f.id!==id)); };
+  const excluir = async id => { if((await confirmar("Excluir fornecedor?"))) setFornecedores(prev=>prev.filter(f=>f.id!==id)); };
 
   const toggleCat = (cat) => setForm(f=>({...f, categoriasSel: f.categoriasSel.includes(cat) ? f.categoriasSel.filter(c=>c!==cat) : [...f.categoriasSel, cat]}));
   const toggleGrupo = (grupo, items) => {
@@ -1844,7 +1845,7 @@ Departamento de Compras`}
           </pre>
           <div style={{display:"flex",gap:10,justifyContent:"flex-end",marginTop:14}}>
             <button onClick={()=>setModalEmail(null)} style={{...s.btn(false),padding:"8px 18px"}}>Fechar</button>
-            <button onClick={()=>{alert("E-mail reenviado!");setModalEmail(null);}} style={{background:"#2a1f0a",border:`1px solid ${C.warn}`,borderRadius:7,padding:"8px 18px",color:C.warn,fontSize:13,cursor:"pointer",fontFamily:"inherit"}}>↺ Reenviar</button>
+            <button onClick={()=>{avisar("E-mail reenviado!");setModalEmail(null);}} style={{background:"#2a1f0a",border:`1px solid ${C.warn}`,borderRadius:7,padding:"8px 18px",color:C.warn,fontSize:13,cursor:"pointer",fontFamily:"inherit"}}>↺ Reenviar</button>
           </div>
         </Modal>
       )}
@@ -2228,8 +2229,8 @@ function TelaPlanoAcao({ tarefas, setTarefas, onVoltar }) {
     setModalTarefa(null);
   };
 
-  const excluirTarefa = (id) => {
-    if (confirm("Excluir esta tarefa?")) setTarefas(prev => prev.filter(t => t.id !== id));
+  const excluirTarefa = async (id) => {
+    if ((await confirmar("Excluir esta tarefa?"))) setTarefas(prev => prev.filter(t => t.id !== id));
   };
 
   const adicionarComentario = (tarefaId) => {

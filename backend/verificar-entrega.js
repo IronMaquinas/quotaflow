@@ -58,18 +58,18 @@ const ESPERADO = {
   'services/atuacao.js': '8509ac0206906a7f93384350e77132bf',
   'front:SeletorAtuacao.jsx': '17afaaf69d6e4cf0c105490267d188a7',
   'front:TelaMeusDadosFornecedor.jsx': '1e8cc8a63de4debf1530042e511732f9', // etapa 14e
-  'front:TelaFornecedoresNova.jsx': '28396f3bc910190ecc80873b54edc47d', // etapa 10c
+  'front:TelaFornecedoresNova.jsx': 'ba93d4b71889bca6b49ac2dfae7b0694', // etapa Q22
   'front:TelaCanalSpot.jsx': 'fce8753af5d9878476cb9dfaf54efec9', // etapa 18ze
   'front:TelaFornecedorSpot.jsx': '30f4ceb3cac74e9f05a7b68f561a77c4', // etapa 18o
   'front:TelaFornecedor.jsx': 'aad0c16df9e56fcf0b2ee29df7058e46', // etapa 18n
   'front:TelaPainelFornecedor.jsx': 'e9742a3e808ba27df5d5f29a393b8da6', // etapa 10c
   'front:TelaAceitarConvite.jsx': '8aefac39a8a1f4f94c17d2d26f8d53c0', // etapa 11a.3
-  'front:main.jsx': '2b0307ef8f0984c9aed57c7b6ecf3abe', // etapa N1
-  'front:TelaConfiguracoes.jsx': '98298b07dd8cbde9f563a20921d25ae7', // etapa B2.0
+  'front:main.jsx': '4de1eef9661494be374f812a1c363ead', // etapa Q22
+  'front:TelaConfiguracoes.jsx': '11c5ec872bedfc93be4af057e7c8d417', // etapa Q22
   'services/acessoSpot.js': '6ecce4d16d6b123c6ce93c1223b32f01', // etapa 10c (novo)
   'services/receitaCnpj.js': 'b0e2a678127403d5608723c21ec61b78', // etapa 14d.5
   'services/cadastroPublico.js': '40081a8bde7b63e90c9c5e2a00a1642f', // etapa Q15
-  'front:App.jsx': 'd4d0e46341e3fda16df23e5d72ba76cb', // etapa T1
+  'front:App.jsx': 'e75be13dbc1e0c27b443b69ee33d271d', // etapa Q22
   'front:TelaLogin.jsx': '742946c163f48c3a80f798f6077678c2', // etapa 18g.6
   'front:TelaSignup.jsx': '345dceefb937b38e74cfef44cfc33ef3', // etapa 11a.3
   'front:AvisoPlanoTenant.jsx': '2a75bbac9eaae456cc5d1b81d1dfbff8', // etapa 18v
@@ -84,7 +84,7 @@ const ESPERADO = {
   'routes/manutencao.js': '53f4ff85a4226a62dd63155f2f3967ad', // etapa Q7
   'services/calendarioManutencao.js': 'bbcf04d1bb3b18b8776579d3180274e6', // etapa 12b.2
   'front:TelaCalendarioManutencao.jsx': 'e52bdb86b131c11195ba0c86f64fccda', // etapa 18zq
-  'front:TelaOrdemServico.jsx': 'df80c9f9787e8f542e9558aa1b53da8b', // etapa 14a
+  'front:TelaOrdemServico.jsx': 'b9d3b5f7dbe52e380042cff3c0cba1d0', // etapa Q22
   'services/planosManutencao.js': 'bf1081efce0804ce0299d5c65a2051f0', // etapa Q7
   'front:TelaPlanosManutencao.jsx': '1f69b8547fd9f56e8bef75769d1ace08', // etapa Q7
   'front:ModalTransferirOS.jsx': '0edc0982e10f8c73b5d54b2a3ff212e9', // etapa B1.15
@@ -195,14 +195,14 @@ const ESPERADO = {
   'services/monitorCnpj.js': 'ab130da71f1eae5ec0959cd2fd079d59', // etapa 14e.1
   'routes/monitorCnpj.js': '44a9c0605a68a8873468496ac652cd02', // etapa 14e (novo)
   'front:cotacoesService.js': 'fe3b7b04501aa8ca57855aae69719603', // etapa Q4
-  'front:TelaMonitorarRespostas.jsx': '43d55468b6be984aed97e6d52e25bec3', // etapa Q4
-  'front:TelaCotacoesNovaComAbas.jsx': '0543cca4ad8d25e86c769edc0c669416', // etapa Q13
-  'front:TelaRecebimento.jsx': 'bdb832bfd7cd82cca3d00b244e63d463', // etapa Q2
+  'front:TelaMonitorarRespostas.jsx': '5d3a2c665c60d3bc8d2460a855dbc8d4', // etapa Q22
+  'front:TelaCotacoesNovaComAbas.jsx': '70fed83bd868ebe9242529ae5941078a', // etapa Q22
+  'front:TelaRecebimento.jsx': '88e3f1763857df9bbc1e291299bde196', // etapa Q22
   'front:CnpjsPlataforma.jsx': '0663f0bd670edb45ff9ae8d2c2ef6a09', // etapa 14e.1
   'front:ModalJustificativaCnpj.jsx': '27b4832db21e9cfb4ee52fc75cb04600', // etapa Q4
   'front:TelaMonitorCnpj.jsx': '7d9525d956277c38774adf199a1cf76e', // etapa 14e.2
   'front:TelaOrdensVenda.jsx': '512bd9c7e27264a99854cf22925fdbc1', // etapa Q7b
-  'front:TelaUsuariosNova.jsx': 'e2c90087b8c7bed508de2fe05a636789', // etapa 18g.1
+  'front:TelaUsuariosNova.jsx': '16af99a543f17af606a19087a2f81297', // etapa Q22
   'migrations/051_comercial_bid.sql': '65c3c268119eadac6a0ecda34b72197c', // etapa 15a (novo)
   'routes/comercial.js': 'a98f3431775c6bf9c88a1c8ed701fe1e', // etapa 18b.6
   'services/bids.js': 'edb8d962c560305d4b5e50b15e937802', // etapa 18b.9
@@ -249,7 +249,7 @@ const ESPERADO = {
   'front:ConcluirTarefa.jsx': 'de3f60dc997a047cc1a29cd2a20ac92d', // etapa 18b.3 (novo)
   'front:DetalheExecutivo.jsx': '7fe748dd4a963a04f71d264bb189318f', // etapa 18b.9 (novo)
   'front:marcaFoto.js': '61fc663e418ff25ac21fd67a04915f5f', // etapa 18c.3
-  'front:ModalNovaNC.jsx': 'b1b96dba2de0d79df55ce6ec372b1772', // etapa Q2
+  'front:ModalNovaNC.jsx': '2d3779f42b8f65f5213cf74d72231d80', // etapa Q22
   'front:ModalDetalheNC.jsx': '0b9e32b02552d7e5353644859e3a5ddb', // etapa Q4
   'front:ModalNaoConformidade.jsx': '46eb86deecf378b2390b9812aa90367f', // etapa 18ze
   'front:FiltroPeriodo.jsx': '06b873f17ff380024b38e507bdca6724', // etapa 18c.4 (novo)
@@ -337,7 +337,7 @@ const ESPERADO = {
   'services/NfeXmlParser.js': 'b3fe06994341a9d8593ff6c53d7d512f', // etapa 18zd
   'front:ConfirmarExclusao.jsx': '5dc91681d6fcb9724a17f1c75170c31b', // etapa 18ze
   'front:ImagemZoom.jsx': '0a87d5d9acc85d2193cc347bf9798c8a', // etapa 18zf
-  'front:ModalDetalheNCFornecedor.jsx': '55abb21fa95396222386ade553cc9b5c', // etapa 18ze
+  'front:ModalDetalheNCFornecedor.jsx': '7c2dd5ad3fa85226ba645a563c1da15d', // etapa Q22
   'services/cobrancaLocacao.js': 'f9b61394bec8321dbadbaa4e8b1c5489', // etapa 18zf.4
   'front:AvisoHorimetro.jsx': '537ba74fda9abd531c9977de6f1f9284', // etapa 18zg
   'migrations/088_checklist_medicao_contratual.sql': 'ffb81733f60648c397b903b882057c1a', // etapa 18zg (novo)
@@ -420,7 +420,7 @@ const ESPERADO = {
   'front:TiposEquipamento.jsx': '7d9c7a82a2eedfb2b4440bf94cf3a581', // etapa B2.0 (novo)
   'front:useTiposEquipamento.jsx': 'cb90e10e05e052c614c5454b7695264c', // etapa B2.0 (novo)
   'front:BetaPendentes.jsx': 'a3a9be9eed90e6a92ac4fc8d13396edd', // etapa B2.2
-  'front:TelaEquipamentos.jsx': '9ae0de5715f8d3099c29b6979863faef', // etapa B2.0
+  'front:TelaEquipamentos.jsx': '24b368e15a1d78bea41d334e9f292c90', // etapa Q22
   'services/betaAcoes.js': '30bea6195d90e4ad6efbe823ba572a7e', // etapa B5.1
   'services/betaVoz.js': '400436f1c9579c2deafa020cab0044b8', // etapa B5.3
   'front:vozBeta.js': '4589f325a39cc608216bf9cc1e26bdb2', // etapa B5.3
@@ -508,11 +508,11 @@ const ESPERADO = {
   'services/comprasHistorico.js': '4ae42f8bcb651a68d604318c471eaab9', // etapa Q8
   'services/lembreteRM.js': '62a32ce4672ecf5f3b6bc497cb67c35b', // etapa Q7 (novo)
   'migrations/133_lead_time_compras.sql': '1cd71a9eb422e51022f6f5ef20ba94bb', // etapa Q7 (novo)
-  'front:TelaCatalogo.jsx': 'a25b91f68ea70f417e88e8651d5124fd', // etapa Q7b
+  'front:TelaCatalogo.jsx': '29aa1541e76c10fa0b4d583aeebad023', // etapa Q22
   'front:PainelComprasItem.jsx': '197f7426b8b11ad0db34022bfa45dd0a', // etapa Q8
   'services/ajusteEstoque.js': '1d53bfc628296a2f0f564e12826dab49', // etapa Q7b (novo)
   'migrations/134_cancelar_oc.sql': '7a6aa0f4fc570f05bdcc33bac553f4eb', // etapa Q7b (novo)
-  'front:TelaEstoqueConsumiveis.jsx': '7e65faeabed44b7d3b915bab94d736c5', // etapa Q7b
+  'front:TelaEstoqueConsumiveis.jsx': 'ef52c84961632470cea34d286615b0fb', // etapa Q22
   'migrations/135_compras_historico_media.sql': 'aad0fd04a6d20d454b99270b42f08832', // etapa Q8 (novo)
   'routes/portalFornecedor.js': 'd298d41b7c0c5375a6b53ea4b5ae798f', // etapa Q12
   'routes/fornecedorProdutos.js': '539d05bdcbffd9626e086c7306fed8f6', // etapa Q14
@@ -521,19 +521,54 @@ const ESPERADO = {
   'migrations/136_item_mestre.sql': '6b50cbf4a277b37d4b301ce6286b552a', // etapa Q13 (novo)
   'front:ItensMestre.jsx': '7af39e5e83efc81866ac3a90188f3a71', // etapa Q14
   'migrations/137_conferencia_catalogo.sql': 'eb7e3ce0fa6d10465f4b855fd4ebb82c', // etapa Q14 (novo)
-  'front:TelaCatalogoFornecedor.jsx': '036abb56259015afe9912cc256d7f026', // etapa Q14
+  'front:TelaCatalogoFornecedor.jsx': '21278754c40fea4b4b03e3b570a80b4b', // etapa Q22
   'front:ConferenciaUpload.jsx': '1546117799e172e59131a2a1611eab9c', // etapa Q14 (novo)
   'migrations/138_inadimplencia_30_dias.sql': '9d76425fc345f5176a3304c36a34dfb1', // etapa Q16 (novo)
   'services/rotinaTenants.js': '799e073733e65da47f16ca4088d3cba9', // etapa Q17 (novo)
+  'front:TelaGerenciarFornecedores.jsx': '4b105a0b60e336bf8e3b767b7a2a6120', // etapa Q22
+  'front:TelaChamadosNova.jsx': '3cb30b9880642f24388a4ae73b72f50c', // etapa Q22
+  'front:CotacaoAutomaticaView.jsx': 'f2594c778d337eefd4944de66c5d236c', // etapa Q22
+  'front:TelaCotacoesNova.jsx': '9a2819bdfbd9f5b30f6c970decab107a', // etapa Q22
+  'front:TelaAprovacaoRetirada.jsx': 'd77056d39ff17e62ce82e27fa836f567', // etapa Q22
+  'front:ModalCarregarTemplate.jsx': 'aebe0cac374a3f6393246687fe383a42', // etapa Q22
+  'front:TelaFinanceiroNova.jsx': '55322189b3b054dadfd6ae2ec1617cd6', // etapa Q22
+  'front:TelaGestaoCotacoesFornecedor.jsx': '7dce6d62a4933533d969cf4b6471fc0e', // etapa Q22
+  'front:TelaMeusPedidosFornecedor.jsx': 'ee3eb59d6b975ae09287d6c361797615', // etapa Q22
+  'front:TelaNaoConformidadesFornecedor.jsx': '291c16688d6fc55aedfa61b3acd246fa', // etapa Q22
+  'front:ModalGerarPdfNC.jsx': 'bb9819dc796624197ea833104cc0337b', // etapa Q22
+  'front:FormularioRespostaCotacao.jsx': 'bfe2aa0575e267ed6089353e4aa08746', // etapa Q22
+  'front:dialogos.jsx': '845c9858421f195cb951c86d9e61dc94', // etapa Q22 (novo)
 };
 
-// Antes de copiar a etapa Q21 — base: Q20 (e706c29)
+// Antes de copiar a etapa Q22 — base: Q21 (933b2f7)
 const ANTES = {
-  'server.js': '7a052e7e7972b884ced664fc8a2bc9d1',
-  'routes/bidLink.js': 'e566a5246b48e24430a997fda8d32e27',
-  'routes/atLink.js': '5a4b15c9d8a1208ebc0e704d54d4857a',
-  'routes/npsLink.js': 'a80748b5770cad152000f0d6099e839b',
-  'services/provaOnline.js': 'c69bf55c1438261660eb3cc70b4ccffc',
+  'front:App.jsx': 'd4d0e46341e3fda16df23e5d72ba76cb',
+  'front:TelaCatalogo.jsx': 'a25b91f68ea70f417e88e8651d5124fd',
+  'front:TelaGerenciarFornecedores.jsx': 'eca073c2e7bc4593f3c64447a7adfadb',
+  'front:TelaChamadosNova.jsx': 'e19c92ae27db35271519e11acc8aa806',
+  'front:TelaConfiguracoes.jsx': '98298b07dd8cbde9f563a20921d25ae7',
+  'front:CotacaoAutomaticaView.jsx': '72cb855f7be44597743337e1c33fe79b',
+  'front:TelaCotacoesNova.jsx': '9f3714d805e320f00a0959835ceb4117',
+  'front:TelaCotacoesNovaComAbas.jsx': '0543cca4ad8d25e86c769edc0c669416',
+  'front:TelaMonitorarRespostas.jsx': '43d55468b6be984aed97e6d52e25bec3',
+  'front:TelaEquipamentos.jsx': '9ae0de5715f8d3099c29b6979863faef',
+  'front:TelaAprovacaoRetirada.jsx': '6a22ff624b70feb07cc9eb0a90ca9a18',
+  'front:TelaEstoqueConsumiveis.jsx': '7e65faeabed44b7d3b915bab94d736c5',
+  'front:TelaOrdemServico.jsx': 'df80c9f9787e8f542e9558aa1b53da8b',
+  'front:TelaRecebimento.jsx': 'bdb832bfd7cd82cca3d00b244e63d463',
+  'front:ModalCarregarTemplate.jsx': '8349f37d101ca14c9417d45f1b5cc71a',
+  'front:TelaFinanceiroNova.jsx': '061f99de0c4fc44278d2fcd0435c770e',
+  'front:ModalDetalheNCFornecedor.jsx': '55abb21fa95396222386ade553cc9b5c',
+  'front:TelaFornecedoresNova.jsx': '28396f3bc910190ecc80873b54edc47d',
+  'front:TelaGestaoCotacoesFornecedor.jsx': 'e68e1340a6be33bea553a37cb4ab61f1',
+  'front:TelaMeusPedidosFornecedor.jsx': '21b6594851cd4f08b926e65b48dbc8da',
+  'front:TelaNaoConformidadesFornecedor.jsx': '875b7f78daf3eeb36590aaa436be53c8',
+  'front:ModalGerarPdfNC.jsx': '69012510d66a9d6a9672f61aab8926df',
+  'front:ModalNovaNC.jsx': 'b1b96dba2de0d79df55ce6ec372b1772',
+  'front:FormularioRespostaCotacao.jsx': '239f7dbfc6ae3dc083be3a61d40d0c4b',
+  'front:TelaCatalogoFornecedor.jsx': '036abb56259015afe9912cc256d7f026',
+  'front:TelaUsuariosNova.jsx': 'e2c90087b8c7bed508de2fe05a636789',
+  'front:main.jsx': '2b0307ef8f0984c9aed57c7b6ecf3abe',
 };
 
 const RAIZ = process.cwd();
@@ -571,7 +606,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q21)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q22)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);
@@ -625,7 +660,7 @@ if (!modoAntes) {
       const rastreado = execFileSync('git', ['ls-files', n], { cwd: RAIZ, stdio: 'pipe' }).toString().trim();
       if (!rastreado) console.log(`\n⚠️  ${n} ainda não está no git (git add ${n})`);
     }
-    for (const nome of ['SeletorAtuacao.jsx', 'ConferenciaUpload.jsx', 'ItensMestre.jsx', 'PainelComprasItem.jsx', 'TelaTurismo.jsx', 'MapaPoltronas.jsx', 'listaPassageiros.js', 'vocabInspecao.js', 'BotaoRelatorio.jsx', 'relatorioFotoCartao.js', 'Reparos.jsx', 'Defeitos.jsx', 'VisualizadorFoto.jsx', 'MapaFotos.jsx', 'TelaFotoCartao.jsx', 'CameraCartao.jsx', 'cartaoFoto.js', 'filaFotosCartao.js', 'TelaAnaliseCritica.jsx', 'FichaAnaliseCritica.jsx', 'isoRequisitos.jsx', 'MatrizIso.jsx', 'PendenciasAuditoria.jsx', 'BuscaAuditoria.jsx', 'FichaAuditoria.jsx', 'TelaAuditorias.jsx', 'ModelosNps.jsx', 'TelaNpsPublica.jsx', 'TelaNps.jsx', 'TelaSuprimentos.jsx', 'ModoConversa.jsx', 'CustoIa.jsx', 'vozBeta.js', 'TiposEquipamento.jsx', 'useTiposEquipamento.jsx', 'BetaPendentes.jsx', 'FichaFerias.jsx', 'ausencias.jsx', 'BotoesContato.jsx', 'FichaContato.jsx', 'FichaFeriasFaltas.jsx', 'TelaFerias.jsx', 'Beta.jsx', 'PlanoAcaoMeta.jsx', 'FichaMeta.jsx', 'PainelAnualMetas.jsx', 'TelaMetas.jsx', 'SalaControle.jsx', 'PainelValorGerado.jsx', 'AgingDocumentos.jsx', 'RegistrarLeitura.jsx', 'DocArquivo.jsx', 'CorpoDocGestao.jsx', 'paginasArquivo.js', 'CampoFuncionario.jsx', 'TelaAceitarConvite.jsx', 'TelaPainelFornecedor.jsx', 'AvisoPlanoTenant.jsx', 'CampoTelefone.jsx', 'TelaConfirmarEmail.jsx', 'ConsolePlataforma.jsx', 'TelaCalendarioManutencao.jsx', 'TelaPlanosManutencao.jsx', 'ModalTransferirOS.jsx', 'TelaPessoas.jsx', 'BibliotecaTreinamentos.jsx', 'EditorConteudoTreinamento.jsx', 'AreaTreinamentoColaborador.jsx', 'TelaMeusTreinamentos.jsx', 'AcessoColaborador.jsx', 'TextoAula.jsx', 'TelaProvaPublica.jsx', 'gerarCertificado.js', 'FichaCompetencias.jsx', 'EditorCompetencias.jsx', 'PainelDossie.jsx', 'gerarDossie.js', 'TelaMultas.jsx', 'gerarTermoDesconto.js', 'TelaDisciplinar.jsx', 'gerarMedidaDisciplinar.js', 'TelaAutuacoes.jsx', 'TelaInspecoes.jsx', 'ExecutarInspecao.jsx', 'EditorModeloInspecao.jsx', 'Esquemas.jsx', 'BibliotecaInspecoes.jsx', 'filaInspecoes.js', 'gerarRelatorioInspecao.js', 'TelaInspecaoPublica.jsx', 'RotinasLocacao.jsx', 'gerarRelatorioCumprimento.js', 'TelaContratos.jsx', 'TelaLocatario.jsx', 'Clientes.jsx', 'LogoEmpresa.jsx', 'logoEmpresa.js', 'comprimirImagem.js', 'ModelosContrato.jsx', 'gerarContrato.js', 'BibliotecaContratos.jsx', 'CampoMoeda.jsx', 'DadosEmpresa.jsx', 'CompletarPerfil.jsx', 'CnpjsPlataforma.jsx', 'ModalJustificativaCnpj.jsx', 'TelaMonitorCnpj.jsx', 'FichaBid.jsx', 'ModelosBid.jsx', 'TelaComercial.jsx', 'gerarBid.js', 'TelaBidPublica.jsx', 'EnviarBid.jsx', 'FichaPedido.jsx', 'gerarAT.js', 'TelaProgramacao.jsx', 'FichaAT.jsx', 'MesaProgramacao.jsx', 'EditorAT.jsx', 'VerArquivo.jsx', 'TelaATPublica.jsx', 'EditorFluxo.jsx', 'TelaMinhasViagens.jsx', 'CalendarioComercial.jsx', 'PainelProspeccao.jsx', 'ConcluirTarefa.jsx', 'DetalheExecutivo.jsx', 'marcaFoto.js', 'FiltroPeriodo.jsx', 'MedicaoModal.jsx', 'gerarMedicao.js', 'AbaMedicoes.jsx', 'gerarRelatorioViagem.js', 'DiasFrota.jsx', 'PainelUtilizacao.jsx', 'gerarRelatorioUtilizacao.js', 'ChecklistFiscal.jsx', 'ConfigFiscal.jsx', 'lerXmlFiscal.js', 'CampoPessoa.jsx', 'gerarRelatorioTarefas.js', 'AcaoDocFiscal.jsx', 'RegistrarOcorrencia.jsx', 'PainelOcorrencias.jsx', 'gerarDossieOcorrencia.js', 'areaRestrita.js', 'ConfigOcorrencias.jsx', 'IndicadoresOcorrencias.jsx', 'gerarRelatorioOcorrencias.js', 'BemVindo.jsx', 'MeuPlano.jsx', 'ModulosPlataforma.jsx', 'modulosSessao.js', 'ChatSpot.jsx', 'SinoNotificacoes.jsx', 'TextoComPlano.jsx', 'MobilizacaoContrato.jsx', 'FichaCte.jsx', 'gerarFichaCte.js', 'TelaPatio.jsx', 'gerarComprovantePatio.js', 'GuardaContrato.jsx', 'AnalistaRotina.jsx', 'LerCnh.jsx', 'AjustarFoto.jsx', 'DocumentosGestao.jsx', 'CampoCnpj.jsx', 'MeusProcedimentos.jsx', 'gerarDocumentoGestao.js', 'lerCnh.js', 'AvisoHorimetro.jsx', 'ConfirmarExclusao.jsx', 'ImagemZoom.jsx']) {
+    for (const nome of ['SeletorAtuacao.jsx', 'dialogos.jsx', 'ConferenciaUpload.jsx', 'ItensMestre.jsx', 'PainelComprasItem.jsx', 'TelaTurismo.jsx', 'MapaPoltronas.jsx', 'listaPassageiros.js', 'vocabInspecao.js', 'BotaoRelatorio.jsx', 'relatorioFotoCartao.js', 'Reparos.jsx', 'Defeitos.jsx', 'VisualizadorFoto.jsx', 'MapaFotos.jsx', 'TelaFotoCartao.jsx', 'CameraCartao.jsx', 'cartaoFoto.js', 'filaFotosCartao.js', 'TelaAnaliseCritica.jsx', 'FichaAnaliseCritica.jsx', 'isoRequisitos.jsx', 'MatrizIso.jsx', 'PendenciasAuditoria.jsx', 'BuscaAuditoria.jsx', 'FichaAuditoria.jsx', 'TelaAuditorias.jsx', 'ModelosNps.jsx', 'TelaNpsPublica.jsx', 'TelaNps.jsx', 'TelaSuprimentos.jsx', 'ModoConversa.jsx', 'CustoIa.jsx', 'vozBeta.js', 'TiposEquipamento.jsx', 'useTiposEquipamento.jsx', 'BetaPendentes.jsx', 'FichaFerias.jsx', 'ausencias.jsx', 'BotoesContato.jsx', 'FichaContato.jsx', 'FichaFeriasFaltas.jsx', 'TelaFerias.jsx', 'Beta.jsx', 'PlanoAcaoMeta.jsx', 'FichaMeta.jsx', 'PainelAnualMetas.jsx', 'TelaMetas.jsx', 'SalaControle.jsx', 'PainelValorGerado.jsx', 'AgingDocumentos.jsx', 'RegistrarLeitura.jsx', 'DocArquivo.jsx', 'CorpoDocGestao.jsx', 'paginasArquivo.js', 'CampoFuncionario.jsx', 'TelaAceitarConvite.jsx', 'TelaPainelFornecedor.jsx', 'AvisoPlanoTenant.jsx', 'CampoTelefone.jsx', 'TelaConfirmarEmail.jsx', 'ConsolePlataforma.jsx', 'TelaCalendarioManutencao.jsx', 'TelaPlanosManutencao.jsx', 'ModalTransferirOS.jsx', 'TelaPessoas.jsx', 'BibliotecaTreinamentos.jsx', 'EditorConteudoTreinamento.jsx', 'AreaTreinamentoColaborador.jsx', 'TelaMeusTreinamentos.jsx', 'AcessoColaborador.jsx', 'TextoAula.jsx', 'TelaProvaPublica.jsx', 'gerarCertificado.js', 'FichaCompetencias.jsx', 'EditorCompetencias.jsx', 'PainelDossie.jsx', 'gerarDossie.js', 'TelaMultas.jsx', 'gerarTermoDesconto.js', 'TelaDisciplinar.jsx', 'gerarMedidaDisciplinar.js', 'TelaAutuacoes.jsx', 'TelaInspecoes.jsx', 'ExecutarInspecao.jsx', 'EditorModeloInspecao.jsx', 'Esquemas.jsx', 'BibliotecaInspecoes.jsx', 'filaInspecoes.js', 'gerarRelatorioInspecao.js', 'TelaInspecaoPublica.jsx', 'RotinasLocacao.jsx', 'gerarRelatorioCumprimento.js', 'TelaContratos.jsx', 'TelaLocatario.jsx', 'Clientes.jsx', 'LogoEmpresa.jsx', 'logoEmpresa.js', 'comprimirImagem.js', 'ModelosContrato.jsx', 'gerarContrato.js', 'BibliotecaContratos.jsx', 'CampoMoeda.jsx', 'DadosEmpresa.jsx', 'CompletarPerfil.jsx', 'CnpjsPlataforma.jsx', 'ModalJustificativaCnpj.jsx', 'TelaMonitorCnpj.jsx', 'FichaBid.jsx', 'ModelosBid.jsx', 'TelaComercial.jsx', 'gerarBid.js', 'TelaBidPublica.jsx', 'EnviarBid.jsx', 'FichaPedido.jsx', 'gerarAT.js', 'TelaProgramacao.jsx', 'FichaAT.jsx', 'MesaProgramacao.jsx', 'EditorAT.jsx', 'VerArquivo.jsx', 'TelaATPublica.jsx', 'EditorFluxo.jsx', 'TelaMinhasViagens.jsx', 'CalendarioComercial.jsx', 'PainelProspeccao.jsx', 'ConcluirTarefa.jsx', 'DetalheExecutivo.jsx', 'marcaFoto.js', 'FiltroPeriodo.jsx', 'MedicaoModal.jsx', 'gerarMedicao.js', 'AbaMedicoes.jsx', 'gerarRelatorioViagem.js', 'DiasFrota.jsx', 'PainelUtilizacao.jsx', 'gerarRelatorioUtilizacao.js', 'ChecklistFiscal.jsx', 'ConfigFiscal.jsx', 'lerXmlFiscal.js', 'CampoPessoa.jsx', 'gerarRelatorioTarefas.js', 'AcaoDocFiscal.jsx', 'RegistrarOcorrencia.jsx', 'PainelOcorrencias.jsx', 'gerarDossieOcorrencia.js', 'areaRestrita.js', 'ConfigOcorrencias.jsx', 'IndicadoresOcorrencias.jsx', 'gerarRelatorioOcorrencias.js', 'BemVindo.jsx', 'MeuPlano.jsx', 'ModulosPlataforma.jsx', 'modulosSessao.js', 'ChatSpot.jsx', 'SinoNotificacoes.jsx', 'TextoComPlano.jsx', 'MobilizacaoContrato.jsx', 'FichaCte.jsx', 'gerarFichaCte.js', 'TelaPatio.jsx', 'gerarComprovantePatio.js', 'GuardaContrato.jsx', 'AnalistaRotina.jsx', 'LerCnh.jsx', 'AjustarFoto.jsx', 'DocumentosGestao.jsx', 'CampoCnpj.jsx', 'MeusProcedimentos.jsx', 'gerarDocumentoGestao.js', 'lerCnh.js', 'AvisoHorimetro.jsx', 'ConfirmarExclusao.jsx', 'ImagemZoom.jsx']) {
       const arq = acharNoFrontend(nome)[0];
       if (!arq) continue;
       const rastreado = execFileSync('git', ['ls-files', arq], { cwd: RAIZ, stdio: 'pipe' }).toString().trim();

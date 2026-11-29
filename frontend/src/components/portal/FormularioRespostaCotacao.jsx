@@ -11,6 +11,7 @@
 
 import { useState, useEffect } from 'react';
 import { fmtBRL, fmtD } from '../../utils/formatters';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 // Configuração de urgência (para tags)
 const URG_CONFIG = {
@@ -188,13 +189,13 @@ export default function FormularioRespostaCotacao({
     );
 
     if (linhasPendentes.length === 0) {
-      alert('Todos os itens desta cotação já foram respondidos.');
+      avisar('Todos os itens desta cotação já foram respondidos.');
       return;
     }
 
     const linhasPendentesSemValor = linhasPendentes.filter(l => !l.valor);
     if (linhasPendentesSemValor.length > 0) {
-      alert(`Preencha o valor unitário dos ${linhasPendentesSemValor.length} item(ns) pendente(s) antes de enviar.`);
+      avisar(`Preencha o valor unitário dos ${linhasPendentesSemValor.length} item(ns) pendente(s) antes de enviar.`);
       return;
     }
 
@@ -233,7 +234,7 @@ export default function FormularioRespostaCotacao({
       setStep('enviado');
       onSucesso?.();
     } catch (err) {
-      alert('Erro ao enviar proposta: ' + err.message);
+      avisar('Erro ao enviar proposta: ' + err.message);
     }
   };
 

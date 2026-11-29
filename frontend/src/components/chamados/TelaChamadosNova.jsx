@@ -36,6 +36,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useChamados } from "../../hooks/useChamados";
 import apiService from "../../services/apiService";
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 // ─────────────────────────────────────────────────────────────────────────
 // HOOK: useEstoque — mantido igual ao da TelaOrdemServico.jsx (mesma
@@ -297,9 +298,9 @@ export default function TelaChamadosNova({ fmtBRL, fmtD, C, s, equipamentos }) {
     });
   };
 
-  const removerItem = (id) => {
-    if (form.itens.length === 1) { alert("É necessário pelo menos um item."); return; }
-    if (!window.confirm("Remover este item?")) return;
+  const removerItem = async (id) => {
+    if (form.itens.length === 1) { avisar("É necessário pelo menos um item."); return; }
+    if (!(await confirmar("Remover este item?"))) return;
     setForm(f => ({ ...f, itens: f.itens.filter(it => it.id !== id) }));
   };
 
@@ -319,12 +320,12 @@ export default function TelaChamadosNova({ fmtBRL, fmtD, C, s, equipamentos }) {
     const itensValidos = form.itens.filter(it => it.item_nome && it.item_nome.trim() !== "");
 
     if (itensValidos.length === 0) {
-      alert("Adicione pelo menos um material com nome preenchido.");
+      avisar("Adicione pelo menos um material com nome preenchido.");
       return;
     }
 
     if (!form.nomeRc || form.nomeRc.trim() === "") {
-      alert("Informe o nome da RC — é o que orienta o comprador no momento da cotação.");
+      avisar("Informe o nome da RC — é o que orienta o comprador no momento da cotação.");
       return;
     }
 
@@ -383,17 +384,17 @@ export default function TelaChamadosNova({ fmtBRL, fmtD, C, s, equipamentos }) {
         });
         setChamadoSel(resposta);
         setTelaAtual("detalhe");
-        alert("Requisição de Compra atualizada com sucesso!");
+        avisar("Requisição de Compra atualizada com sucesso!");
       } else {
         await apiService.post('/cotacoes/chamados/rc-manual', payload);
         await carregar();
-        alert("Requisição de Compra criada com sucesso!");
+        avisar("Requisição de Compra criada com sucesso!");
       }
       setModal(null);
       resetForm();
     } catch (e) {
       console.error("❌ Erro detalhado:", e);
-      alert("Erro: " + (e.message || "Ocorreu um erro inesperado"));
+      avisar("Erro: " + (e.message || "Ocorreu um erro inesperado"));
     } finally {
       setProcessando(false);
     }
@@ -843,9 +844,9 @@ export default function TelaChamadosNova({ fmtBRL, fmtD, C, s, equipamentos }) {
             }}
           >✏️ Editar</button>
           <button
-            onClick={() => {
+            onClick={async () => {
               if (chamadoSel.bloqueado_em) return;
-              if (window.confirm("Tem certeza que deseja excluir esta RC?")) deletar(chamadoSel.id).then(() => setTelaAtual("lista"));
+              if ((await confirmar("Tem certeza que deseja excluir esta RC?"))) deletar(chamadoSel.id).then(() => setTelaAtual("lista"));
             }}
             disabled={!!chamadoSel.bloqueado_em}
             title={chamadoSel.bloqueado_em

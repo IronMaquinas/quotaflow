@@ -7,6 +7,7 @@
 
 import { useState } from 'react';
 import { gerarHtmlRelatorioNC } from '../../utils/gerarPdfNC';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function ModalGerarPdfNC({
   C, s, nc, tenant, usuario, versao = 'interno', onFechar,
@@ -46,7 +47,7 @@ export default function ModalGerarPdfNC({
 
     if (!win) {
       URL.revokeObjectURL(url);
-      alert('O navegador bloqueou a abertura da aba. Autorize popups para gerar o PDF.');
+      avisar('O navegador bloqueou a abertura da aba. Autorize popups para gerar o PDF.');
       return;
     }
 

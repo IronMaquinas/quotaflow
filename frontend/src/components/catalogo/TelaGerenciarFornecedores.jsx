@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useCatalogo } from "../../hooks/useCatalogo";
 import { useAuth } from "../../hooks/useAuth";
 import { fornecedorService } from "../../services/fornecedorService"; // Você já tem este
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaGerenciarFornecedores({ C, s }) {
   const { user } = useAuth();
@@ -71,7 +72,7 @@ export default function TelaGerenciarFornecedores({ C, s }) {
   // ─── ADICIONAR FORNECEDOR À PEÇA ──────────────────────────────────
   const handleAdicionarFornecedor = async () => {
     if (!itemSelecionado || !formNovoFornecedor.fornecedor_id || !formNovoFornecedor.preco_unitario) {
-      alert("Fornecedor e Preço são obrigatórios");
+      avisar("Fornecedor e Preço são obrigatórios");
       return;
     }
 
@@ -105,7 +106,7 @@ export default function TelaGerenciarFornecedores({ C, s }) {
         descricao_fornecedor: "",
       });
       setModal(null);
-      alert("Fornecedor adicionado com sucesso!");
+      avisar("Fornecedor adicionado com sucesso!");
     } catch (err) {
       setErro("Erro ao adicionar fornecedor: " + err.message);
     }
@@ -113,7 +114,7 @@ export default function TelaGerenciarFornecedores({ C, s }) {
 
   // ─── REMOVER FORNECEDOR ──────────────────────────────────────────────
   const handleRemoverFornecedor = async (fornecedorId) => {
-    if (!window.confirm("Tem certeza que deseja remover este fornecedor?")) return;
+    if (!(await confirmar("Tem certeza que deseja remover este fornecedor?"))) return;
 
     try {
       // DELETE /api/catalogo/:id/fornecedor/:forn_id
@@ -127,14 +128,14 @@ export default function TelaGerenciarFornecedores({ C, s }) {
 
       if (!res.ok) {
         const erro = await res.json();
-        alert("Erro: " + (erro.erro || "Não foi possível remover"));
+        avisar("Erro: " + (erro.erro || "Não foi possível remover"));
         return;
       }
 
       setFornecedores(fornecedores.filter(f => f.id !== fornecedorId));
-      alert("Fornecedor removido com sucesso!");
+      avisar("Fornecedor removido com sucesso!");
     } catch (err) {
-      alert("Erro: " + err.message);
+      avisar("Erro: " + err.message);
     }
   };
 

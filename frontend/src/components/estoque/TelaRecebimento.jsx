@@ -4,6 +4,7 @@ import apiService from '../../services/apiService';
 import { LeitorCodigoBarras } from "../../components/LeitorCodigoBarras";
 import ModalNaoConformidade from "./ModalNaoConformidade";
 import ModalJustificativaCnpj from "../compliance/ModalJustificativaCnpj"; // 14e
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 // Função para formatar valores em Reais
 const fmtBRL = (v) => {
@@ -110,7 +111,7 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
       // Pega o nome do produto que veio da nota fiscal
       const nomeProdutoNFe = (itemNFe?.descricao || itemNFe?.item_nfe || '').trim();
 
-      if (!window.confirm(`Deseja associar "${nomeProdutoNFe}" ao item da OC "${itemOV?.item_nome}"?`)) {
+      if (!(await confirmar(`Deseja associar "${nomeProdutoNFe}" ao item da OC "${itemOV?.item_nome}"?`))) {
         return;
       }
    
@@ -151,15 +152,15 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
       });
       
       setMatchingItem(null);
-      alert(`✅ Item associado com sucesso!`);
+      avisar(`✅ Item associado com sucesso!`);
     } catch (err) {
       console.error('❌ Erro:', err);
-      alert('Erro ao associar item: ' + err.message);
+      avisar('Erro ao associar item: ' + err.message);
     }
   };
 
   // função para processar o resultado da MIRO e preparar a MIGO
-  const processarResultadoMIRO = (itensProcessados) => {
+  const processarResultadoMIRO = async (itensProcessados) => {
     // Separa itens aprovados e reprovados
     const aprovados = itensProcessados.filter(i => i.status_quarentena === 'aprovado');
     const reprovados = itensProcessados.filter(i => i.status_quarentena === 'rejeitado');
@@ -174,7 +175,7 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
     // Se há reprovados, perguntar
     const msg = `🔴 Detectada divergência em ${reprovados.length} item(ns):\n\n${reprovados.map(i => `• ${i.item_nome}`).join('\n')}\n\nDeseja abrir a SEGUNDA CONTAGEM CEGA para estes itens?`;
     
-    if (window.confirm(msg)) {
+    if ((await confirmar(msg))) {
       // Usuário quer tentar novamente
       setItensPendentesContagem(reprovados);
       abrirContagemCega(reprovados, 2);
@@ -186,7 +187,7 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
           motivo_divergencia: 'Item em quarentena após divergência na conferência fiscal'
         });
       });
-      alert('🚫 Itens enviados para quarentena!');
+      avisar('🚫 Itens enviados para quarentena!');
       carregarItensOV(ordemVendaSel.id);
     }
   };
@@ -195,7 +196,7 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
   const abrirContagemCega = (itens, tentativa) => {
     // Verificar se já ultrapassou 3 tentativas
     if (tentativa > 3) {
-      alert('🚫 Número máximo de contagens (3) excedido! O item será enviado para quarentena.');
+      avisar('🚫 Número máximo de contagens (3) excedido! O item será enviado para quarentena.');
       
       // Enviar para quarentena
       itens.forEach(async (item) => {
@@ -237,19 +238,19 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
       const item = itensParaContar.find(i => i.id === itemId);
 
       if (!dados || !dados.quantidade || parseFloat(String(dados.quantidade).replace(',', '.')) <= 0) {
-        alert('⚠️ Informe a quantidade contada!');
+        avisar('⚠️ Informe a quantidade contada!');
         return;
       }
 
       if (!item) {
-        alert('❌ Item não encontrado!');
+        avisar('❌ Item não encontrado!');
         return;
       }
 
       // 🔥 Valida se unidade foi selecionada
       const unidadeContada = dados.unidade_medida || '';
       if (!unidadeContada) {
-        alert('⚠️ Selecione a unidade de medida usada na contagem!');
+        avisar('⚠️ Selecione a unidade de medida usada na contagem!');
         return;
       }
 
@@ -298,13 +299,13 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
         if (itensDivergentes.length > 0 && contagemTentativa < 3) {
           const msg = `🔴 Divergência detectada em ${itensDivergentes.length} item(ns) na ${contagemTentativa}ª contagem!\n\nDeseja abrir a ${contagemTentativa + 1}ª CONTAGEM CEGA?`;
           
-          if (window.confirm(msg)) {
+          if ((await confirmar(msg))) {
             // 🔥 Reabre o modal com os itens divergentes e aumenta a tentativa
             abrirContagemCega(itensDivergentes, contagemTentativa + 1);
             return; // Não exibe o alert de sucesso agora
           } else {
             // Usuário optou por não continuar: mantém os itens como pendentes
-            alert('⏸️ Contagens interrompidas. Os itens divergentes permanecem pendentes para recontagem posterior.');
+            avisar('⏸️ Contagens interrompidas. Os itens divergentes permanecem pendentes para recontagem posterior.');
             await carregarOVs(); // Atualiza a lista de OVs
             return;
           }
@@ -313,9 +314,9 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
         // Se não há divergentes, verifica se todos foram aprovados ou se houve quarentena
         const itensRejeitados = itemAtualizado.itens.filter(i => i.status_quarentena === 'rejeitado');
         if (itensRejeitados.length > 0) {
-          alert(`🚫 ${itensRejeitados.length} item(ns) enviado(s) para quarentena.`);
+          avisar(`🚫 ${itensRejeitados.length} item(ns) enviado(s) para quarentena.`);
         } else {
-          alert('✅ Todos os itens foram aprovados na contagem!');
+          avisar('✅ Todos os itens foram aprovados na contagem!');
         }
         
         await carregarOVs(); // Atualiza a lista de OVs
@@ -331,11 +332,11 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
       } else if (statusBackend === 'rejeitado') {
         mensagemStatus = '🚫 Em quarentena';
       }
-      alert(`📦 Contagem registrada! Status: ${mensagemStatus}`);
+      avisar(`📦 Contagem registrada! Status: ${mensagemStatus}`);
 
     } catch (err) {
       console.error('❌ Erro ao salvar contagem:', err);
-      alert('❌ Erro ao salvar contagem: ' + err.message);
+      avisar('❌ Erro ao salvar contagem: ' + err.message);
     }
   };
 
@@ -398,7 +399,7 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
       setOrdemVendaSel(response.ordem_venda);
       setItensOV(response.itens || []);
     } catch (err) {
-      alert('❌ Erro ao carregar itens: ' + err.message);
+      avisar('❌ Erro ao carregar itens: ' + err.message);
     }
   };
 
@@ -485,8 +486,8 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
   };
 
   // Função para aprovar item manualmente
-  const aprovarItemManual = (itemNome) => {
-    if (!window.confirm(`Deseja aprovar manualmente a divergência do item "${itemNome}"?`)) {
+  const aprovarItemManual = async (itemNome) => {
+    if (!(await confirmar(`Deseja aprovar manualmente a divergência do item "${itemNome}"?`))) {
       return;
     }
     
@@ -528,12 +529,12 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
         status_quarentena: status,
         motivo_divergencia: motivo || itemConferenciaFiscal.motivo_divergencia || null // 🔥 Adicionar motivo
       });
-      alert(status === 'aprovado' ? '✅ Conferência fiscal salva!' : '🚫 Item em quarentena!');
+      avisar(status === 'aprovado' ? '✅ Conferência fiscal salva!' : '🚫 Item em quarentena!');
       setItemConferenciaFiscal(null);
       await carregarItensOV(ordemVendaSel.id);
     } catch (err) {
       if (err.body?.codigo === 'cnpj_irregular') { setTravaCnpj({ ...err.body, status, motivo }); return; } // 14e
-      alert('Erro ao salvar conferência fiscal: ' + err.message);
+      avisar('Erro ao salvar conferência fiscal: ' + err.message);
     }
   };
 
@@ -619,18 +620,18 @@ export default function TelaRecebimento({ C, s, fmtD, onIrParaNC }) {
           }
         }));
         
-        alert('✅ XML carregado! Clique em "Validar XML" para verificar.');
+        avisar('✅ XML carregado! Clique em "Validar XML" para verificar.');
       };
       reader.readAsText(file);
     } catch (err) {
-      alert('Erro ao analisar XML: ' + err.message);
+      avisar('Erro ao analisar XML: ' + err.message);
     }
   };
 
   // --- FUNÇÃO DE VALIDAÇÃO DO XML IMPORTADO ---
 const handleValidarXML = async () => {
   if (!itemConferenciaFiscal.xmlData) {
-    alert('Faça o upload do XML primeiro!');
+    avisar('Faça o upload do XML primeiro!');
     return;
   }
   
@@ -646,7 +647,7 @@ const handleValidarXML = async () => {
       validacao_xml: response.validacao
     }));
   } catch (err) {
-    alert('Erro ao validar XML: ' + err.message);
+    avisar('Erro ao validar XML: ' + err.message);
   }
 };
 
@@ -661,11 +662,11 @@ const handleValidarXML = async () => {
         unidade_medida: itemConferenciaFisica.unidade_medida || 'UN',
         status_quarentena: status
       });
-      alert(status === 'aprovado' ? '✅ Conferência física salva!' : '🚫 Item em quarentena!');
+      avisar(status === 'aprovado' ? '✅ Conferência física salva!' : '🚫 Item em quarentena!');
       setItemConferenciaFisica(null);
       await carregarItensOV(ordemVendaSel.id);
     } catch (err) {
-      alert('Erro ao salvar conferência física: ' + err.message);
+      avisar('Erro ao salvar conferência física: ' + err.message);
     }
   };
 
@@ -701,7 +702,7 @@ const handleValidarXML = async () => {
         numero_nota_fiscal: item.numero_nota_fiscal,
         observacao: `Recebimento da OV ${ordemVendaSel.numero}`
       });
-      alert('✅ Item recebido e entrada no estoque realizada!');
+      avisar('✅ Item recebido e entrada no estoque realizada!');
       await carregarItensOV(ordemVendaSel.id);
     } catch (err) {
       // M4.3-al: o backend manda `divergencias[]` no body quando o
@@ -709,9 +710,9 @@ const handleValidarXML = async () => {
       // encontrada no 3-Way Match" sem saber QUAL.
       const divs = err.body?.divergencias;
       if (Array.isArray(divs) && divs.length > 0) {
-        alert('Não foi possível dar entrada:\n\n' + divs.map(d => '• ' + d).join('\n'));
+        avisar('Não foi possível dar entrada:\n\n' + divs.map(d => '• ' + d).join('\n'));
       } else {
-        alert('Erro ao entrar no estoque: ' + err.message);
+        avisar('Erro ao entrar no estoque: ' + err.message);
       }
     }
   };
@@ -722,11 +723,11 @@ const handleValidarXML = async () => {
       const response = await apiService.get(`/estoque/movimentacoes/item/${itemId}/historico-contagens`);
       
       if (!response.ok) {
-        alert('Erro ao buscar histórico: ' + (response.erro || 'Erro desconhecido'));
+        avisar('Erro ao buscar histórico: ' + (response.erro || 'Erro desconhecido'));
         return;
       }
 
-      // M4.3-d: em vez do alert() gigante, abre modal próprio do SaaS.
+      // M4.3-d: em vez do avisar() gigante, abre modal próprio do SaaS.
       // Os labels/cálculos foram pro corpo do modal — ver bloco no final
       // do JSX. Se não houver histórico, o próprio modal mostra o
       // estado vazio (📭 Nenhuma contagem registrada...).
@@ -734,7 +735,7 @@ const handleValidarXML = async () => {
 
     } catch (err) {
       console.error('❌ Erro ao buscar histórico:', err);
-      alert('Erro ao buscar histórico: ' + err.message);
+      avisar('Erro ao buscar histórico: ' + err.message);
     }
   };
 
@@ -744,7 +745,7 @@ const handleValidarXML = async () => {
     const motivo = window.prompt('Digite o motivo da divergência (ex: NF com quantidade diferente):');
     
     if (!motivo) {
-      alert('Motivo é obrigatório para colocar em quarentena!');
+      avisar('Motivo é obrigatório para colocar em quarentena!');
       return;
     }
     
@@ -866,7 +867,7 @@ const handleValidarXML = async () => {
       setModalNCConfig(null);
       setModalContagemCega(false);
       const verbo = modalNCConfig.modo === 'nao_conformidade' ? 'recusado(s) — NC registrada' : 'enviado(s) para Quarentena';
-      alert(`🚫 ${itensParaContar.length} item(ns) ${verbo}!`);
+      avisar(`🚫 ${itensParaContar.length} item(ns) ${verbo}!`);
       await carregarItensOV(ordemVendaSel.id);
       await carregarOVs();
     } catch (err) {
@@ -1370,15 +1371,15 @@ return (
                             return;
                           }
                           if (!item.miro_por) {
-                            alert('⚠️ Conclua a conferência fiscal primeiro!');
+                            avisar('⚠️ Conclua a conferência fiscal primeiro!');
                             return;
                           }
                           if (item.tentativa_atual >= 3) {
-                            alert('⚠️ Número máximo de contagens (3) atingido!');
+                            avisar('⚠️ Número máximo de contagens (3) atingido!');
                             return;
                           }
                           if (item.status_contagem === 'concluido' && item.status_quarentena === 'aprovado') {
-                            alert('⚠️ Este item já foi aprovado na contagem!');
+                            avisar('⚠️ Este item já foi aprovado na contagem!');
                             return;
                           }
                           const proximaTentativa = (item.tentativa_atual || 0) + 1;
@@ -1406,7 +1407,7 @@ return (
                       <button
                         onClick={() => {
                           if (item.nc_id && onIrParaNC) onIrParaNC(item.nc_id);
-                          else alert('⚠️ Abra a tela "Não Conformidades" no menu para tratar.');
+                          else avisar('⚠️ Abra a tela "Não Conformidades" no menu para tratar.');
                         }}
                         style={{ ...s.btn(true, C.danger), padding: '10px 16px', fontSize: 12,
                                  background: C.danger, border: `1px solid ${C.danger}`, fontWeight: 600,
@@ -2189,7 +2190,7 @@ return (
                         );
                         window.open(url.url, '_blank', 'noopener,noreferrer');
                       } catch (e) {
-                        alert('Erro ao baixar XML: ' + e.message);
+                        avisar('Erro ao baixar XML: ' + e.message);
                       }
                     }}
                     style={{
@@ -2337,8 +2338,8 @@ return (
 
             <div style={{ display: 'flex', gap: 10, padding: '14px 22px', borderTop: `1px solid ${C.border}` }}>
               <button
-                onClick={() => {
-                  if (window.confirm('Deseja colocar este item em QUARENTENA?')) {
+                onClick={async () => {
+                  if ((await confirmar('Deseja colocar este item em QUARENTENA?'))) {
                     handleSalvarConferenciaFisica('rejeitado');
                   }
                 }}
@@ -2458,7 +2459,7 @@ return (
               {/* 🔥 BOTÃO REFORMULADO COM POP-UP DE VALIDAÇÃO DE NC */}
               <button
                 onClick={async () => {
-                  if (!justificativaTratativa.trim()) return alert('⚠️ A justificativa é obrigatória!');
+                  if (!justificativaTratativa.trim()) return avisar('⚠️ A justificativa é obrigatória!');
                   try {
                     // Captura a resposta do backend que trará os dados da NC gerada
                     const response = await apiService.put(`/estoque/movimentacoes/item/${itemTratativaQuarentena.id}/aprovar-saldo`, {
@@ -2487,7 +2488,7 @@ return (
                     await carregarItensOV(ordemVendaSel.id);
                     await carregarOVs();
                   } catch (err) { 
-                    alert('❌ Erro ao registrar Não Conformidade: ' + err.message); 
+                    avisar('❌ Erro ao registrar Não Conformidade: ' + err.message); 
                   }
                 }}
                 style={{ 
@@ -2517,17 +2518,17 @@ return (
 
               <button
                 onClick={async () => {
-                  if (!justificativaTratativa.trim()) return alert('⚠️ A justificativa é obrigatória!');
+                  if (!justificativaTratativa.trim()) return avisar('⚠️ A justificativa é obrigatória!');
                   try {
                     await apiService.put(`/estoque/movimentacoes/item/${itemTratativaQuarentena.id}/aprovar-saldo`, {
                       justificativa: justificativaTratativa,
                       destino_tratativa: 'aprovado'
                     });
-                    alert('✅ Saldo aprovado! Material enviado para a área de RECEBIMENTO.');
+                    avisar('✅ Saldo aprovado! Material enviado para a área de RECEBIMENTO.');
                     setItemTratativaQuarentena(null);
                     await carregarItensOV(ordemVendaSel.id);
                     await carregarOVs();
-                  } catch (err) { alert(err.message); }
+                  } catch (err) { avisar(err.message); }
                 }}
                 style={{ 
                   ...s.btn(true, C.success), 

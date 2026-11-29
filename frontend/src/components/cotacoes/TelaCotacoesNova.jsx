@@ -4,6 +4,7 @@ import { useCotacoes } from "../../hooks/useCotacoes";
 import { useFornecedores } from "../../hooks/useFornecedores";
 import { useChamados } from "../../hooks/useChamados";
 import { useEmail } from "../../hooks/useEmail";
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaCotacoesNova({ fmtBRL, fmtD, C, s }) {
   // ✅ Usar hooks internos
@@ -46,7 +47,7 @@ export default function TelaCotacoesNova({ fmtBRL, fmtD, C, s }) {
   // ─── CRIAR COTAÇÃO ──────────────────────────────────────
   const handleCriarCotacao = async () => {
     if (!form.chamadoId || form.fornecedorIds.length === 0) {
-      alert("Selecione chamado e pelo menos 1 fornecedor");
+      avisar("Selecione chamado e pelo menos 1 fornecedor");
       return;
     }
 
@@ -73,10 +74,10 @@ export default function TelaCotacoesNova({ fmtBRL, fmtD, C, s }) {
       await listarCotacoes();
       setModal(null);
       setForm({ chamadoId: "", fornecedorIds: [] });
-      alert("Cotação criada e enviada com sucesso!");
+      avisar("Cotação criada e enviada com sucesso!");
     } catch (e) {
       console.error(e);
-      alert("Erro ao criar cotação: " + e.message);
+      avisar("Erro ao criar cotação: " + e.message);
     } finally {
       setEnviando(false);
     }
@@ -84,16 +85,16 @@ export default function TelaCotacoesNova({ fmtBRL, fmtD, C, s }) {
 
   // ─── APROVAR FORNECEDOR ────────────────────────────────
   const handleAprovarFornecedor = async (cotacaoId, fornecedorId) => {
-    if (!window.confirm("Confirma aprovação deste fornecedor como vencedor?")) return;
+    if (!(await confirmar("Confirma aprovação deste fornecedor como vencedor?"))) return;
 
     setAprovando(true);
     try {
       await aprovarFornecedor(cotacaoId, fornecedorId);
       await listarCotacoes();
       setCotacaoSel(null);
-      alert("Fornecedor aprovado com sucesso!");
+      avisar("Fornecedor aprovado com sucesso!");
     } catch (e) {
-      alert("Erro: " + e.message);
+      avisar("Erro: " + e.message);
     } finally {
       setAprovando(false);
     }

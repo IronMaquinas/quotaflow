@@ -1,6 +1,7 @@
 // components/estoque/TelaAprovacaoRetirada.jsx
 import { useState, useEffect } from 'react';
 import apiService from '../../services/apiService';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaAprovacaoRetirada({ C, s, fmtD, onAtualizarBadge }) {
   const [solicitacoes, setSolicitacoes] = useState([]);
@@ -23,7 +24,7 @@ export default function TelaAprovacaoRetirada({ C, s, fmtD, onAtualizarBadge }) 
   }, []);
 
   const aprovar = async (id) => {
-    if (!window.confirm('Aprovar esta retirada?')) return;
+    if (!(await confirmar('Aprovar esta retirada?'))) return;
     setProcessando(p => ({ ...p, [id]: true }));
     try {
       await apiService.put(`/estoque/solicitacoes/${id}/aprovar`);
@@ -33,7 +34,7 @@ export default function TelaAprovacaoRetirada({ C, s, fmtD, onAtualizarBadge }) 
       if (onAtualizarBadge) onAtualizarBadge(); 
       
     } catch (err) {
-      alert('Erro ao aprovar: ' + err.message);
+      avisar('Erro ao aprovar: ' + err.message);
     } finally {
       setProcessando(p => ({ ...p, [id]: false }));
     }
@@ -51,7 +52,7 @@ export default function TelaAprovacaoRetirada({ C, s, fmtD, onAtualizarBadge }) 
       if (onAtualizarBadge) onAtualizarBadge();
       
     } catch (err) {
-      alert('Erro ao rejeitar: ' + err.message);
+      avisar('Erro ao rejeitar: ' + err.message);
     } finally {
       setProcessando(p => ({ ...p, [id]: false }));
     }

@@ -12,6 +12,7 @@ import { useState, useEffect } from 'react';
 import apiService from '../../services/apiService';
 import { fmtBRL, fmtD } from '../../utils/formatters';
 import ModalResponderCotacao from './ModalResponderCotacao';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 // Normaliza texto pra busca: remove acentos (NFD + strip de combining
 // marks) + lowercase. Faz "lampada" casar com "Lâmpada", "arref" casar
@@ -68,7 +69,7 @@ export default function TelaGestaoCotacoesFornecedor({ C, s, usuario }) {
       );
       setModalDetalhe(data);
     } catch (e) {
-      alert('Erro ao carregar detalhes: ' + e.message);
+      avisar('Erro ao carregar detalhes: ' + e.message);
     } finally {
       setCarregandoDetalhe(false);
     }
@@ -109,7 +110,7 @@ export default function TelaGestaoCotacoesFornecedor({ C, s, usuario }) {
 
   const abrirResponder = (c) => {
     if (!c.token_acesso) {
-      alert('Link de resposta indisponível. Contate o comprador.');
+      avisar('Link de resposta indisponível. Contate o comprador.');
       return;
     }
     // Abre a tela de resposta tokenizada em nova aba (mesmo componente

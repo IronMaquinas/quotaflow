@@ -1,6 +1,7 @@
 // components/estoque/TelaEstoqueConsumiveis.jsx
 import { useState, useEffect } from 'react';
 import apiService from '../../services/apiService';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaEstoqueConsumiveis({ C, s, fmtBRL, fmtD }) {
   const [itens, setItens] = useState([]);
@@ -56,7 +57,7 @@ export default function TelaEstoqueConsumiveis({ C, s, fmtBRL, fmtD }) {
     observacao: '',
   });
   const [salvandoTransferencia, setSalvandoTransferencia] = useState(false);
-  // M4.4-etapa-6f: toast in-place (substitui alert() em ações de
+  // M4.4-etapa-6f: toast in-place (substitui avisar() em ações de
   // transferência — não bloqueia, some sozinho).
   const [toast, setToast] = useState(null);
   // M4.4-etapa-6g: modal de gerenciar endereços (cadastro + edição).
@@ -127,9 +128,9 @@ const salvarConfig = async () => {
     setConfig(data);
     
     setModalConfig(false);
-    alert('Configurações salvas!');
+    avisar('Configurações salvas!');
   } catch (err) {
-    alert('Erro ao salvar configurações: ' + err.message);
+    avisar('Erro ao salvar configurações: ' + err.message);
   }
 };
 
@@ -248,7 +249,7 @@ const salvarConfig = async () => {
   // ─── SALVAR ITEM ─────────────────────────────────────────────
     const salvarItem = async () => {
     if (!form.nome) {
-      alert('Nome é obrigatório');
+      avisar('Nome é obrigatório');
       return;
     }
 
@@ -296,7 +297,7 @@ const salvarConfig = async () => {
     } catch (err) {
       // Q7b: ajuste de saldo — o erro aparece junto do campo (motivo/endereço), não em alert
       if (['ajuste_motivo', 'ajuste_endereco'].includes(err.body?.codigo) || err.body?.enderecos) { setAjuste((a) => ({ ...a, erro: err.message, enderecos: err.body?.enderecos || a.enderecos })); return; }
-      alert('Erro ao salvar: ' + err.message);
+      avisar('Erro ao salvar: ' + err.message);
     }
   };
 
@@ -353,10 +354,10 @@ const salvarConfig = async () => {
     const enderecoDestino = formTransf.endereco_destino.trim();
     const qtd = parseFloat(formTransf.quantidade);
 
-    if (!enderecoOrigem) return alert('Selecione o endereço de origem.');
-    if (!enderecoDestino) return alert('Informe o endereço de destino.');
-    if (enderecoDestino === enderecoOrigem) return alert('Destino deve ser diferente da origem.');
-    if (!qtd || qtd <= 0) return alert('Quantidade deve ser maior que zero.');
+    if (!enderecoOrigem) return avisar('Selecione o endereço de origem.');
+    if (!enderecoDestino) return avisar('Informe o endereço de destino.');
+    if (enderecoDestino === enderecoOrigem) return avisar('Destino deve ser diferente da origem.');
+    if (!qtd || qtd <= 0) return avisar('Quantidade deve ser maior que zero.');
 
     setSalvandoTransferencia(true);
     try {
@@ -390,12 +391,12 @@ const salvarConfig = async () => {
   };
 
   const deletarItem = async (id) => {
-    if (!confirm('Tem certeza?')) return;
+    if (!(await confirmar('Tem certeza?'))) return;
     try {
       await apiService.delete(`/estoque/itens/${id}`);
       carregarItens();
     } catch (err) {
-      alert('Erro ao deletar: ' + err.message);
+      avisar('Erro ao deletar: ' + err.message);
     }
   };
 

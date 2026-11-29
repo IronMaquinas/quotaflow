@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback } from 'react';
 import apiService from '../../services/apiService';
 import { fmtBRL, fmtD } from '../../utils/formatters';
 import ModalDetalheNCFornecedor from './ModalDetalheNCFornecedor';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 const STATUS_TRATATIVA = {
   nao_enviado:          { l: 'Aguardando envio',   c: '#6b7280', icon: '⏳' },
@@ -50,7 +51,7 @@ export default function TelaNaoConformidadesFornecedor({ C, s, usuario }) {
       const data = await apiService.get(`/fornecedor/nao-conformidades/${nc.id}`);
       setModalDetalhe(data);
     } catch (e) {
-      alert('Erro ao carregar detalhes: ' + e.message);
+      avisar('Erro ao carregar detalhes: ' + e.message);
     } finally {
       setCarregandoDetalhe(false);
     }

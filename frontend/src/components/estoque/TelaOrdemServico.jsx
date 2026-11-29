@@ -81,6 +81,7 @@ import ModalReportarNC from "./modais/ModalReportarNC";
 import ModalDetalheRC from "./modais/ModalDetalheRC";
 import ModalDetalheRM from "./modais/ModalDetalheRM";
 import ModalTransferirOS from "../manutencao/ModalTransferirOS"; // etapa 12b.3
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 // M4.4-etapa-7: toast reutilizável desta tela. Padrão do TelaEstoqueConsumiveis.
 function ToastView({ toast, C, onClose }) {
@@ -543,18 +544,18 @@ export default function TelaOrdemServico({
     });
   };
 
-  const removerOuCancelarItem = (id) => {
+  const removerOuCancelarItem = async (id) => {
     const item = form.itens.find(it => it.id === id);
     const ativos = form.itens.filter(it => it.status !== "cancelado").length;
 
     if (modal === "editar" && item.origem === "planejado") {
-      if (ativos === 1) { alert("É necessário pelo menos um item ativo na OS."); return; }
-      if (!window.confirm("Este item fazia parte do plano original da OS. Marcar como cancelado (mantém o histórico)?")) return;
+      if (ativos === 1) { avisar("É necessário pelo menos um item ativo na OS."); return; }
+      if (!(await confirmar("Este item fazia parte do plano original da OS. Marcar como cancelado (mantém o histórico)?"))) return;
       atualizarItem(id, "status", "cancelado");
       return;
     }
-    if (form.itens.length === 1) { alert("É necessário pelo menos um item."); return; }
-    if (!window.confirm("Remover este item?")) return;
+    if (form.itens.length === 1) { avisar("É necessário pelo menos um item."); return; }
+    if (!(await confirmar("Remover este item?"))) return;
     setForm(f => ({ ...f, itens: f.itens.filter(it => it.id !== id) }));
   };
 
@@ -574,18 +575,18 @@ export default function TelaOrdemServico({
     });
 
     if (itensValidos.filter(it => it.status !== "cancelado").length === 0) {
-      alert("Adicione pelo menos um material ou serviço com nome preenchido.");
+      avisar("Adicione pelo menos um material ou serviço com nome preenchido.");
       return;
     }
 
     if (form.modoProgramacao === "geral" && !janelaValida(form.dataInicioPrevista, form.dataFimPrevista)) {
-      alert("A data/hora de fim prevista da OS não pode ser anterior ao início. Corrija a janela prevista antes de salvar.");
+      avisar("A data/hora de fim prevista da OS não pode ser anterior ao início. Corrija a janela prevista antes de salvar.");
       return;
     }
     if (form.modoProgramacao === "detalhada") {
       const itemInvalido = itensValidos.find(it => it.tipo === "servico" && it.status !== "cancelado" && !janelaValida(it.data_inicio_prevista, it.data_fim_prevista));
       if (itemInvalido) {
-        alert(`O serviço "${itemInvalido.nome || "sem nome"}" tem fim previsto anterior ao início previsto. Corrija antes de salvar.`);
+        avisar(`O serviço "${itemInvalido.nome || "sem nome"}" tem fim previsto anterior ao início previsto. Corrija antes de salvar.`);
         return;
       }
     }
@@ -643,7 +644,7 @@ export default function TelaOrdemServico({
         const resposta = await atualizar(chamadoSel.id, payload);
         setChamadoSel(resposta);
         setTelaAtual("detalhe");
-        alert("Ordem de Serviço atualizada com sucesso!");
+        avisar("Ordem de Serviço atualizada com sucesso!");
       } else {
         const resposta = await criar(payload);
         // Etapa 14a: OS aberta a partir da inspeção → registra na inspeção (sem travar se falhar)
@@ -657,13 +658,13 @@ export default function TelaOrdemServico({
             await reservar(it.item_catalogo_id, it.quantidade, resposta?.id);
           }
         }
-        alert("Ordem de Serviço criada com sucesso!");
+        avisar("Ordem de Serviço criada com sucesso!");
       }
       setModal(null);
       resetForm();
     } catch (e) {
       console.error("❌ Erro detalhado:", e);
-      alert("Erro: " + (e.message || "Ocorreu um erro inesperado"));
+      avisar("Erro: " + (e.message || "Ocorreu um erro inesperado"));
     } finally {
       setProcessando(false);
     }
@@ -741,7 +742,7 @@ export default function TelaOrdemServico({
               { nome, descricao }
             );
             setModalSalvarTemplate(null);
-            alert("Modelo salvo com sucesso. Ele já está disponível para novas OSs.");
+            avisar("Modelo salvo com sucesso. Ele já está disponível para novas OSs.");
           } catch (e) {
             setModalSalvarTemplate(m => ({
               ...m, salvando: false,
@@ -1351,7 +1352,7 @@ export default function TelaOrdemServico({
           // mas garante que a timeline esteja atualizada caso o backend
           // passe a registrar)
           carregarEventos(chamadoSel.id);
-          alert("NC registrada. A OS não poderá ser concluída até que ela seja resolvida.");
+          avisar("NC registrada. A OS não poderá ser concluída até que ela seja resolvida.");
         }}
       />
     );
@@ -2255,7 +2256,7 @@ export default function TelaOrdemServico({
                 style={{ ...s.btn(true), padding: "9px 20px", fontSize: 12 }}
               >✏️ Editar</button>
               <button
-                onClick={() => { if (window.confirm("Tem certeza que deseja excluir esta OS?")) deletar(chamadoSel.id).then(() => setTelaAtual("lista")); }}
+                onClick={async () => { if ((await confirmar("Tem certeza que deseja excluir esta OS?"))) deletar(chamadoSel.id).then(() => setTelaAtual("lista")); }}
                 style={{ ...s.btn(false), padding: "9px 20px", fontSize: 12, border: "1px solid #ef4444", color: "#ef4444" }}
               >🗑 Deletar</button>
               <button

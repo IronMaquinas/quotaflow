@@ -8,6 +8,7 @@ import { useChamados } from "../../hooks/useChamados";
 import { useEmail } from "../../hooks/useEmail";
 import { cotacoesService } from "../../services/cotacoesService";
 import TelaMonitorarRespostas from "./TelaMonitorarRespostas";
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaCotacoesNovaComAbas({ fmtBRL, fmtD, C, s, cotacaoInicialId = null, onCotacaoAberta }) {
   // ─── HOOKS EXISTENTES (mantém tudo como antes) ─────────────
@@ -114,7 +115,7 @@ useEffect(() => {
    // ─── MODO MANUAL (seu código original) ──────────────────────
    const handleCriarCotacaoManual = async () => {
     if (!formManual.chamadoId || formManual.fornecedorIds.length === 0) {
-      alert("Selecione chamado e pelo menos 1 fornecedor");
+      avisar("Selecione chamado e pelo menos 1 fornecedor");
       return;
     }
 
@@ -142,10 +143,10 @@ useEffect(() => {
       setFormManual({ chamadoId: "", fornecedorIds: [] });
       // 🔥 LIMPE O CAMPO DE ORIGEM:
       setOrigem("");
-      alert("Cotação criada e enviada com sucesso!");
+      avisar("Cotação criada e enviada com sucesso!");
     } catch (e) {
       console.error(e);
-      alert("Erro ao criar cotação: " + e.message);
+      avisar("Erro ao criar cotação: " + e.message);
     } finally {
       setEnviando(false);
     }
@@ -172,16 +173,16 @@ useEffect(() => {
 
   // ─── APPROVE FORNECEDOR (seu código original) ───────────────
   const handleAprovarFornecedor = async (cotacaoId, fornecedorId) => {
-    if (!window.confirm("Confirma aprovação deste fornecedor como vencedor?")) return;
+    if (!(await confirmar("Confirma aprovação deste fornecedor como vencedor?"))) return;
 
     setAprovando(true);
     try {
       await aprovarFornecedor(cotacaoId, fornecedorId);
       await listarCotacoes();
       setCotacaoSel(null);
-      alert("Fornecedor aprovado com sucesso!");
+      avisar("Fornecedor aprovado com sucesso!");
     } catch (e) {
-      alert("Erro: " + e.message);
+      avisar("Erro: " + e.message);
     } finally {
       setAprovando(false);
     }
@@ -229,7 +230,7 @@ useEffect(() => {
 
     } catch (err) {
       console.error("❌ Erro ao carregar chamado:", err);
-      alert("Erro ao carregar chamado: " + err.message);
+      avisar("Erro ao carregar chamado: " + err.message);
     } finally {
       setCarregandoAutomatico(false);
     }
@@ -239,11 +240,11 @@ useEffect(() => {
   const handleSalvarAutomatico = async () => {
     const temSelecoes = Object.values(selecionesFornecedor).some(arr => arr.length > 0);
     if (!temSelecoes) {
-      alert("Selecione pelo menos um fornecedor para um item");
+      avisar("Selecione pelo menos um fornecedor para um item");
       return;
     }
     if (!chamadoAutomatico) {
-      alert("Nenhum chamado selecionado");
+      avisar("Nenhum chamado selecionado");
       return;
     }
 
@@ -256,11 +257,11 @@ useEffect(() => {
 
       if (editandoId) {
         await atualizarCotacao(editandoId, itensPayload, "");
-        alert("Cotação atualizada com sucesso!");
+        avisar("Cotação atualizada com sucesso!");
       } else {
         // 🔥 ADICIONE O CAMPO DE ORIGEM:
         await salvarCotacao(chamadoAutomatico.id, itensPayload, "", origem || null);
-        alert("Rascunho salvo com sucesso!");
+        avisar("Rascunho salvo com sucesso!");
       }
 
       await listarCotacoes();
@@ -274,7 +275,7 @@ useEffect(() => {
       setOrigem("");
     } catch (err) {
       console.error("❌ Erro ao salvar:", err);
-      alert("Erro ao salvar: " + err.message);
+      avisar("Erro ao salvar: " + err.message);
     } finally {
       setEnviando(false);
     }
@@ -283,11 +284,11 @@ useEffect(() => {
 const handleEnviarAutomatico = async () => {
   const temSelecoes = Object.values(selecionesFornecedor).some(arr => arr.length > 0);
   if (!temSelecoes) {
-    alert("Selecione pelo menos um fornecedor para um item");
+    avisar("Selecione pelo menos um fornecedor para um item");
     return;
   }
   if (!chamadoAutomatico) {
-    alert("Nenhum chamado selecionado");
+    avisar("Nenhum chamado selecionado");
     return;
   }
 
@@ -316,7 +317,7 @@ const handleEnviarAutomatico = async () => {
       console.log("✅ Cotação enviada!");
     }
     // 14e: fornecedores com CNPJ irregular na Receita não receberam a cotação
-    if (envio?.bloqueados_cnpj?.length) alert(`🛡 Cotação enviada, mas NÃO para: ${envio.bloqueados_cnpj.map(b => `${b.nome} (CNPJ ${b.situacao})`).join(', ')} — situação irregular na Receita (veja 🛡 Monitor de CNPJs).`);
+    if (envio?.bloqueados_cnpj?.length) avisar(`🛡 Cotação enviada, mas NÃO para: ${envio.bloqueados_cnpj.map(b => `${b.nome} (CNPJ ${b.situacao})`).join(', ')} — situação irregular na Receita (veja 🛡 Monitor de CNPJs).`);
 
     // Limpar estados
     await listarCotacoes();
@@ -329,7 +330,7 @@ const handleEnviarAutomatico = async () => {
     setOrigem("");
   } catch (err) {
     console.error("❌ Erro ao enviar:", err);
-    alert("Erro ao enviar: " + err.message);
+    avisar("Erro ao enviar: " + err.message);
   } finally {
     setEnviando(false);
   }
@@ -358,7 +359,7 @@ const handleVisualizarRespostas = async (cotacaoId) => {
     // `telaMonitorar=true` com `statusCotacao=null` — quebra o render
     // em `statusCotacao.cotacao.id`.
     if (!status || !status.cotacao) {
-      alert('Cotação não encontrada ou ainda não disponível. Recarregue a lista de Compras.');
+      avisar('Cotação não encontrada ou ainda não disponível. Recarregue a lista de Compras.');
       return;
     }
 
@@ -366,7 +367,7 @@ const handleVisualizarRespostas = async (cotacaoId) => {
     setTelaMonitorar(true);
   } catch (err) {
     console.error("❌ Erro:", err);
-    alert("Erro ao buscar status: " + err.message);
+    avisar("Erro ao buscar status: " + err.message);
   } finally {
     setCarregandoStatus(false);
   }
@@ -374,7 +375,7 @@ const handleVisualizarRespostas = async (cotacaoId) => {
 
 // ─── CRIAR ORDEM DE VENDA ───────────────────────────
 const handleCriarOrdenVenda = async (cotacaoId, fornecedorId, dadosAdicionais = {}) => {
-  if (!window.confirm(`Deseja emitir a OC para este fornecedor?`)) {
+  if (!(await confirmar(`Deseja emitir a OC para este fornecedor?`))) {
     return;
   }
 
@@ -391,9 +392,9 @@ const handleCriarOrdenVenda = async (cotacaoId, fornecedorId, dadosAdicionais = 
     setTelaMonitorar(false);
     setStatusCotacao(null);
     
-    alert(`✅ Ordem de Compra ${resultado.numero} criada com sucesso!`);
+    avisar(`✅ Ordem de Compra ${resultado.numero} criada com sucesso!`);
   } catch (err) {
-    alert("Erro ao criar OV: " + err.message);
+    avisar("Erro ao criar OV: " + err.message);
   } finally {
     setEnviando(false);
   }
@@ -436,7 +437,7 @@ const handleAbrirCotacao = async (cotacao) => {
       setAbaAtiva('automatico');
       setModal('nova');
     } catch (err) {
-      alert('Erro ao carregar cotação: ' + err.message);
+      avisar('Erro ao carregar cotação: ' + err.message);
     }
    } else if (cotacao.status === 'enviada' || cotacao.status === 'finalizada' || cotacao.status === 'respondida') {
     // ← MODO VISUALIZAÇÃO (enviada/finalizada/respondida) 
@@ -449,27 +450,27 @@ const handleAbrirCotacao = async (cotacao) => {
     // modal de edição — o histórico fica preservado mas o comprador
     // recotaria via "+ Nova Cotação" a partir da RC (que já foi
     // desbloqueada quando a cotação foi cancelada).
-    alert(
+    avisar(
       `Cotação ${cotacao.numero} foi cancelada.\n\n` +
       `A RC vinculada está desbloqueada. Use "+ Nova Cotação" para cotar novamente os itens.`
     );
   } else {
-    alert('Status desconhecido: ' + cotacao.status);
+    avisar('Status desconhecido: ' + cotacao.status);
   }
 };
 
   // Excluir Cotação
   const handleExcluir = async () => {
-    if (!window.confirm('Tem certeza que deseja excluir esta cotação?')) return;
+    if (!(await confirmar('Tem certeza que deseja excluir esta cotação?'))) return;
     try {
       await excluirCotacao(editandoId);
-      alert('Cotação excluída com sucesso!');
+      avisar('Cotação excluída com sucesso!');
       await listarCotacoes();
       setModal(null);
       setEditandoId(null);
       setCotacaoEditando(null);
     } catch (err) {
-      alert('Erro ao excluir: ' + err.message);
+      avisar('Erro ao excluir: ' + err.message);
     }
   };
 

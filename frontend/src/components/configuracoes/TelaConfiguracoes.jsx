@@ -19,6 +19,7 @@ import ConfigFiscal from "./ConfigFiscal"; // etapa 18g.1
 import ConfigOcorrencias from "./ConfigOcorrencias"; // etapa 18h.4a
 import BemVindo from "./BemVindo"; // etapa 18i
 import TiposEquipamento from "./TiposEquipamento"; // B2.0
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 // ─────────────────────────────────────────────────────────────────────────
 // HELPERS de conversão minuto ↔ HH:MM
@@ -435,7 +436,7 @@ function SecaoFeriados({ C, s, onErro }) {
   }
 
   async function remover(feriado) {
-    if (!window.confirm(`Remover feriado "${feriado.nome}"?`)) return;
+    if (!(await confirmar(`Remover feriado "${feriado.nome}"?`))) return;
     try {
       await apiService.delete(`/configuracoes/feriados/${feriado.id}`);
       carregar();

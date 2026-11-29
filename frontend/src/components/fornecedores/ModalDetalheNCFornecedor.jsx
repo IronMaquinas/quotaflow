@@ -9,6 +9,7 @@ import ImagemZoom from "../shared/ImagemZoom"; // 18ze: zoom no ver foto
 import apiService from '../../services/apiService';
 import { fmtD } from '../../utils/formatters';
 import ModalGerarPdfNC from '../naoConformidades/ModalGerarPdfNC';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 const STATUS_TRATATIVA = {
   nao_enviado:          { l: 'Aguardando envio',   c: '#6b7280', icon: '⏳' },
@@ -71,7 +72,7 @@ export default function ModalDetalheNCFornecedor({ C, s, detalhe, carregando, on
       setMensagem('');
       onAtualizar();
     } catch (e) {
-      alert('Erro: ' + e.message);
+      avisar('Erro: ' + e.message);
     } finally {
       setEnviando(false);
     }
@@ -86,7 +87,7 @@ export default function ModalDetalheNCFornecedor({ C, s, detalhe, carregando, on
       await apiService.upload(`/fornecedor/nao-conformidades/${cabecalho.id}/anexo`, form);
       onAtualizar();
     } catch (e) {
-      alert('Erro ao enviar anexo: ' + e.message);
+      avisar('Erro ao enviar anexo: ' + e.message);
     } finally {
       setEnviando(false);
     }
@@ -95,7 +96,7 @@ export default function ModalDetalheNCFornecedor({ C, s, detalhe, carregando, on
   const responder = async () => {
     if (!mostrarResponder) return;
     if (mostrarResponder === 'contestada' && !motivoResposta.trim()) {
-      alert('Descreva o motivo da contestação.');
+      avisar('Descreva o motivo da contestação.');
       return;
     }
     setRespondendo(true);
@@ -110,7 +111,7 @@ export default function ModalDetalheNCFornecedor({ C, s, detalhe, carregando, on
       setMotivoResposta('');
       onAtualizar();
     } catch (e) {
-      alert('Erro: ' + e.message);
+      avisar('Erro: ' + e.message);
     } finally {
       setRespondendo(false);
     }

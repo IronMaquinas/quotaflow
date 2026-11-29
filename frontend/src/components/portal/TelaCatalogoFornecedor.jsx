@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import apiService from '../../services/apiService';
 import ConferenciaUpload from './ConferenciaUpload'; // Q14
 import { processarCSVFornecedor } from './csvFornecedorUtils';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 // TelaCatalogoFornecedor.jsx
 //
@@ -88,12 +89,12 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
 
   const salvarForm = async () => {
     if (!form.nome || !form.preco_unitario) {
-      alert('Nome e preço unitário são obrigatórios');
+      avisar('Nome e preço unitário são obrigatórios');
       return;
     }
     const preco = parseFloat(form.preco_unitario);
     if (isNaN(preco) || preco <= 0) {
-      alert('Preço unitário inválido');
+      avisar('Preço unitário inválido');
       return;
     }
 
@@ -111,19 +112,19 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
       setEditandoId(null);
       await carregarItens();
     } catch (err) {
-      alert('Erro ao salvar: ' + (err?.message || 'erro desconhecido'));
+      avisar('Erro ao salvar: ' + (err?.message || 'erro desconhecido'));
     } finally {
       setSalvando(false);
     }
   };
 
   const removerItem = async (id) => {
-    if (!confirm('Remover este produto do seu catálogo?')) return;
+    if (!(await confirmar('Remover este produto do seu catálogo?'))) return;
     try {
       await apiService.delete(`/fornecedor/produtos/${id}`);
       await carregarItens();
     } catch (err) {
-      alert('Erro ao remover: ' + (err?.message || 'erro desconhecido'));
+      avisar('Erro ao remover: ' + (err?.message || 'erro desconhecido'));
     }
   };
 
@@ -147,11 +148,11 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
   const handleProcessarCSV = useCallback(() => {
     const resultado = processarCSVFornecedor(importacao.csvTexto);
     if (resultado.erro) {
-      alert(resultado.erro);
+      avisar(resultado.erro);
       return;
     }
     if (resultado.itens.length === 0) {
-      alert('Nenhuma linha válida encontrada no CSV.');
+      avisar('Nenhuma linha válida encontrada no CSV.');
       return;
     }
     setImportacao((prev) => ({
@@ -171,7 +172,7 @@ export default function TelaCatalogoFornecedor({ fornecedorId, C, s, fmtBRL }) {
       setImportacao((prev) => ({ ...prev, etapa: 'concluido', resultado: resp }));
       await carregarItens();
     } catch (err) {
-      alert('Erro ao importar: ' + (err?.message || 'erro desconhecido'));
+      avisar('Erro ao importar: ' + (err?.message || 'erro desconhecido'));
       setImportacao((prev) => ({ ...prev, etapa: 'preview' }));
     }
   }, [importacao.itens]);

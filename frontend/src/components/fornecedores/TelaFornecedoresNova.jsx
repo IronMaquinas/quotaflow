@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useFornecedores } from "../../hooks/useFornecedores";
 import apiService from "../../services/apiService";
 import { useOpcoesAtuacao, PainelAtuacao, ResumoAtuacao, atuacaoDe, atuacaoVazia, nomeAtuacao, DIMENSOES_ATUACAO } from "../shared/SeletorAtuacao";
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaFornecedoresNova({ fmtD, C, s }) {
   const { fornecedores, loading, erro, listar, criar, atualizar, deletar } = useFornecedores();
@@ -100,7 +101,7 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
   const consultarCNPJ = async () => {
     const cnpjLimpo = form.cnpj.replace(/\D/g, "");
     if (cnpjLimpo.length !== 14) {
-      alert("Digite um CNPJ válido (14 dígitos)");
+      avisar("Digite um CNPJ válido (14 dígitos)");
       return;
     }
 
@@ -124,7 +125,7 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
     try {
       const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjLimpo}`);
       if (res.status === 404) {
-        alert("CNPJ não encontrado na Receita Federal. Verifique o número digitado.");
+        avisar("CNPJ não encontrado na Receita Federal. Verifique o número digitado.");
         return;
       }
       if (!res.ok) throw new Error(`Erro ${res.status}: ${res.statusText}`);
@@ -144,10 +145,10 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
         contato_email: data.email || f.contato_email,
         contato_telefone: data.telefone ? formatarTelefone(data.telefone) : f.contato_telefone,
       }));
-      alert("Dados carregados com sucesso!");
+      avisar("Dados carregados com sucesso!");
     } catch (e) {
       console.error("Erro na consulta CNPJ:", e);
-      alert("Erro ao consultar CNPJ: " + e.message);
+      avisar("Erro ao consultar CNPJ: " + e.message);
     } finally {
       setConsultandoCNPJ(false);
     }
@@ -156,7 +157,7 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
   // ─── SALVAR ────────────────────────────────────────────────
   const handleSalvar = async () => {
     if (!form.nome || !form.contato_email) {
-      alert("Preencha nome e e-mail de contato");
+      avisar("Preencha nome e e-mail de contato");
       return;
     }
 
@@ -205,9 +206,9 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
       setModal(null);
       resetForm();
       await listar();
-      alert(modal === "novo" ? "Fornecedor criado!" : "Fornecedor atualizado!");
+      avisar(modal === "novo" ? "Fornecedor criado!" : "Fornecedor atualizado!");
     } catch (e) {
-      alert("Erro: " + e.message);
+      avisar("Erro: " + e.message);
     } finally {
       setProcessando(false);
     }
@@ -273,10 +274,10 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
     setConvidandoId(forn.id);
     try {
       const r = await apiService.post(`/fornecedores/${forn.id}/convidar`, { email: email.trim() });
-      alert(r?.mensagem || "Convite enviado!");
+      avisar(r?.mensagem || "Convite enviado!");
       await listar();
     } catch (e) {
-      alert("Erro: " + (e.message || "não foi possível enviar o convite"));
+      avisar("Erro: " + (e.message || "não foi possível enviar o convite"));
     } finally {
       setConvidandoId(null);
     }
@@ -334,7 +335,7 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
       const r = await apiService.post("/fornecedores/convidar-novo", { cnpj, email, nome: (modalConvite?.nome || "").trim() });
       setModalConvite(null);
       await carregarConvitesNovos();
-      alert(r?.mensagem || "Convite enviado!");
+      avisar(r?.mensagem || "Convite enviado!");
     } catch (err) {
       setErroConvite(err.message || "Não foi possível enviar o convite.");
     } finally {
@@ -352,22 +353,22 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
     try {
       const r = await apiService.post("/fornecedores/convidar-novo", { cnpj: c.cnpj, email: c.email, nome: c.nome || "" });
       await carregarConvitesNovos();
-      alert(r?.mensagem || "Convite reenviado!");
+      avisar(r?.mensagem || "Convite reenviado!");
     } catch (err) {
-      alert("Erro: " + (err.message || "não foi possível reenviar"));
+      avisar("Erro: " + (err.message || "não foi possível reenviar"));
     } finally {
       setAcaoConviteId(null);
     }
   };
 
   const cancelarConviteNovo = async (c) => {
-    if (!window.confirm(`Cancelar o convite enviado para ${c.email}? O link do e-mail deixa de funcionar.`)) return;
+    if (!(await confirmar(`Cancelar o convite enviado para ${c.email}? O link do e-mail deixa de funcionar.`))) return;
     setAcaoConviteId(c.id);
     try {
       await apiService.delete(`/fornecedores/convites/${c.id}`);
       await carregarConvitesNovos();
     } catch (err) {
-      alert("Erro: " + (err.message || "não foi possível cancelar"));
+      avisar("Erro: " + (err.message || "não foi possível cancelar"));
     } finally {
       setAcaoConviteId(null);
     }
@@ -379,17 +380,17 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
       await atualizar(fornecedor.id, { ativo: !fornecedor.ativo });
       await listar();
     } catch (e) {
-      alert("Erro: " + e.message);
+      avisar("Erro: " + e.message);
     }
   };
 
   const handleDeletar = async (id) => {
-    if (!window.confirm("Tem certeza?")) return;
+    if (!(await confirmar("Tem certeza?"))) return;
     try {
       await deletar(id);
       await listar();
     } catch (e) {
-      alert("Erro: " + e.message);
+      avisar("Erro: " + e.message);
     }
   };
 

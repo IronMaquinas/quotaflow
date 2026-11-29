@@ -6,6 +6,7 @@
 import { useState, useEffect, useRef } from 'react';
 import apiService from '../../services/apiService';
 import { fmtBRL, fmtD } from '../../utils/formatters';
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 function normalizarBusca(texto) {
   return String(texto || '')
@@ -49,7 +50,7 @@ export default function TelaMeusPedidosFornecedor({ C, s, usuario }) {
       const data = await apiService.get(`/fornecedor/meus-pedidos/${p.ordem_venda_id}`);
       setModalDetalhe(data);
     } catch (e) {
-      alert('Erro ao carregar detalhes: ' + e.message);
+      avisar('Erro ao carregar detalhes: ' + e.message);
     } finally {
       setCarregandoDetalhe(false);
     }
@@ -109,7 +110,7 @@ export default function TelaMeusPedidosFornecedor({ C, s, usuario }) {
       );
       window.open(url, '_blank', 'noopener,noreferrer');
     } catch (e) {
-      alert('Erro ao baixar XML: ' + e.message);
+      avisar('Erro ao baixar XML: ' + e.message);
     }
   };
 

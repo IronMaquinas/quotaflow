@@ -28,6 +28,7 @@ import apiService from '../../services/apiService';
 import { Toggle } from "../../plataforma/ModulosPlataforma"; // Q2
 import ConfirmarExclusao from "../shared/ConfirmarExclusao"; // 18ze: ✕ pergunta antes de excluir
 import { linhasMarca, desenharMarca, alturaMarca, pegarGps } from "../../utils/marcaFoto"; // 18c
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 const marcaNC = async (ref = null) => ({ oque: "Não conformidade", ref: ref || null, quem: // 18c.1: ref = NC, item, lote, NF… (rastreabilidade)
    (() => { try { return JSON.parse(localStorage.getItem("usuario") || "null")?.nome || null; } catch { return null; } })(), gps: await pegarGps(2500) });
 
@@ -372,7 +373,7 @@ export default function ModalNovaNC({ C, s, onFechar, onAtualizar }) {
         }
         setProgressoAnexo(null);
         if (falhas.length > 0) {
-          alert(`NC ${r?.nc?.numero_nc || ''} registrada, mas ${falhas.length} anexo(s) falharam:\n\n${falhas.join('\n')}\n\nVocê pode anexar de novo pelo detalhe da NC.`);
+          avisar(`NC ${r?.nc?.numero_nc || ''} registrada, mas ${falhas.length} anexo(s) falharam:\n\n${falhas.join('\n')}\n\nVocê pode anexar de novo pelo detalhe da NC.`);
         }
       }
 

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useEquipamentos } from '../../hooks/useEquipamentos';
 import apiService from '../../services/apiService'; // B2.0: tipos de equipamento da empresa
+import { avisar, confirmar } from "../shared/dialogos"; // Q22
 
 export default function TelaEquipamentos({ fmtBRL, fmtD, C, s }) {
   const { equipamentos, loading, erro, listar, criar, atualizar, deletar } = useEquipamentos();
@@ -41,17 +42,17 @@ export default function TelaEquipamentos({ fmtBRL, fmtD, C, s }) {
       setForm({ tag: '', nome: '', local: '', fabricante: '', modelo: '', serie: '', tipo_id: '', placa: '' });
       await listar();
     } catch (err) {
-      alert('Erro: ' + err.message);
+      avisar('Erro: ' + err.message);
     }
   };
 
   const excluir = async (id) => {
-    if (!confirm('Desativar este equipamento?')) return;
+    if (!(await confirmar('Desativar este equipamento?'))) return;
     try {
       await deletar(id);
       await listar();
     } catch (err) {
-      alert('Erro: ' + err.message);
+      avisar('Erro: ' + err.message);
     }
   };
 
