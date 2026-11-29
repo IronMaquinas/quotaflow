@@ -357,6 +357,7 @@ async function mensagem(supabase, tenantId, quem, id, body = {}, { locatarioId =
 /** foto (já comprimida e com a tarja do SIN no aparelho) ou BO/documento — os dois lados, enquanto não encerrada */
 async function anexar(supabase, tenantId, quem, id, body = {}, { locatarioId = null } = {}) {
   const o = locatarioId ? await doLocatario(supabase, tenantId, locatarioId, id) : await doTenant(supabase, tenantId, id); if (!o) return { status: 404, erro: 'Ocorrência não encontrada' };
+  if (!locatarioId && quem.perfis && !podeOrigem(quem.perfis, await config(supabase, tenantId), o.origem)) return { status: 409, erro: 'Seu perfil não tem acesso a esta ocorrência' }; // Q25: anexar seguia aberto a qualquer perfil
   if (o.status === 'encerrada') return { status: 409, erro: 'Ocorrência encerrada — não recebe mais arquivos' };
   const tipo = body.tipo === 'bo' ? 'bo' : body.tipo === 'documento' ? 'documento' : 'foto';
   if (!MIME[body.mime] || (tipo === 'foto' && !/^image\//.test(body.mime))) return { status: 400, erro: tipo === 'foto' ? 'Foto: JPG ou PNG' : 'Arquivo: PDF, JPG ou PNG' };

@@ -98,7 +98,7 @@ const ESPERADO = {
   'services/epi.js': '9b0dccea86e23c7d5f3af1132159f0ee', // etapa 12d.1b
   'front:TelaEpi.jsx': 'f9a0279f2d8916f32549f4a3f7108438', // etapa 12d.3
   'front:BibliotecaEpi.jsx': 'e54d2c680ad3692518681de67bf00169', // etapa 12d.1b (novo)
-  'services/epiEntregas.js': 'fec08c1dc85c386e57e5a01474871c8f', // etapa 12d.3
+  'services/epiEntregas.js': 'cea5e9c50c04d763786d2b0b4872e0ed', // etapa Q25
   'services/conformidade.js': '0f71e3975d9affeca50c8f79de3fba0e', // etapa 18zw
   'front:GestaoEpi.jsx': '6c823820e98a6d78c736540aea8e67f8', // etapa 12d.3
   'front:AssinaturaTela.jsx': 'db713a14a03390f9072d06f1de697b90', // etapa 12d.2 (novo)
@@ -277,7 +277,7 @@ const ESPERADO = {
   'front:CampoPessoa.jsx': 'efa3cd5aee2eeadae0805e7d4b6e8daa', // etapa 18g.2c
   'front:gerarRelatorioTarefas.js': '9713bfcc065f60aba6bb72fd9d82f31f', // etapa E3
   'front:AcaoDocFiscal.jsx': 'eed319fa1d63b104146db0b8eabcd7ed', // etapa 18g.2.7
-  'services/ocorrencias.js': 'ebb41cbc522bb93e6265257ea60a711e', // etapa 18r
+  'services/ocorrencias.js': '54c863b3b837727c850bf1a6720b47e2', // etapa Q25
   'routes/ocorrencias.js': '7a494a88eed51ce7c7965f0bd585c82e', // etapa 18p
   'migrations/068_ocorrencias.sql': '4fff8fd8dccd6dd91dbb2f145bd19a22', // etapa 18h (novo)
   'front:RegistrarOcorrencia.jsx': '2ca7c16adf79ddc522e4e62adfca4744', // etapa 18ze
@@ -540,9 +540,10 @@ const ESPERADO = {
   'front:dialogos.jsx': '845c9858421f195cb951c86d9e61dc94', // etapa Q22 (novo)
 };
 
-// Antes de copiar a etapa Q24 — base: Q23 (2396204)
+// Antes de copiar a etapa Q25 — base: Q24 (f1472e1)
 const ANTES = {
-  'routes/spot.js': '48e95667aab67f1ae9bab2fe17ff8a6f',
+  'services/ocorrencias.js': 'ebb41cbc522bb93e6265257ea60a711e',
+  'services/epiEntregas.js': 'fec08c1dc85c386e57e5a01474871c8f',
 };
 
 const RAIZ = process.cwd();
@@ -580,7 +581,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q24)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q25)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);

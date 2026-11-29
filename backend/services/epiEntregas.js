@@ -243,7 +243,7 @@ async function devolver(supabase, tenantId, usuario, itemId, { estado, obs } = {
   if (!['bom', 'danificado'].includes(estado)) return { status: 400, erro: 'Informe o estado: bom ou danificado' };
   const it = (await q(supabase.from('epi_entrega_itens').select('*').eq('tenant_id', tenantId).eq('id', itemId)))[0];
   if (!it) return { status: 404, erro: 'Item de entrega não encontrado' };
-  if (it.devolvido_em) return { status: 400, erro: 'Esse EPI já foi devolvido' };
+  if (it.devolvido_em) return { status: 409, erro: 'Esse EPI já foi devolvido' }; // Q25: 409
   let movimento = null;
   if (estado === 'bom' && it.item_consumo_id) {
     const qtd = Number(it.quantidade);
