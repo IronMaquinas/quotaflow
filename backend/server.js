@@ -186,6 +186,7 @@ app.use('/api/bid-link', require('./routes/bidLink')); // etapa 15b — link do 
 app.use('/api/at-link', require('./routes/atLink')); // etapa 16c — link do motorista para a AT (público, token)
 app.use('/api/reserva-link', require('./routes/reservaLink')); // T2 — 🔗 link de cadastro da reserva de turismo (público, token)
 app.use('/api/parceria-convite', require('./routes/parceriaConvite')); // T4 — 🤝 convite da agência para a empresa de ônibus (público, token)
+app.get('/api/legal', async (req, res) => { try { res.json(await require('./services/termos').publico(require('./db').supabase)); } catch (e) { console.error('ERR legal', e.message); res.status(500).json({ erro: 'Erro interno' }); } }); // L2 — ⚖ texto vigente (público)
 app.use('/api/termos', tenantMiddleware, require('./routes/termos')); // L1 — ⚖ termos de uso, privacidade (LGPD) e exclusão da conta
 app.use('/api/turismo-parceiro', tenantMiddleware, exigirModulo(['turismo_parceiro', 'turismo']), require('./routes/turismoParceiro')); // T4 — 🤝 a empresa de ônibus nas viagens em que é parceira
 app.use('/api/notificacoes', tenantMiddleware, require('./routes/notificacoes').usuario); // etapa 18n: 🔔 Central de Notificações

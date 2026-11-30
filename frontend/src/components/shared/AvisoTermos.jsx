@@ -3,18 +3,18 @@
 //   "Ler" abre o texto aqui mesmo; "Depois" adia só nesta sessão (volta no próximo acesso).
 import { useEffect, useState } from "react";
 import apiService from "../../services/apiService";
-import { TERMOS, PRIVACIDADE, VERSAO } from "../../legal/textosLegais";
+import { carregarLegal, preencher } from "../../legal/textosLegais";
 import { Secoes } from "../../TelaLegal";
 
 export default function AvisoTermos({ C, usuario }) {
   const perfis = [usuario?.perfil, ...(Array.isArray(usuario?.perfis) ? usuario.perfis : [])];
   const pode = perfis.some((p) => ["admin", "gestor"].includes(p));
   const [sit, setSit] = useState(null); const [ler, setLer] = useState(null); const [ok, setOk] = useState(false); const [env, setEnv] = useState(false); const [erro, setErro] = useState("");
-  const [adiado, setAdiado] = useState(() => { try { return sessionStorage.getItem("qf_termos_adiado") === VERSAO; } catch { return false; } });
-  useEffect(() => { if (pode) apiService.get("/termos/situacao").then(setSit).catch(() => {}); }, [pode]);
+  const [L, setL] = useState(null); const [adiado, setAdiado] = useState(false);
+  useEffect(() => { if (pode) { apiService.get("/termos/situacao").then((x) => { setSit(x); try { setAdiado(sessionStorage.getItem("qf_termos_adiado") === x.versao); } catch { /* ok */ } }).catch(() => {}); carregarLegal().then(setL); } }, [pode]);
   if (!pode || !sit?.pendente || adiado) return null;
   const aceitar = async () => { setEnv(true); setErro(""); try { await apiService.post("/termos/aceitar", { aceito: true }); setSit({ ...sit, pendente: false }); } catch (e) { setErro(e?.response?.data?.erro || e.message); } finally { setEnv(false); } };
-  const adiar = () => { try { sessionStorage.setItem("qf_termos_adiado", VERSAO); } catch { /* ok */ } setAdiado(true); };
+  const adiar = () => { try { sessionStorage.setItem("qf_termos_adiado", sit.versao); } catch { /* ok */ } setAdiado(true); };
   return <div style={{ position: "fixed", inset: 0, zIndex: 1200, background: "#000b", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
     <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderTop: `3px solid ${C.accent}`, borderRadius: 12, width: "min(640px, 100%)", maxHeight: "92vh", display: "flex", flexDirection: "column", color: C.text }}>
       <div style={{ padding: "16px 18px 8px" }}>
@@ -25,7 +25,7 @@ export default function AvisoTermos({ C, usuario }) {
           <button type="button" onClick={() => setLer(ler === "privacidade" ? null : "privacidade")} style={{ background: ler === "privacidade" ? C.accent : "transparent", color: ler === "privacidade" ? "#fff" : C.accent, border: `1px solid ${C.accent}`, borderRadius: 6, padding: "6px 12px", cursor: "pointer", fontFamily: "inherit", fontSize: 13 }}>🔒 Ler a Privacidade</button>
         </div>
       </div>
-      {ler && <div style={{ flex: 1, overflowY: "auto", margin: "0 18px", padding: "4px 14px 14px", background: "#fff", borderRadius: 8 }}><Secoes secoes={ler === "termos" ? TERMOS : PRIVACIDADE} /></div>}
+      {ler && <div style={{ flex: 1, overflowY: "auto", margin: "0 18px", padding: "4px 14px 14px", background: "#fff", borderRadius: 8 }}><Secoes secoes={preencher(ler === "termos" ? L?.termos : L?.privacidade, L?.dados)} /></div>}
       <div style={{ padding: "12px 18px 16px", display: "grid", gap: 10 }}>
         <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13.5, cursor: "pointer", lineHeight: 1.5 }}>
           <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0 }} />

@@ -1,26 +1,40 @@
-// services/termos.js — etapa L1: ⚖ Termos de Uso + Política de Privacidade (LGPD) e pedido de exclusão da conta
-//   VERSAO: data da versão vigente dos textos (frontend/src/legal/textosLegais.js). Mudou o texto → mude TERMOS_VERSAO no Render
-//   (ou a constante abaixo) e o admin de cada empresa aceita de novo no próximo acesso.
+// services/termos.js — etapas L1/L2: ⚖ Termos de Uso + Política de Privacidade (LGPD) e pedido de exclusão da conta
+//   L2: o texto vigente fica em documentos_legais (editado no Console da Plataforma). Versão vigente = a última PUBLICADA;
+//   sem nenhuma publicada, vale TERMOS_VERSAO do Render ou a constante (o texto-modelo do frontend). Publicar → admins aceitam de novo.
 //   Aceite: grava quem, versão, quando, IP e navegador (aceites_termos) — no cadastro (obrigatório) e na atualização.
 //   Exclusão: só o administrador pede; 15 dias para desistir; a plataforma é avisada por e-mail e executa (e confirma ao cliente).
-const VERSAO = process.env.TERMOS_VERSAO || '2026-12-01';
+const VERSAO = process.env.TERMOS_VERSAO || '2026-12-01'; // reserva quando ainda não há versão publicada no Console
 const PRAZO_EXCLUSAO_DIAS = 15;
 
 async function q(p) { const { data, error } = await p; if (error) throw new Error(error.message); return data || []; }
 const txt = (v, n) => { const s = String(v ?? '').trim(); return s ? s.slice(0, n) : null; };
-const semTabela = (e) => /aceites_termos|pedidos_exclusao|termos_versao/.test(String(e?.message || e));
+const semTabela = (e) => /aceites_termos|pedidos_exclusao|termos_versao|documentos_legais/.test(String(e?.message || e));
+
+// ─── L2: texto vigente (com cache curto) ─────────────────────────────────────
+let _cache = { em: 0, doc: undefined };
+async function vigente(sb) {
+  if (_cache.doc !== undefined && Date.now() - _cache.em < 60000) return _cache.doc;
+  let doc = null;
+  try { doc = (await q(sb.from('documentos_legais').select('*').eq('status', 'publicado'))).sort((a, b) => String(b.publicado_em || '').localeCompare(String(a.publicado_em || '')))[0] || null; }
+  catch (e) { if (!semTabela(e)) throw e; }
+  _cache = { em: Date.now(), doc }; return doc;
+}
+const limparCache = () => { _cache = { em: 0, doc: undefined }; };
+async function versaoVigente(sb) { return (await vigente(sb))?.versao || VERSAO; }
+/** público: texto vigente para as páginas #termos/#privacidade e para o aviso (null → o frontend usa o modelo dele) */
+async function publico(sb) { const d = await vigente(sb); return d ? { versao: d.versao, dados: d.dados, termos: d.termos, privacidade: d.privacidade, publicado_em: d.publicado_em } : { versao: VERSAO, modelo: true }; }
 const ipDe = (req) => (req ? String(req.ip || '').slice(0, 64) : null);
 const uaDe = (req) => (req ? String(req.headers?.['user-agent'] || '').slice(0, 300) : null);
 
 /** grava o aceite (falha silenciosa se a migration 144 ainda não rodou — o cadastro não pode quebrar por isso) */
 async function registrarAceite(sb, { tenantId = null, fornecedorId = null, usuario = null, origem = 'cadastro', req = null }) {
-  const agora = new Date().toISOString();
+  const agora = new Date().toISOString(); const versao = await versaoVigente(sb).catch(() => VERSAO);
   try {
     await q(sb.from('aceites_termos').insert([{ tenant_id: tenantId, fornecedor_id: fornecedorId != null ? String(fornecedorId) : null, usuario_id: usuario?.id != null ? String(usuario.id) : null,
-      usuario_nome: usuario?.nome || null, usuario_email: usuario?.email || null, documento: 'termos_e_privacidade', versao: VERSAO, origem, ip: ipDe(req), user_agent: uaDe(req), aceito_em: agora }]).select());
-    if (tenantId != null) await q(sb.from('tenants').update({ termos_versao: VERSAO, termos_aceito_em: agora }).eq('id', tenantId).select());
-    if (fornecedorId != null) await q(sb.from('fornecedores').update({ termos_versao: VERSAO, termos_aceito_em: agora }).eq('id', fornecedorId).select());
-    return { ok: true, versao: VERSAO };
+      usuario_nome: usuario?.nome || null, usuario_email: usuario?.email || null, documento: 'termos_e_privacidade', versao, origem, ip: ipDe(req), user_agent: uaDe(req), aceito_em: agora }]).select());
+    if (tenantId != null) await q(sb.from('tenants').update({ termos_versao: versao, termos_aceito_em: agora }).eq('id', tenantId).select());
+    if (fornecedorId != null) await q(sb.from('fornecedores').update({ termos_versao: versao, termos_aceito_em: agora }).eq('id', fornecedorId).select());
+    return { ok: true, versao };
   } catch (e) { if (semTabela(e)) return { ok: false, aviso: 'migration 144 pendente' }; throw e; }
 }
 
@@ -29,7 +43,8 @@ async function situacao(sb, tenantId, perfis = []) {
   const podeAceitar = perfis.some((p) => ['admin', 'gestor'].includes(p));
   let exclusao = null;
   try { exclusao = (await q(sb.from('pedidos_exclusao').select('*').eq('tenant_id', tenantId))).filter((p) => p.status === 'pendente')[0] || null; } catch (e) { if (!semTabela(e)) throw e; }
-  return { versao: VERSAO, aceita: t.termos_versao || null, aceito_em: t.termos_aceito_em || null, pendente: t.termos_versao !== VERSAO, pode_aceitar: podeAceitar,
+  const versao = await versaoVigente(sb);
+  return { versao, aceita: t.termos_versao || null, aceito_em: t.termos_aceito_em || null, pendente: t.termos_versao !== versao, pode_aceitar: podeAceitar,
     exclusao: exclusao ? { id: exclusao.id, executar_apos: exclusao.executar_apos, criado_em: exclusao.criado_em, por: exclusao.usuario_nome } : null };
 }
 
@@ -64,4 +79,36 @@ async function cancelarExclusao(sb, tenantId, perfis) {
   return { ok: true };
 }
 
-module.exports = { VERSAO, PRAZO_EXCLUSAO_DIAS, registrarAceite, situacao, aceitar, pedirExclusao, cancelarExclusao };
+// ─── L2: Console da Plataforma — rascunho, publicação e histórico ─────────────
+const secoesOk = (v) => Array.isArray(v) && v.length > 0 && v.length <= 60 && v.every((x) => x && typeof x.t === 'string' && x.t.trim() && Array.isArray(x.p) && x.p.every((y) => typeof y === 'string'));
+const CAMPOS = ['marca', 'razao_social', 'cnpj', 'cidade_uf', 'email_privacidade', 'foro', 'hospedagem'];
+async function consoleListar(sb) {
+  const todos = await q(sb.from('documentos_legais').select('*'));
+  const rascunho = todos.find((d) => d.status === 'rascunho') || null;
+  const publicadas = todos.filter((d) => d.status === 'publicado').sort((a, b) => String(b.publicado_em || '').localeCompare(String(a.publicado_em || '')));
+  return { rascunho, vigente: publicadas[0] || null, historico: publicadas.map(({ id, versao, publicado_em, publicado_por, nota }) => ({ id, versao, publicado_em, publicado_por, nota })) };
+}
+async function consoleSalvar(sb, quem, b = {}) {
+  if (!secoesOk(b.termos) || !secoesOk(b.privacidade)) return { status: 400, erro: 'Cada seção precisa de título; o texto vai em parágrafos.' };
+  const dados = Object.fromEntries(CAMPOS.map((k) => [k, String(b.dados?.[k] ?? '').slice(0, 300)]));
+  const corpo = { dados, termos: b.termos, privacidade: b.privacidade, nota: String(b.nota || '').slice(0, 500) || null, atualizado_em: new Date().toISOString() };
+  const r = (await q(sb.from('documentos_legais').select('*'))).find((d) => d.status === 'rascunho');
+  if (r) return (await q(sb.from('documentos_legais').update(corpo).eq('id', r.id).select()))[0];
+  return (await q(sb.from('documentos_legais').insert([{ ...corpo, status: 'rascunho', versao: null, criado_em: corpo.atualizado_em, criado_por: quem || null }]).select()))[0];
+}
+async function consolePublicar(sb, quem) {
+  const todos = await q(sb.from('documentos_legais').select('*'));
+  const r = todos.find((d) => d.status === 'rascunho'); if (!r) return { status: 404, erro: 'Salve um rascunho antes de publicar.' };
+  const falta = CAMPOS.filter((k) => !String(r.dados?.[k] || '').trim() || /\[.*preencher.*\]/i.test(String(r.dados[k])));
+  if (falta.length) return { status: 409, erro: `Preencha os dados da empresa antes de publicar: ${falta.join(', ')}.` };
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  let versao = hoje; let n = 2; const usadas = new Set(todos.map((d) => d.versao).filter(Boolean)); while (usadas.has(versao)) versao = `${hoje}.${n++}`;
+  const d = (await q(sb.from('documentos_legais').update({ status: 'publicado', versao, publicado_em: new Date().toISOString(), publicado_por: quem || null }).eq('id', r.id).select()))[0];
+  limparCache(); return { ok: true, versao: d.versao };
+}
+async function consoleDescartar(sb) {
+  const r = (await q(sb.from('documentos_legais').select('*'))).find((d) => d.status === 'rascunho'); if (!r) return { status: 404, erro: 'Não há rascunho.' };
+  await q(sb.from('documentos_legais').delete().eq('id', r.id)); return { ok: true };
+}
+
+module.exports = { versaoVigente, publico, limparCache, consoleListar, consoleSalvar, consolePublicar, consoleDescartar, VERSAO, PRAZO_EXCLUSAO_DIAS, registrarAceite, situacao, aceitar, pedirExclusao, cancelarExclusao };

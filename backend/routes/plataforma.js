@@ -84,6 +84,13 @@ const responder = (fn) => async (req, res) => {
 };
 
 router.get('/me', (req, res) => res.json({ admin: req.plataformaAdmin }));
+// L2: ⚖ Termos de Uso e Política de Privacidade — editar, publicar e histórico (texto vigente vai para #termos/#privacidade sem deploy)
+const TL = require('../services/termos');
+const quemConsole = (req) => String(req.plataformaAdmin?.email || req.plataformaAdmin?.nome || req.plataformaAdmin || 'console');
+router.get('/legal', responder(() => TL.consoleListar(supabase)));
+router.put('/legal/rascunho', responder((req) => TL.consoleSalvar(supabase, quemConsole(req), req.body || {})));
+router.delete('/legal/rascunho', responder(() => TL.consoleDescartar(supabase)));
+router.post('/legal/publicar', responder((req) => TL.consolePublicar(supabase, quemConsole(req))));
 router.get('/visao-geral', responder(() => C.visaoGeral()));
 router.get('/pendentes', responder(() => C.pendentes()));
 router.get('/transportadoras', responder(() => C.listarTransportadoras()));
