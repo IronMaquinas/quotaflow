@@ -60,11 +60,11 @@ useEffect(() => {
 
       {!selected && (
         <div style={{ ...s.card, overflow: 'hidden' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '150px 2fr 1fr 1fr 1fr 120px', padding: '12px 18px', background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: '0.08em' }}>
+          <div className="qf-cab" style={{ display: 'grid', gridTemplateColumns: '150px 2fr 1fr 1fr 1fr 120px', padding: '12px 18px', background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: '0.08em' }}>
             <span>NÚMERO</span><span>FORNECEDOR</span><span>VALOR TOTAL</span><span>PRAZO</span><span>DATA</span><span>STATUS</span>
           </div>
           {ordens.map(ov => (
-            <div key={ov.id} onClick={() => handleAbrirDetalhes(ov.id)} style={{ display: 'grid', gridTemplateColumns: '150px 2fr 1fr 1fr 1fr 120px', padding: '12px 18px', borderBottom: `1px solid ${C.border}22`, cursor: 'pointer', alignItems: 'center' }}
+            <div className="qf-linha" key={ov.id} onClick={() => handleAbrirDetalhes(ov.id)} style={{ display: 'grid', gridTemplateColumns: '150px 2fr 1fr 1fr 1fr 120px', padding: '12px 18px', borderBottom: `1px solid ${C.border}22`, cursor: 'pointer', alignItems: 'center' }}
               onMouseEnter={e => e.currentTarget.style.background = '#1a2233'}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
@@ -106,11 +106,11 @@ useEffect(() => {
               <div><span style={{ color: C.muted }}>Data de emissão:</span> {new Date(detalhes.criado_em).toLocaleDateString('pt-BR')} às {new Date(detalhes.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
             <div style={{ marginTop: 12 }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: C.muted, marginBottom: 8 }}>ITENS</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '8px 12px', background: C.bg, borderRadius: 6, borderBottom: `1px solid ${C.border}`, fontSize: 11 }}>
+              <div className="qf-cab" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '8px 12px', background: C.bg, borderRadius: 6, borderBottom: `1px solid ${C.border}`, fontSize: 11 }}>
                 <span>ITEM</span><span>QTD</span><span>VALOR UNIT.</span><span>TOTAL</span>
               </div>
               {detalhes.itens.map(item => (
-                <div key={item.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '8px 12px', borderBottom: `1px solid ${C.border}22` }}>
+                <div className="qf-linha" key={item.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', padding: '8px 12px', borderBottom: `1px solid ${C.border}22` }}>
                   <span>{item.nome_original || item.nome_item}</span>
                   <span>{item.quantidade}</span>
                   <span>{fmtBRL(item.valor_unitario)}</span>

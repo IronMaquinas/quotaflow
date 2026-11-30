@@ -804,7 +804,7 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
 
       {/* ─── LISTA DE FORNECEDORES ─── */}
       <div style={{ ...s.card, overflow: "hidden" }}>
-        <div style={{ 
+        <div className="qf-cab" style={{ 
           display: "grid", 
           gridTemplateColumns: "2fr 1.5fr 1fr 0.8fr 150px", 
           padding: "10px 18px", 
@@ -824,7 +824,7 @@ export default function TelaFornecedoresNova({ fmtD, C, s }) {
         {fornecedoresFiltered.map((forn, i) => {
           const contato = forn.contatos?.[0] || {};
           return (
-            <div
+            <div className="qf-linha"
               key={forn.id}
               style={{
                 display: "grid",

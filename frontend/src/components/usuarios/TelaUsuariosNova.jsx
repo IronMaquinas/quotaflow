@@ -192,7 +192,7 @@ export default function TelaUsuariosNova({ useUsuarios, C, s }) {
         </div>
       ) : (
         <div style={{ ...s.card, overflow: 'hidden' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 120px 120px 100px 100px 100px', padding: '10px 18px', background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: '0.08em' }}>
+          <div className="qf-cab" style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 120px 120px 100px 100px 100px', padding: '10px 18px', background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: '0.08em' }}>
             <span>NOME</span>
             <span>E-MAIL</span>
             <span>TELEFONE</span>
@@ -202,7 +202,7 @@ export default function TelaUsuariosNova({ useUsuarios, C, s }) {
             <span></span>
           </div>
           {usuariosFiltrados.map((u, i) => (
-            <div
+            <div className="qf-linha"
               key={u.id}
               style={{
                 display: 'grid',

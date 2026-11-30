@@ -58,7 +58,7 @@ const ESPERADO = {
   'services/atuacao.js': '8509ac0206906a7f93384350e77132bf',
   'front:SeletorAtuacao.jsx': '17afaaf69d6e4cf0c105490267d188a7',
   'front:TelaMeusDadosFornecedor.jsx': '1e8cc8a63de4debf1530042e511732f9', // etapa 14e
-  'front:TelaFornecedoresNova.jsx': 'ba93d4b71889bca6b49ac2dfae7b0694', // etapa Q22
+  'front:TelaFornecedoresNova.jsx': '58c615eb1a8ec5068fe88062145d4dde', // etapa Q38
   'front:TelaCanalSpot.jsx': 'fce8753af5d9878476cb9dfaf54efec9', // etapa 18ze
   'front:TelaFornecedorSpot.jsx': '30f4ceb3cac74e9f05a7b68f561a77c4', // etapa 18o
   'front:TelaFornecedor.jsx': 'aad0c16df9e56fcf0b2ee29df7058e46', // etapa 18n
@@ -201,8 +201,8 @@ const ESPERADO = {
   'front:CnpjsPlataforma.jsx': '0663f0bd670edb45ff9ae8d2c2ef6a09', // etapa 14e.1
   'front:ModalJustificativaCnpj.jsx': '27b4832db21e9cfb4ee52fc75cb04600', // etapa Q4
   'front:TelaMonitorCnpj.jsx': '7d9525d956277c38774adf199a1cf76e', // etapa 14e.2
-  'front:TelaOrdensVenda.jsx': '512bd9c7e27264a99854cf22925fdbc1', // etapa Q7b
-  'front:TelaUsuariosNova.jsx': '16af99a543f17af606a19087a2f81297', // etapa Q22
+  'front:TelaOrdensVenda.jsx': '604955e75e2bda7e8e6f83cfd536fb0c', // etapa Q38
+  'front:TelaUsuariosNova.jsx': '1230006c1d5da7947a175e489eca105b', // etapa Q38
   'migrations/051_comercial_bid.sql': '65c3c268119eadac6a0ecda34b72197c', // etapa 15a (novo)
   'routes/comercial.js': 'a98f3431775c6bf9c88a1c8ed701fe1e', // etapa 18b.6
   'services/bids.js': 'edb8d962c560305d4b5e50b15e937802', // etapa 18b.9
@@ -531,7 +531,7 @@ const ESPERADO = {
   'front:TelaCotacoesNova.jsx': '9a2819bdfbd9f5b30f6c970decab107a', // etapa Q22
   'front:TelaAprovacaoRetirada.jsx': 'd77056d39ff17e62ce82e27fa836f567', // etapa Q22
   'front:ModalCarregarTemplate.jsx': 'aebe0cac374a3f6393246687fe383a42', // etapa Q22
-  'front:TelaFinanceiroNova.jsx': '55322189b3b054dadfd6ae2ec1617cd6', // etapa Q22
+  'front:TelaFinanceiroNova.jsx': 'd7f868e652903c796531578502d07894', // etapa Q38
   'front:TelaGestaoCotacoesFornecedor.jsx': '7dce6d62a4933533d969cf4b6471fc0e', // etapa Q22
   'front:TelaMeusPedidosFornecedor.jsx': 'ee3eb59d6b975ae09287d6c361797615', // etapa Q22
   'front:TelaNaoConformidadesFornecedor.jsx': '291c16688d6fc55aedfa61b3acd246fa', // etapa Q22
@@ -565,11 +565,12 @@ const ESPERADO = {
   'front:InstalarApp.jsx': 'b716de0c89ec66b169956fbec88a7b19', // etapa Q37 (novo)
 };
 
-// Antes de copiar a etapa Q37 — base: Q36 (f6556f1)
+// Antes de copiar a etapa Q38 — base: Q37 (92cc018)
 const ANTES = {
-  'front:App.jsx': 'f6ca5c29f80b40796092e8ef00dbe048',
-  'front:main.jsx': '2314c013e98ec17ce16cb14cb3b62061',
-  'front:BarraCelular.jsx': '368e4bbc3eaa215b820bc76788446ab8',
+  'front:TelaFornecedoresNova.jsx': 'ba93d4b71889bca6b49ac2dfae7b0694',
+  'front:TelaUsuariosNova.jsx': '16af99a543f17af606a19087a2f81297',
+  'front:TelaOrdensVenda.jsx': '512bd9c7e27264a99854cf22925fdbc1',
+  'front:TelaFinanceiroNova.jsx': '55322189b3b054dadfd6ae2ec1617cd6',
 };
 
 const RAIZ = process.cwd();
@@ -607,7 +608,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q37)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q38)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);

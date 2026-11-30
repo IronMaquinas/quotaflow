@@ -252,7 +252,7 @@ export default function TelaFinanceiroNova({ chamados, cotacoes, equipamentos })
       </div>
 
       {/* KPIs principais */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 18 }}>
+      <div className="qf-grade-2" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 18 }}>
         {[
           { l: "Total gasto", v: fmtBRL(totalGasto), c: C.accent },
           { l: "Ordens finalizadas", v: porPeriodo.length, c: C.success },
@@ -707,7 +707,7 @@ export default function TelaFinanceiroNova({ chamados, cotacoes, equipamentos })
         <div style={{ padding: "14px 20px", borderBottom: `1px solid ${C.border}`, fontSize: 11, color: C.muted, letterSpacing: "0.08em" }}>
           HISTÓRICO DE COMPRAS APROVADAS
         </div>
-        <div
+        <div className="qf-cab"
           style={{
             display: "grid",
             gridTemplateColumns: "120px 2fr 1.2fr 90px 90px 90px 110px 90px",
@@ -731,7 +731,7 @@ export default function TelaFinanceiroNova({ chamados, cotacoes, equipamentos })
         {savings.map((c, i) => {
           const eq = equipamentos.find((e) => e.id === c.equipamentoId);
           return (
-            <div
+            <div className="qf-linha"
               key={c.id}
               style={{
                 display: "grid",
