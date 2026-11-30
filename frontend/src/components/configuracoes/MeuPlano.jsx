@@ -87,6 +87,17 @@ const METRICA = { usuario: "por usuário", equipamento: "por veículo/equipament
 const MOD_CURTO = { mensal: "Mensal", anual_mensal: "Anual (pago por mês)", anual_prepago: "Anual pré-pago" };
 const precoNa = (p, m) => (m === "anual_prepago" ? p.preco_anual : m === "anual_mensal" ? p.preco_anual_mensal ?? p.preco_mensal : p.preco_mensal);
 
+function SeloFundador({ C, f }) { // Q41: 🎁 fundador — desconto automático
+  const am = C.warn || C.warning || "#f59e0b";
+  return <div style={{ marginTop: 12, background: `${am}14`, border: `1px solid ${am}55`, borderRadius: 8, padding: "10px 12px", fontSize: 13, lineHeight: 1.55 }}>
+    <b>🎁 {f.status === "pendente" ? "Vaga de fundador reservada" : "Empresa fundadora"}</b> <span style={{ color: C.textSub }}>· {f.campanha}</span><br />
+    <span style={{ color: C.textSub }}>{f.status === "pendente" ? `Aguardando a confirmação da equipe. Depois de confirmada: ${f.desconto_inicial}% nos primeiros ${f.meses_inicial} meses (contados da 1ª cobrança) e ${f.desconto_depois}% para sempre.`
+      : f.fase === "inicial" ? `Desconto atual: ${f.desconto_inicial}% até ${dt(f.muda_em)}. Depois: ${f.desconto_depois}% para sempre, enquanto a assinatura estiver ativa.`
+      : f.fase === "depois" ? `Desconto de ${f.desconto_depois}% para sempre, enquanto a assinatura estiver ativa.`
+      : `Ao contratar: ${f.desconto_inicial}% nos primeiros ${f.meses_inicial} meses (a partir da 1ª cobrança) e ${f.desconto_depois}% para sempre depois.`}</span>
+  </div>;
+}
+
 function Assinatura({ C, s, d, contato, onPedido }) {
   const [mod, setMod] = useState("mensal"); const [conf, setConf] = useState(null); const [obs, setObs] = useState(""); const [env, setEnv] = useState(false); const [msg, setMsg] = useState(null);
   const a = d.assinatura; const pend = d.pedido_pendente;
@@ -103,6 +114,8 @@ function Assinatura({ C, s, d, contato, onPedido }) {
         {linha(a.modalidade === "anual_prepago" ? "VALOR (ANO)" : "VALOR (MÊS)", <>{din(a.valor_liquido ?? a.valor, a.moeda)}{a.desconto_pct ? <span style={{ fontSize: 11.5, color: C.success || "#22c55e" }}> · {a.desconto_pct}% off</span> : null}</>)}
         {linha("PRÓXIMA COBRANÇA", dt(a.proxima_cobranca))}{linha("COMPROMISSO ATÉ", a.modalidade === "mensal" ? "sem fidelidade" : dt(a.fim_compromisso))}
       </div> : <div style={{ fontSize: 13, color: C.textSub }}>{d.situacao === "teste" ? "Você está no teste grátis com todos os módulos. Escolha um plano abaixo para continuar depois do teste." : "Plano combinado com a equipe QuotaFlow."}</div>}
+      {d.fundador && <SeloFundador C={C} f={d.fundador} />}{/* Q41 */}
+      {d.max_usuarios != null && <div style={{ marginTop: 8, fontSize: 12.5, color: C.textSub }}>👥 Seu plano permite até <b>{d.max_usuarios}</b> usuário(s) ativo(s) (colaboradores do app não contam). Precisa de mais? Fale com a gente.</div>}
       {pend && <div style={{ marginTop: 10, fontSize: 13, color: C.warning || "#f59e0b" }}>⏳ Pedido em análise: <b>{pend.plano_nome}</b> · {MOD_CURTO[pend.modalidade] || pend.modalidade} · {pend.valor != null ? din(pend.valor, pend.moeda) : "a combinar"} — pedido por {pend.pedido_por || "—"} em {dt(pend.em)}.</div>}
       {msg && <div style={{ marginTop: 8, fontSize: 13 }}>{msg}</div>}
     </div>

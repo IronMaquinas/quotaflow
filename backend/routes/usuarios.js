@@ -33,6 +33,7 @@ const router = express.Router();
 const bcrypt = require("bcryptjs");
 const { DB } = require("../db");
 const tenantMiddleware = require("../middleware/tenantMiddleware");
+const tetoUsuarios = (tenantId, op) => require("../services/fundadores").conferirTeto(require("../db").supabase, tenantId, op); // Q41: teto de usuários da empresa
 
 // ─────────────────────────────────────────────────────────────────────────
 // HELPER: Verificar se usuário é admin
@@ -181,6 +182,9 @@ router.post("/", tenantMiddleware, requerAdmin, async (req, res) => {
       });
     }
 
+    const teto = await tetoUsuarios(req.tenantId, { perfil: perfilPrincipal }); // Q41
+    if (teto) return res.status(409).json({ erro: teto.erro, teto: teto.teto });
+
     // Hash da senha
     const senhaHash = bcrypt.hashSync(senha, 10);
 
@@ -327,6 +331,7 @@ router.put("/:id", tenantMiddleware, async (req, res) => {
       || (perfil !== undefined && !perfisFinal && perfil !== "admin" && (await perfisAtuais(usuario)).includes("admin"));
     const desativa = ativo !== undefined && !ativo && usuario.ativo;
     if (proprio && desativa) return res.status(409).json({ erro: "Você não pode desativar a sua própria conta" });
+    if (ativo !== undefined && ativo && !usuario.ativo) { const teto = await tetoUsuarios(req.tenantId, { semId: id, perfil: usuario.perfil }); if (teto) return res.status(409).json({ erro: teto.erro, teto: teto.teto }); } // Q41
     if ((perdeAdmin || desativa) && (await perfisAtuais(usuario)).includes("admin") && (await adminsAtivosSem(req.tenantId, id)) === 0) {
       return res.status(409).json({ erro: "A empresa ficaria sem nenhum administrador ativo. Dê o perfil admin a outra pessoa antes." });
     }
@@ -429,6 +434,7 @@ router.patch("/:id", tenantMiddleware, async (req, res) => {
       || (perfil !== undefined && !perfisFinal && perfil !== "admin" && (await perfisAtuais(usuario)).includes("admin"));
     const desativa = ativo !== undefined && !ativo && usuario.ativo;
     if (proprio && desativa) return res.status(409).json({ erro: "Você não pode desativar a sua própria conta" });
+    if (ativo !== undefined && ativo && !usuario.ativo) { const teto = await tetoUsuarios(req.tenantId, { semId: id, perfil: usuario.perfil }); if (teto) return res.status(409).json({ erro: teto.erro, teto: teto.teto }); } // Q41
     if ((perdeAdmin || desativa) && (await perfisAtuais(usuario)).includes("admin") && (await adminsAtivosSem(req.tenantId, id)) === 0) {
       return res.status(409).json({ erro: "A empresa ficaria sem nenhum administrador ativo. Dê o perfil admin a outra pessoa antes." });
     }
@@ -621,6 +627,8 @@ router.post("/:id/ativar", tenantMiddleware, requerAdmin, async (req, res) => {
     if (!usuario) {
       return res.status(404).json({ erro: "Usuário não encontrado" });
     }
+
+    if (!usuario.ativo) { const teto = await tetoUsuarios(req.tenantId, { semId: id, perfil: usuario.perfil }); if (teto) return res.status(409).json({ erro: teto.erro, teto: teto.teto }); } // Q41
 
     // Ativar
     const updated = await DB.update("usuarios", id, { ativo: 1 }, req.tenantId);

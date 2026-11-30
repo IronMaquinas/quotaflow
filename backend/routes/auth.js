@@ -84,6 +84,7 @@ router.post("/signup", async (req, res) => {
 
     const { tenant, usuario, perfis } = r;
     await require("../services/termos").registrarAceite(require("../db").supabase, { tenantId: tenant.id, usuario, origem: "cadastro", req }).catch((e) => console.error("⚠️ aceite não gravado:", e.message)); // L1
+    const promo = b.promo ? await require("../services/fundadores").reservar(require("../db").supabase, tenant, b.promo) : null; // Q41: 🎁 convite de fundadores
     await mandarConfirmacao({ tipo: "usuario", loginId: usuario.id, email: usuario.email, nome: usuario.nome });
     const { accessToken, refreshToken } = gerarTokens(usuario, tenant, perfis);
     res.status(201).json({
@@ -92,6 +93,7 @@ router.post("/signup", async (req, res) => {
       tenant: { id: tenant.id, slug: tenant.slug, nome: tenant.nome, ...situacaoDoTenant(tenant) },
       usuario: { id: usuario.id, email: usuario.email, nome: usuario.nome, telefone: usuario.telefone || null, perfil: usuario.perfil, perfis },
       tokens: { accessToken, refreshToken },
+      campanha: promo?.campanha || null, aviso_campanha: promo?.aviso || null, // Q41
     });
   } catch (err) {
     console.error("❌ Erro no signup:", err.message);

@@ -100,6 +100,7 @@ async function salvar(supabase, tenantId, body = {}, quem = null) {
   if (updT.teste_ate) mudou.teste_ate = { de: atual.teste_ate, para: updT.teste_ate };
   if (Object.keys(mudou).length) await supabase.from('tenant_assinatura_historico').insert([{ tenant_id: tenantId, evento: a ? 'alterada' : 'criada', detalhe: mudou, quem: quem || null }]);
   limparCache(tenantId);
+  await require('./fundadores').aplicar(supabase, tenantId, quem || 'console').catch((e) => console.error('⚠️ [fundadores] desconto:', e.message)); // Q41: 🎁 desconto de fundador automático
   return daEmpresa(supabase, tenantId);
 }
 
@@ -113,7 +114,8 @@ async function doCliente(supabase, tenantId) {
   planos = planos.sort((x, y) => (Number(x.preco_mensal) || 0) - (Number(y.preco_mensal) || 0)).map((p) => ({ id: p.id, nome: p.nome, descricao: p.descricao, moeda: p.moeda || 'BRL', metrica: p.metrica || 'empresa',
     preco_mensal: p.preco_mensal, preco_anual_mensal: p.preco_anual_mensal, preco_anual: p.preco_anual, preco_unidade: p.preco_unidade, franquia: p.franquia, modulos: MOD.resolver(p.modulos).map((id) => nomes.get(id) || id), atual: a?.plano_id != null && String(a.plano_id) === String(p.id) }));
   const pend = (d.pedidos || []).find((x) => x.status === 'pendente') || null;
-  return { situacao: d.situacao, teste_ate: d.teste_ate, dias_teste: d.dias_teste, somente_leitura: d.somente_leitura, suspensao_em: d.suspensao_em, modalidades: MODALIDADES, // Q16
+  const fund = await require('./fundadores').doCliente(supabase, tenantId, a); // Q41: 🎁 fundador e teto de usuários
+  return { fundador: fund?.fundador || null, max_usuarios: fund?.max_usuarios ?? null, situacao: d.situacao, teste_ate: d.teste_ate, dias_teste: d.dias_teste, somente_leitura: d.somente_leitura, suspensao_em: d.suspensao_em, modalidades: MODALIDADES, // Q16
     assinatura: a ? { plano_nome: a.plano_nome, modalidade: a.modalidade || (a.ciclo === 'anual' ? 'anual_prepago' : 'mensal'), moeda: a.moeda, valor: a.valor, desconto_pct: a.desconto_pct,
       valor_liquido: a.valor != null ? Math.round(Number(a.valor) * (1 - (Number(a.desconto_pct) || 0) / 100) * 100) / 100 : null, inicio: a.inicio, proxima_cobranca: a.proxima_cobranca || a.proxima_renovacao, fim_compromisso: a.fim_compromisso || null } : null,
     planos, pedido_pendente: pend ? { id: pend.id, plano_nome: pend.plano_nome, modalidade: pend.modalidade, valor: pend.valor, moeda: pend.moeda, em: pend.criado_em, pedido_por: pend.pedido_por } : null };

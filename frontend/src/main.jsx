@@ -143,7 +143,7 @@ function Router() {
     );
   }
 
-  if (currentPage === "signup") {
+  if (currentPage === "signup" || currentPage.startsWith("signup?")) { // Q41: #signup?promo=CODIGO
     return <TelaSignup onSignupSuccess={() => window.location.hash = "#login"} />;
   }
 

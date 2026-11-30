@@ -91,6 +91,13 @@ router.get('/legal', responder(() => TL.consoleListar(supabase)));
 router.put('/legal/rascunho', responder((req) => TL.consoleSalvar(supabase, quemConsole(req), req.body || {})));
 router.delete('/legal/rascunho', responder(() => TL.consoleDescartar(supabase)));
 router.post('/legal/publicar', responder((req) => TL.consolePublicar(supabase, quemConsole(req))));
+// Q41: 🎁 campanha de fundadores e teto de usuários por empresa
+const FUN = require('../services/fundadores');
+router.get('/fundadores', responder(() => FUN.consoleListar(supabase)));
+router.post('/campanhas', responder((req) => FUN.consoleSalvarCampanha(supabase, null, req.body || {}, quemConsole(req))));
+router.put('/campanhas/:id', responder((req) => FUN.consoleSalvarCampanha(supabase, req.params.id, req.body || {}, quemConsole(req))));
+router.post('/fundadores/:tenantId/decidir', responder((req) => FUN.consoleDecidir(supabase, req.params.tenantId, { aprovar: req.body?.aprovar === true, motivo: req.body?.motivo }, quemConsole(req))));
+router.put('/empresas/:tenantId/max-usuarios', responder((req) => FUN.consoleTeto(supabase, req.params.tenantId, req.body?.max_usuarios)));
 router.get('/visao-geral', responder(() => C.visaoGeral()));
 router.get('/pendentes', responder(() => C.pendentes()));
 router.get('/transportadoras', responder(() => C.listarTransportadoras()));

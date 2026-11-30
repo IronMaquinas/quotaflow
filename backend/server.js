@@ -186,6 +186,10 @@ app.use('/api/bid-link', require('./routes/bidLink')); // etapa 15b — link do 
 app.use('/api/at-link', require('./routes/atLink')); // etapa 16c — link do motorista para a AT (público, token)
 app.use('/api/reserva-link', require('./routes/reservaLink')); // T2 — 🔗 link de cadastro da reserva de turismo (público, token)
 app.use('/api/parceria-convite', require('./routes/parceriaConvite')); // T4 — 🤝 convite da agência para a empresa de ônibus (público, token)
+app.get('/api/campanha/:codigo', async (req, res) => { // Q41: 🎁 convite de fundadores (público — tela de cadastro)
+  try { const r = await require('./services/fundadores').publica(require('./db').supabase, req.params.codigo); if (r.erro) return res.status(r.status || 400).json({ erro: r.erro }); res.json(r); }
+  catch (e) { console.error('⚠️ /api/campanha:', e.message); res.status(500).json({ erro: 'Não foi possível consultar o convite agora.' }); }
+});
 app.get('/api/legal', async (req, res) => { try { res.json(await require('./services/termos').publico(require('./db').supabase)); } catch (e) { console.error('ERR legal', e.message); res.status(500).json({ erro: 'Erro interno' }); } }); // L2 — ⚖ texto vigente (público)
 app.use('/api/termos', tenantMiddleware, require('./routes/termos')); // L1 — ⚖ termos de uso, privacidade (LGPD) e exclusão da conta
 app.use('/api/turismo-parceiro', tenantMiddleware, exigirModulo(['turismo_parceiro', 'turismo']), require('./routes/turismoParceiro')); // T4 — 🤝 a empresa de ônibus nas viagens em que é parceira
@@ -301,6 +305,7 @@ if (process.env.CRON_INTERNO === '1') {
   cron.schedule('0 9 * * *', () => { // 18v: 🎁 aviso "faltam 3 dias" do teste grátis
     require('./services/assinaturas').avisarFimDoTeste(require('./db').supabase).then((r) => { if (r.avisados) console.log('🎁 [assinaturas] avisos de fim de teste:', r.avisados); }).catch((e) => console.error('⚠️ [assinaturas] fim do teste:', e.message));
     require('./services/assinaturas').rotinaInadimplencia(require('./db').supabase).then((r) => { if (r.suspensas || r.avisadas) console.log('⚠️ [assinaturas] inadimplência:', JSON.stringify(r)); }).catch((e) => console.error('⚠️ [assinaturas] inadimplência:', e.message)); // Q16
+    require('./services/fundadores').rotina(require('./db').supabase).then((r) => { if (r.aplicados || r.encerrados) console.log('🎁 [fundadores]:', JSON.stringify(r)); }).catch((e) => console.error('⚠️ [fundadores] rotina:', e.message)); // Q41
   }, { timezone: 'America/Sao_Paulo' });
   cron.schedule('0 7 1 * *', () => { // 18zj/18zk: 🧠 relatório mensal do analista da rotina de inspeção → gestores (parecer da IA se ligada)
     require('./services/analistaMensal').enviarMensal(require('./db').supabase).then((r) => console.log('[CRON] Analista mensal:', JSON.stringify(r))).catch(console.error);

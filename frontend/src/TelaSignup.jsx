@@ -13,7 +13,7 @@
 // prévia — o servidor confere de novo e recusa CNPJ inexistente ou não ATIVO.
 // Rota: #signup — registrada no main.jsx.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { API_URL } from "./utils/constants";
 import apiService from "./services/apiService";
 import { useOpcoesAtuacao, PainelAtuacao, atuacaoVazia } from "./components/shared/SeletorAtuacao";
@@ -74,7 +74,29 @@ function Campo({ rotulo, children, ajuda }) {
   );
 }
 
+// Q41: 🎁 convite de fundadores — #signup?promo=CODIGO (o código também fica guardado se a pessoa navegar e voltar)
+function promoDoLink() {
+  try {
+    const c = new URLSearchParams(String(window.location.hash || "").split("?")[1] || "").get("promo");
+    if (c) { sessionStorage.setItem("qf_promo", c); return c; }
+    return sessionStorage.getItem("qf_promo") || "";
+  } catch { return ""; }
+}
+
 const linha = (colunas) => ({ display: "grid", gridTemplateColumns: colunas, gap: 10, marginBottom: 12 });
+
+function CaixaConvite({ c, fornecedor }) { // Q41: 🎁 o que o convite de fundador oferece
+  if (c.erro || !c.aberta) return <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: "10px 12px", fontSize: 12.5, color: C.textSub, marginBottom: 16, lineHeight: 1.5 }}>
+    🎁 {c.erro || c.motivo} Você ainda pode criar a conta normalmente, com o teste grátis.</div>;
+  if (fornecedor) return <div style={{ fontSize: 12, color: C.muted, marginBottom: 14 }}>🎁 O convite de fundador é para transportadoras — fornecedores já usam de graça.</div>;
+  return <div style={{ background: `${C.warn}14`, border: `1px solid ${C.warn}66`, borderRadius: 8, padding: "12px 14px", marginBottom: 16 }}>
+    <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>🎁 {c.nome}</div>
+    <div style={{ fontSize: 12.5, color: C.textSub, lineHeight: 1.6, marginTop: 4 }}>
+      <b style={{ color: C.text }}>{c.desconto_inicial}% de desconto</b> nos primeiros {c.meses_inicial} meses e <b style={{ color: C.text }}>{c.desconto_depois}% para sempre</b> depois, enquanto a assinatura estiver ativa. O teste grátis continua valendo.
+      <br /><span style={{ color: C.warn }}>Restam {c.vagas_restantes} de {c.vagas} vagas</span>{c.ate ? ` · até ${new Date(`${c.ate}T12:00:00`).toLocaleDateString("pt-BR")}` : ""}{c.max_usuarios ? ` · até ${c.max_usuarios} usuários` : ""} · a vaga é confirmada pela nossa equipe.
+    </div>
+  </div>;
+}
 
 export default function TelaSignup() {
   const [tipo, setTipo] = useState(tipoInicial);
@@ -95,6 +117,11 @@ export default function TelaSignup() {
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [criada, setCriada] = useState(null); // transportadora criada: { email, teste_ate }
+  const [promo] = useState(promoDoLink); const [convite, setConvite] = useState(null); // Q41
+  useEffect(() => {
+    if (!promo) return;
+    fetch(`${API_URL}/campanha/${encodeURIComponent(promo)}`).then((r) => r.json().then((j) => setConvite(r.ok ? j : { erro: j.erro || "Convite não encontrado." }))).catch(() => setConvite(null));
+  }, [promo]);
   const { opcoes: opcoesAtuacao } = useOpcoesAtuacao();
 
   const trocarTipo = (t) => { setTipo(t); setErro(""); };
@@ -141,7 +168,7 @@ export default function TelaSignup() {
     setEnviando(true);
     try {
       const corpo = transportadora
-        ? { cnpj: soDigitos(cnpj), empresa_nome: empresaNome.trim(), nome: nome.trim(), email: email.trim(), telefone, senha, aceite_termos: aceite }
+        ? { cnpj: soDigitos(cnpj), empresa_nome: empresaNome.trim(), nome: nome.trim(), email: email.trim(), telefone, senha, aceite_termos: aceite, ...(promo && convite?.aberta ? { promo } : {}) }
         : {
             cnpj: soDigitos(cnpj), nome: nome.trim(), email: email.trim(), senha, aceite_termos: aceite,
             empresa: { nome_fantasia: empresaNome.trim(), telefone, whatsapp, ...atuacao },
@@ -159,7 +186,8 @@ export default function TelaSignup() {
       }
 
       if (transportadora) {
-        setCriada({ email: data.usuario?.email || email.trim(), teste_ate: data.tenant?.teste_ate || null });
+        try { sessionStorage.removeItem("qf_promo"); } catch { /* ok */ }
+        setCriada({ email: data.usuario?.email || email.trim(), teste_ate: data.tenant?.teste_ate || null, campanha: data.campanha || null, aviso_campanha: data.aviso_campanha || null }); // Q41
         setEnviando(false);
         return;
       }
@@ -204,6 +232,9 @@ export default function TelaSignup() {
           <div style={{ fontSize: 13, color: C.textSub, lineHeight: 1.6, marginBottom: 6 }}>
             Seu teste grátis já começou{ate ? <> e vai até <b style={{ color: C.text }}>{ate}</b></> : null}.
           </div>
+          {criada.campanha && <div style={{ background: `${C.warn}14`, border: `1px solid ${C.warn}55`, borderRadius: 8, padding: "10px 12px", fontSize: 12.5, color: C.textSub, lineHeight: 1.6, margin: "10px 0", textAlign: "left" }}>
+            🎁 <b style={{ color: C.text }}>Sua vaga de fundador está reservada</b> ({criada.campanha.nome}). Nossa equipe confirma em breve e você recebe um e-mail.</div>}
+          {criada.aviso_campanha && <div style={{ fontSize: 12, color: C.warn, lineHeight: 1.5, margin: "10px 0" }}>{criada.aviso_campanha}</div>}
           <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6, marginBottom: 20 }}>
             O sistema já está liberado. O <b style={{ color: C.textSub }}>Canal Spot</b> (publicar demandas para a rede de
             fornecedores) é liberado depois de uma análise rápida dos dados da empresa pela nossa equipe.
@@ -223,6 +254,7 @@ export default function TelaSignup() {
     <Moldura largura={620}>
       <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 4 }}>Criar conta</div>
       <div style={{ fontSize: 13, color: C.muted, marginBottom: 18 }}>Escolha como sua empresa vai usar o QuotaFlow.</div>
+      {convite && <CaixaConvite c={convite} fornecedor={tipo === "fornecedor"} />}{/* Q41 */}
 
       {/* Tipo de conta */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 18 }}>
