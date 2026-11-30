@@ -41,6 +41,7 @@ import BemVindo from './components/configuracoes/BemVindo';
 import MeuPlano from './components/configuracoes/MeuPlano'; // 18j: ⭐ módulos do plano
 import TelaPatio from './components/patio/TelaPatio'; // 18z: 📦 propriedade do cliente
 import SinoNotificacoes from './components/shared/SinoNotificacoes'; // 18n: 🔔
+import BarraCelular, { EditorBarra, useCelular, ALTURA_BARRA } from './components/shared/BarraCelular'; // M1: 📱 navegação no celular
 import { pedirAbrirDemanda } from './components/spot/ChatSpot';
 import { soAreaRestrita } from './utils/areaRestrita';
 import { definirModulosSessao, definirSegmentosSessao, rotulo } from './utils/modulosSessao'; // 18k // 18i: 👋 roteiro inicial (substitui o "Complete o perfil" da 14d.5)
@@ -203,7 +204,9 @@ export default function App() {
   // 18j: 🧩 módulos do plano da empresa — tela de módulo desligado some do menu e da tela inicial (null = tudo ligado / ainda carregando)
   const [modsEmpresa, setModsEmpresa] = useState(null);
   const [avisoRoteiro, setAvisoRoteiro] = useState(null);
+  const celular = useCelular(); const [editorBarra, setEditorBarra] = useState(false); // M1: 📱
   useEffect(() => { const f = (ev) => { const p = ev.detail || {}; if (!p.tela) return;
+      if (p.tela === "meu_perfil_barra") { setEditorBarra(true); return; } // M1: roteiro → 📱 Barra do celular
       if (!temAcessoRef.current(p.tela)) { setAvisoRoteiro(`"${p.titulo || p.tela}" fica numa tela que só o Administrador abre — peça a ele.`); setTimeout(() => setAvisoRoteiro(null), 6000); return; }
       if (p.tela === "configuracoes") setConfigAba(p.aba || null);
       if (p.tela === "documentos" && p.aba) window.qfDocsAba = p.aba; // A1.5: roteiro → 📁 Documentos já na aba 📘 Gestão
@@ -519,14 +522,21 @@ const perfil = PERFIS[usuario.perfil] || {
     return n.perfis.some(p => perfisUsuario.includes(p)) && telaDoPlano(n.id); // 18j: só os módulos do plano
   });
 
+  // M1: 📱 grava os favoritos da barra do celular no usuário (null = sugestão do perfil)
+  async function salvarBarra(lista) {
+    const r = await apiService.put("/usuarios/me", { barra_mobile: lista });
+    const novo = { ...usuario, barra_mobile: r?.usuario?.barra_mobile ?? lista };
+    setUsuario(novo); localStorage.setItem("usuario", JSON.stringify(novo));
+  }
+
   return(
     <div style={{fontFamily:"'DM Sans','Segoe UI',sans-serif",background:C.bg,height:"100vh",color:C.text,display:"flex",flexDirection:"column",overflow:"hidden"}}>
       <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 
       {/* Navbar com info do usuário logado */}
       <div style={{display:"flex", height:"100vh", overflow:"hidden"}}>
-        {/* ─── SIDEBAR ─── */}
-        <div style={{
+        {/* ─── SIDEBAR ─── (M1: no celular vira a barra de baixo + ☰ Menu) */}
+        {!celular && <div style={{
           width: 170,
           background: C.surface,
           borderRight: `1px solid ${C.border}`,
@@ -629,15 +639,19 @@ const perfil = PERFIS[usuario.perfil] || {
               Sair
             </button>
           </div>
-        </div>
+        </div>}
+
+      {celular && <BarraCelular C={C} navItems={navItems} tela={tela} navegar={navegar} usuario={usuario} perfil={perfil} onSalvar={salvarBarra}
+        onPerfil={() => setMeuPerfilAberto(true)} onSair={logout} onPersonalizar={() => setEditorBarra(true)} />}
+      {editorBarra && <EditorBarra C={C} s={s} navItems={navItems} usuario={usuario} onSalvar={salvarBarra} onFechar={() => setEditorBarra(false)} />}
 
       {/* Conteúdo */}
-      <div style={{flex:1,overflow:"hidden",display:"flex",flexDirection:"column"}}>        
+      <div style={{flex:1,minWidth:0,overflow:"hidden",display:"flex",flexDirection:"column",paddingBottom:celular?`calc(${ALTURA_BARRA}px + env(safe-area-inset-bottom))`:0}}>        
         <AvisoPlanoTenant />
         {usuario?.id && temAcesso("valor_gerado") && <Beta C={C} s={s} podeAbrir={temAcesso} />}{/* B1 · B1.9: 👋 Beta — só gestor/admin enquanto valida (para liberar a todos: temAcesso("home") + routes/beta.js) */}
         {usuario?.id && usuario.perfil !== "fornecedor" && <SinoNotificacoes C={C} base="/notificacoes" onAbrir={(l)=>{ if (l.tela==="spot") { setTela("spot"); pedirAbrirDemanda(l); } else if (l.ocorrencia_id != null) window.dispatchEvent(new CustomEvent("qf-abrir-ocorrencia", { detail: l.ocorrencia_id })); else if (l.tela && temAcesso(l.tela)) { if (l.tela === "documentos" && l.aba) window.qfDocsAba = l.aba; /* 18zv */ setTela(l.tela); } }} />}
         {tela==="home"&&(
-          <div style={{flex:1,display:"flex",alignItems:"flex-start",justifyContent:"center",padding:"24px 28px 48px",overflowY:"auto"}}>{/* 18j: no topo — centralizado na vertical cortava o cartão de boas-vindas */}
+          <div style={{flex:1,display:"flex",alignItems:"flex-start",justifyContent:"center",padding:celular?"60px 12px 24px":"24px 28px 48px",overflowY:"auto"}}>{/* 18j: no topo — centralizado na vertical cortava o cartão de boas-vindas */}
             <div style={{width:"100%",textAlign:"center",margin:"0"}}>{/* SC2.8: Início na largura toda */}
               {temAcesso("configuracoes") && <BemVindo C={C} s={s} onAbrir={(p)=>window.dispatchEvent(new CustomEvent("qf-navegar",{detail:p}))} />}
               {avisoRoteiro && <div style={{...s.card,padding:"10px 14px",marginBottom:12,fontSize:13,color:C.warn||"#f59e0b",textAlign:"left"}}>{avisoRoteiro}</div>}
@@ -953,6 +967,7 @@ const perfil = PERFIS[usuario.perfil] || {
       {meuPerfilAberto && (
         <ModalMeuPerfil
           usuario={usuario}
+          onBarra={() => setEditorBarra(true)}
           onFechar={() => setMeuPerfilAberto(false)}
           onAtualizado={(u) => {
             // Atualiza o state + localStorage pra refletir nome/telefone novos

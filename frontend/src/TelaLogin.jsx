@@ -114,6 +114,7 @@ export default function TelaLogin({ onLogin, onNavegarPara }) {
         telefone: data.usuario.telefone || null, // 18g.5: o "Meu perfil" reabria sem o telefone depois de entrar de novo
         perfil: data.usuario.perfil || data.usuario.papel || (isFornecedor ? 'fornecedor' : 'comprador'),
         perfis: Array.isArray(data.usuario.perfis) ? data.usuario.perfis : undefined,
+        barra_mobile: Array.isArray(data.usuario.barra_mobile) ? data.usuario.barra_mobile : null, // M1: 📱 favoritos da barra do celular
         ativo: true,
         access_token: data.tokens?.accessToken || data.token,
         fornecedor_id: data.usuario.fornecedor_id || null,

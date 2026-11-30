@@ -255,6 +255,7 @@ router.post("/login", async (req, res) => {
         email: usuario.email,
         nome: usuario.nome,
         telefone: usuario.telefone || null, // 14d.4: o perfil reabria sem o telefone
+        barra_mobile: Array.isArray(usuario.barra_mobile) ? usuario.barra_mobile : null, // M1: 📱 barra do celular
         perfil: usuario.perfil,
         perfis: perfisArr,   // M4.5: array pro frontend (multi-perfil)
       },
@@ -296,6 +297,7 @@ router.get("/me", tenantMiddleware, async (req, res) => {
         email: usuario.email,
         nome: usuario.nome,
         telefone: usuario.telefone || null, // 14d.4: o perfil reabria sem o telefone
+        barra_mobile: Array.isArray(usuario.barra_mobile) ? usuario.barra_mobile : null, // M1: 📱 barra do celular
         perfil: usuario.perfil,
         ativo: usuario.ativo,
         // etapa 11a.3: coluna ausente (antes da migration 017) conta como confirmado

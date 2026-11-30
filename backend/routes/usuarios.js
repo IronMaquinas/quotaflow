@@ -236,8 +236,14 @@ router.get("/me/logo", tenantMiddleware, async (req, res) => {
 
 router.put("/me", tenantMiddleware, async (req, res) => {
   try {
-    const { nome, telefone } = req.body || {};
+    const { nome, telefone, barra_mobile } = req.body || {};
     const upd = {};
+    // M1: 📱 barra do celular — até 4 telas favoritas (ids de tela); null volta à sugestão do perfil
+    if (barra_mobile !== undefined) {
+      if (barra_mobile === null) upd.barra_mobile = null;
+      else if (!Array.isArray(barra_mobile) || barra_mobile.length > 4 || !barra_mobile.every((t) => /^[a-z_]{2,40}$/.test(String(t)))) return res.status(400).json({ erro: "Escolha até 4 telas para a barra do celular." });
+      else upd.barra_mobile = [...new Set(barra_mobile.map(String))];
+    }
     if (nome !== undefined) {
       if (!nome.trim()) return res.status(400).json({ erro: "Nome não pode ser vazio" });
       upd.nome = nome.trim();
@@ -256,6 +262,7 @@ router.put("/me", tenantMiddleware, async (req, res) => {
     res.json({ ok: true, usuario: seguro });
   } catch (err) {
     console.error("❌ Erro em PUT /usuarios/me:", err.message);
+    if (/barra_mobile/.test(err.message)) return res.status(409).json({ erro: "Rode a migration 143 antes (barra do celular)." });
     res.status(500).json({ erro: err.message });
   }
 });

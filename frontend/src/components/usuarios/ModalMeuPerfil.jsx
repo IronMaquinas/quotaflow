@@ -17,7 +17,7 @@ function iniciais(nome) {
   return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
 }
 
-export default function ModalMeuPerfil({ usuario, onFechar, onAtualizado }) {
+export default function ModalMeuPerfil({ usuario, onFechar, onAtualizado, onBarra }) { // M1: onBarra abre 📱 Barra do celular
   const [aba, setAba] = useState('dados'); // 'dados' | 'senha'
   const [nome, setNome] = useState(usuario?.nome || '');
   const [telefone, setTelefone] = useState(usuario?.telefone || '');
@@ -114,6 +114,10 @@ export default function ModalMeuPerfil({ usuario, onFechar, onAtualizado }) {
               {t.label}
             </button>
           ))}
+          {onBarra && <button onClick={() => { onFechar(); onBarra(); }}
+            style={{ background: 'transparent', border: 'none', borderBottom: '2px solid transparent', padding: '12px 18px', color: C.muted, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', marginLeft: 'auto' }}>
+            📱 Barra do celular
+          </button>}
         </div>
 
         {/* Body */}
