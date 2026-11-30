@@ -1,9 +1,10 @@
 // components/shared/BarraCelular.jsx — etapa M1: 📱 navegação no CELULAR
 //   • sem a barra lateral: barra inferior com até 4 telas favoritas + ☰ Menu (o menu completo abre por cima, em seções)
 //   • favoritos do usuário (usuarios.barra_mobile, vale em qualquer celular); sem escolha → sugestão pelo perfil
-//   • ⭐ no menu ☰ fixa/tira a tela da barra; "📱 Personalizar barra" ordena (↑ ↓) e volta à sugestão
+//   • ⭐ no menu ☰ fixa/tira a tela da barra — só com o toggle "Editar" ligado (evita toque acidental); "📱 Personalizar barra de menu inferior" ordena e volta à sugestão
 //   • só telas que o perfil e os módulos liberam (vem pronto em navItems); módulo desligado → o favorito some sozinho
 import { Fragment, useEffect, useState } from "react";
+import { Toggle } from "../../plataforma/ModulosPlataforma";
 
 export const LIMITE = 4;
 // sugestão por perfil (a primeira que couber nas telas liberadas); multi-perfil soma na ordem do perfil principal
@@ -50,11 +51,11 @@ export function useCelular(max = 760) {
 export const ALTURA_BARRA = 60;
 
 export default function BarraCelular({ C, navItems, tela, navegar, usuario, perfil, onSalvar, onPerfil, onSair, onPersonalizar }) {
-  const [menu, setMenu] = useState(false); const [aviso, setAviso] = useState("");
+  const [menu, setMenu] = useState(false); const [aviso, setAviso] = useState(""); const [editar, setEditar] = useState(false);
   const barra = barraDe(usuario, navItems);
   const itens = barra.map((id) => navItems.find((n) => n.id === id)).filter(Boolean);
   useEffect(() => { if (!menu) return undefined; const f = (e) => { if (e.key === "Escape") setMenu(false); }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [menu]);
-  const ir = (id) => { setMenu(false); navegar(id); };
+  const ir = (id) => { setMenu(false); setEditar(false); navegar(id); };
   const estrela = async (id) => {
     const atual = barraDe(usuario, navItems);
     const novo = atual.includes(id) ? atual.filter((x) => x !== id) : atual.length >= LIMITE ? null : [...atual, id];
@@ -72,13 +73,16 @@ export default function BarraCelular({ C, navItems, tela, navegar, usuario, perf
       </button>)}
       <button type="button" onClick={() => setMenu(true)} style={btn(menu || !barra.includes(tela))}><span style={{ fontSize: 20, lineHeight: 1 }}>☰</span><span style={rot}>Menu</span></button>
     </nav>
-    {menu && <div onClick={() => setMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 950, background: "#000a" }}>
+    {menu && <div onClick={() => { setMenu(false); setEditar(false); }} style={{ position: "fixed", inset: 0, zIndex: 950, background: "#000a" }}>
       <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Menu" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "min(86vw, 340px)", background: C.surface, borderRight: `1px solid ${C.border}`, display: "flex", flexDirection: "column", boxShadow: "8px 0 30px #0008" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "14px 14px 12px", borderBottom: `1px solid ${C.border}` }}>
           <div style={{ width: 4, height: 22, background: "#f87171", borderRadius: 2 }} /><span style={{ fontSize: 16, fontWeight: 700, flex: 1 }}>QuotaFlow</span>
           <button type="button" onClick={() => setMenu(false)} aria-label="Fechar" style={{ background: "none", border: "none", color: C.muted, fontSize: 22, cursor: "pointer", padding: "0 4px" }}>✕</button>
         </div>
-        <div style={{ fontSize: 11.5, color: C.muted, padding: "8px 14px 0" }}>⭐ = está na barra de baixo (até {LIMITE}). Toque na estrela para fixar ou tirar.</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 14px 0" }}>
+          <div style={{ flex: 1, fontSize: 11.5, color: C.muted }}>⭐ = está na barra de menu inferior (até {LIMITE}).{editar ? " Toque na estrela para fixar ou remover." : " Ligue para editar."}</div>
+          <Toggle C={C} ligado={editar} onChange={setEditar} rotulo="Editar" />
+        </div>
         {aviso && <div style={{ fontSize: 12, color: C.warn || "#f59e0b", padding: "6px 14px 0" }}>{aviso}</div>}
         <div style={{ flex: 1, overflowY: "auto", padding: "4px 8px 8px" }}>
           {navItems.map((n, i) => <Fragment key={n.id}>
@@ -88,12 +92,13 @@ export default function BarraCelular({ C, navItems, tela, navegar, usuario, perf
                 <span style={{ width: 24, textAlign: "center" }}>{icone(n)}</span><span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nome(n)}</span>
                 {n.badge ? <span style={{ background: "#4CAF50", color: "#fff", fontSize: 11, fontWeight: 700, borderRadius: 10, padding: "1px 7px" }}>{n.badge}</span> : null}
               </button>
-              <button type="button" onClick={() => estrela(n.id)} aria-label={barra.includes(n.id) ? "Tirar da barra" : "Fixar na barra"} style={{ background: "none", border: "none", fontSize: 18, padding: "8px 10px", cursor: "pointer", color: barra.includes(n.id) ? "#fbbf24" : C.muted, opacity: barra.includes(n.id) ? 1 : 0.55 }}>{barra.includes(n.id) ? "★" : "☆"}</button>
+              {editar ? <button type="button" onClick={() => estrela(n.id)} aria-label={barra.includes(n.id) ? "Remover da barra" : "Fixar na barra"} style={{ background: "none", border: "none", fontSize: 20, padding: "8px 12px", cursor: "pointer", color: barra.includes(n.id) ? "#fbbf24" : C.muted, opacity: barra.includes(n.id) ? 1 : 0.7 }}>{barra.includes(n.id) ? "★" : "☆"}</button>
+                : barra.includes(n.id) ? <span aria-label="Na barra de menu inferior" style={{ fontSize: 15, padding: "8px 12px", color: "#fbbf24", opacity: 0.8 }}>★</span> : null}
             </div>
           </Fragment>)}
         </div>
         <div style={{ borderTop: `1px solid ${C.border}`, padding: "10px 14px calc(10px + env(safe-area-inset-bottom))", display: "grid", gap: 8 }}>
-          <button type="button" onClick={() => { setMenu(false); onPersonalizar(); }} style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, padding: "9px 10px", fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>📱 Personalizar a barra de baixo</button>
+          <button type="button" onClick={() => { setMenu(false); setEditar(false); onPersonalizar(); }} style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, padding: "9px 10px", fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>📱 Personalizar barra de menu inferior</button>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <button type="button" onClick={() => { setMenu(false); onPerfil(); }} style={{ flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
               <div style={{ fontSize: 13, color: C.text, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{usuario?.nome}</div>
@@ -116,8 +121,8 @@ export function EditorBarra({ C, s, navItems, usuario, onSalvar, onFechar }) {
   const porId = (id) => navItems.find((n) => n.id === id);
   return <div onClick={onFechar} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "#000a", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
     <div onClick={(e) => e.stopPropagation()} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, width: "min(460px, 100%)", maxHeight: "92vh", display: "flex", flexDirection: "column", color: C.text }}>
-      <div style={{ padding: "14px 16px 8px" }}><b style={{ fontSize: 15.5 }}>📱 Barra do celular</b>
-        <div style={{ fontSize: 12.5, color: C.muted, marginTop: 4 }}>Escolha até {LIMITE} telas para a barra de baixo. O ☰ Menu fica sempre na última posição. Vale em qualquer celular em que você entrar.</div></div>
+      <div style={{ padding: "14px 16px 8px" }}><b style={{ fontSize: 15.5 }}>📱 Barra de menu inferior</b>
+        <div style={{ fontSize: 12.5, color: C.muted, marginTop: 4 }}>Escolha até {LIMITE} telas para a barra de menu inferior. O ☰ Menu fica sempre na última posição. Vale em qualquer celular em que você entrar.</div></div>
       <div style={{ display: "flex", gap: 6, padding: "6px 16px 10px", borderBottom: `1px solid ${C.border}` }}>
         {Array.from({ length: LIMITE }, (_, i) => { const n = porId(sel[i]); return <div key={i} style={{ flex: 1, minWidth: 0, border: `1px dashed ${n ? C.accent : C.border}`, borderRadius: 8, padding: "6px 2px", textAlign: "center", fontSize: 10.5, color: n ? C.text : C.muted }}>
           <div style={{ fontSize: 18 }}>{n ? icone(n) : "·"}</div><div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n ? CURTO[n.id] || nome(n) : "vazio"}</div>

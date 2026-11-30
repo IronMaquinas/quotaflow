@@ -289,7 +289,7 @@ const ESPERADO = {
   'front:ConfigOcorrencias.jsx': 'e799bac0e58a978808d6041d9e3ed50a', // etapa 18h.4c
   'front:IndicadoresOcorrencias.jsx': '2cf48ec396f6722644bbfa4dfb9ef720', // etapa 18h.4 (novo)
   'front:gerarRelatorioOcorrencias.js': '6bf80339de4eb3c15849b55972de04fa', // etapa 18h.4 (novo)
-  'services/roteiroInicial.js': 'ec453c200f94fef5368b64ac2a6958bf', // etapa Q33
+  'services/roteiroInicial.js': 'be8ad48bad4bbcb54ce40ea823bcdeaa', // etapa Q34
   'migrations/070_roteiro_inicial.sql': 'ee88701340141118fc400549de31fc3a', // etapa 18i (novo)
   'front:BemVindo.jsx': 'ffca185c2e33160374fff885c6144d91', // etapa SC3
   'services/modulos.js': 'ad7665a89509976506faa802052d1300', // etapa Q31
@@ -559,17 +559,13 @@ const ESPERADO = {
   'front:ViagensParceiro.jsx': '94a7ab8c1502c57da1f053cf54ef248e', // etapa Q32
   'front:relacaoAntt.js': '12faf0637a9e9441ffeefaa9ac1f5b68', // etapa Q32
   'migrations/143_barra_celular.sql': '436dbad4c50b905d6505dcee54f9367b', // etapa Q33 (novo)
-  'front:BarraCelular.jsx': '5f38711731c71f432892f0af3ae22623', // etapa Q33 (novo)
+  'front:BarraCelular.jsx': '5150bd12958f7b550bcbec4a613405d6', // etapa Q34
 };
 
-// Antes de copiar a etapa Q33 — base: Q32 (3a4ee37)
+// Antes de copiar a etapa Q34 — base: Q33 (6c25586)
 const ANTES = {
-  'routes/auth.js': '710d93b495b31951745d312afcea6efe',
-  'routes/usuarios.js': '24a940ad006a66553debe18670f28604',
-  'services/roteiroInicial.js': '96b9bd37e3ce6530748160b2144c81a7',
-  'front:App.jsx': 'e75be13dbc1e0c27b443b69ee33d271d',
-  'front:TelaLogin.jsx': '742946c163f48c3a80f798f6077678c2',
-  'front:ModalMeuPerfil.jsx': '3ebeaea85df76f80b004a23dffe5844b',
+  'front:BarraCelular.jsx': '5f38711731c71f432892f0af3ae22623',
+  'services/roteiroInicial.js': 'ec453c200f94fef5368b64ac2a6958bf',
 };
 
 const RAIZ = process.cwd();
@@ -607,7 +603,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q33)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q34)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);

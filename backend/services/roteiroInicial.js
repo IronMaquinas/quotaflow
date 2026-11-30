@@ -99,7 +99,7 @@ async function montar(supabase, tenantId) {
   P('compras', 'folga_compra', 'Lead time e folga de compras', 'O sistema lembra de pedir o material da OS do plano com antecedência: lead time do item (aprendido nas compras ou informado no catálogo) + a folga para cotar. Confirme a folga (padrão 7 dias) em 📅 Calendário → Planos.', t.folga_compra_dias != null, { tela: 'calendario', obrigatorio: false }); // Q7
   P('compras', 'comprador', 'Quem compra', 'Usuário com perfil Comprador recebe as requisições e envia as cotações.', tem('comprador'), { tela: 'usuarios', obrigatorio: false });
   // M1: 📱 cada pessoa escolhe as telas da barra inferior do celular (👤 Meu perfil)
-  P(null, 'barra_celular', '📱 Barra do celular', 'No celular, cada pessoa deixa na barra de baixo as 4 telas que mais usa — em 👤 Meu perfil (ou na ⭐ do menu ☰).', ativos.some((u) => Array.isArray(u.barra_mobile) && u.barra_mobile.length > 0), { tela: 'meu_perfil_barra', obrigatorio: false });
+  P(null, 'barra_celular', '📱 Barra do celular', 'No celular, cada pessoa deixa na barra de menu inferior as 4 telas que mais usa — em 👤 Meu perfil (ou na ⭐ do menu ☰, com "Editar" ligado).', ativos.some((u) => Array.isArray(u.barra_mobile) && u.barra_mobile.length > 0), { tela: 'meu_perfil_barra', obrigatorio: false });
   const contam = passos.filter((p) => !p.dispensado);
   const obrig = contam.filter((p) => p.obrigatorio);
   return { migrou, plano_nome: t.plano_nome || (Array.isArray(t.modulos) ? 'Plano personalizado' : 'Completo'), passos,
