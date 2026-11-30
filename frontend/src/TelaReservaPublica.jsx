@@ -87,6 +87,7 @@ export default function TelaReservaPublica() {
               <div style={{ marginTop: 8 }}>
                 <label style={lbl}>Nome completo</label><input style={inp} value={form.nome || ""} onChange={set("nome")} />
                 <label style={lbl}>Documento (RG ou CPF)</label><input style={inp} value={form.documento || ""} onChange={set("documento")} />
+                <label style={lbl}>Órgão emissor (ex.: SSP/SP — para a lista da ANTT)</label><input style={inp} value={form.documento_orgao || ""} onChange={set("documento_orgao")} />
                 <label style={lbl}>Data de nascimento</label><input style={inp} type="date" value={form.nascimento || ""} onChange={set("nascimento")} />
                 <label style={lbl}>Telefone</label><input style={inp} inputMode="tel" value={form.telefone || ""} onChange={set("telefone")} />
                 <label style={lbl}>Contato de emergência (nome)</label><input style={inp} value={form.emergencia_nome || ""} onChange={set("emergencia_nome")} />

@@ -35,6 +35,7 @@ const AREAS = [
   ] },
   { id: 'turismo', nome: '🚌 Turismo e fretamento', modulos: [ // T1
     { id: 'turismo', nome: 'Viagens e embarque — mapa de poltronas', desc: 'Viagens/eventos com um ou vários ônibus, mapa de poltronas visual (modelos prontos ou próprios), reservas individuais e de grupo/família, importação da planilha e lista de passageiros.', telas: ['turismo'] },
+    { id: 'turismo_parceiro', nome: '🤝 Viagens como empresa de ônibus (parceiro)', desc: 'A agência convida pelo CNPJ: você vê só o seu ônibus na viagem — passageiros, Modo Embarque, crachás e a relação da ANTT — e preenche veículo, motoristas e documentos. Sem valores. Gratuito.', telas: ['turismo'] }, // T4
     { id: 'leitura_documentos', nome: '🪪 Leitura de documentos (premium)', desc: 'Anexe a CNH do passageiro e o sistema preenche nome, CPF, nascimento e a foto do crachá (leitura automática, conferida antes de salvar).', telas: [], depende: ['turismo'] }, // T2.1: adicional cobrado
   ] },
   { id: 'pessoas', nome: '👷 Pessoas', modulos: [

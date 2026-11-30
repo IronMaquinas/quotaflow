@@ -18,6 +18,7 @@ import TelaBidPublica from "./TelaBidPublica"; // etapa 15b
 import TelaNpsPublica from "./TelaNpsPublica"; // N1
 import TelaATPublica from "./TelaATPublica"; // etapa 16c — 📲 link do motorista
 import TelaReservaPublica from "./TelaReservaPublica"; // etapa T2 — 🔗 link da reserva (turismo)
+import TelaParceriaPublica from "./TelaParceriaPublica"; // etapa T4 — 🤝 convite da agência para a empresa de ônibus
 
 console.log('🚀 main.jsx executando');
 
@@ -82,6 +83,10 @@ function Router() {
   // Etapa T2: link do responsável da reserva (#reserva?t=...) — público, token, sem valores.
   if (currentPage.startsWith("reserva?") || currentPage.startsWith("/reserva?")) {
     return <TelaReservaPublica />;
+  }
+  // Etapa T4: convite da agência para a empresa de ônibus (#parceria?t=...) — público, token, sem valores.
+  if (currentPage.startsWith("parceria?") || currentPage.startsWith("/parceria?")) {
+    return <TelaParceriaPublica />;
   }
 
   // N1: ⭐ link do cliente para a pesquisa de satisfação (#nps?t=...) — público, token.

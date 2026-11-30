@@ -12,6 +12,11 @@ import { TAMANHOS, AGRUPAR, imprimirCrachas } from "../../utils/crachasTurismo";
 import { comprimirImagem } from "../../utils/comprimirImagem";
 import LerCnhPassageiro from "./LerCnhPassageiro";
 import ModoEmbarque from "./ModoEmbarque";
+import DocsOnibus from "./DocsOnibus";
+import ViagensParceiro from "./ViagensParceiro";
+import ParceriaOnibus from "./ParceriaOnibus";
+import { imprimirRelacao } from "../../utils/relacaoAntt";
+import { moduloAtivo } from "../../utils/modulosSessao";
 import { avisar as avisarModal, confirmar } from "../shared/dialogos";
 
 const erroDe = (e) => e?.response?.data?.erro || e.message;
@@ -42,13 +47,16 @@ function Confirmar({ C, s, texto, onSim, onNao }) {
 
 export default function TelaTurismo({ C, s }) {
   const [aba, setAba] = useState("viagens"); const [aberta, setAberta] = useState(null);
-  useEffect(() => { carregarLogoEmpresa().catch(() => {}); }, []);
+  const agencia = moduloAtivo("turismo"); const [parc, setParc] = useState(0); // T4: viagens/convites em que a empresa é a de ônibus
+  useEffect(() => { carregarLogoEmpresa().catch(() => {}); apiService.get("/turismo-parceiro").then((r) => setParc((r.viagens?.length || 0) + (r.convites?.length || 0))).catch(() => {}); }, []);
+  if (!agencia) return <div style={{ padding: "18px clamp(12px, 2.5vw, 28px)", display: "grid", gap: 14, color: C.text }}>
+    <h2 style={{ margin: 0, fontSize: 20, paddingRight: 48 }}>🚌 Viagens e embarque</h2><ViagensParceiro C={C} s={s} /></div>;
   return <div style={{ padding: "18px clamp(12px, 2.5vw, 28px)", display: "grid", gap: 14, color: C.text }}>
     <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", paddingRight: 48 }}>{/* T1.1: espaço do sino de notificações */}
       <h2 style={{ margin: 0, fontSize: 20 }}>🚌 Viagens e embarque</h2>
-      <div style={{ display: "flex", gap: 6, marginLeft: "auto" }}>{[["viagens", "Viagens"], ["mapas", "Mapas de poltronas"]].map(([k, l]) => <button key={k} type="button" onClick={() => { setAba(k); setAberta(null); }} style={{ ...s.btn(aba === k), cursor: "pointer" }}>{l}</button>)}</div>
+      <div style={{ display: "flex", gap: 6, marginLeft: "auto" }}>{[["viagens", "Viagens"], ["mapas", "Mapas de poltronas"], ...(parc ? [["parceiro", `🤝 Como empresa de ônibus (${parc})`]] : [])].map(([k, l]) => <button key={k} type="button" onClick={() => { setAba(k); setAberta(null); }} style={{ ...s.btn(aba === k), cursor: "pointer" }}>{l}</button>)}</div>
     </div>
-    {aba === "mapas" ? <Mapas C={C} s={s} /> : aberta ? <Viagem C={C} s={s} id={aberta} onVoltar={() => setAberta(null)} /> : <ListaViagens C={C} s={s} onAbrir={setAberta} />}
+    {aba === "parceiro" ? <ViagensParceiro C={C} s={s} /> : aba === "mapas" ? <Mapas C={C} s={s} /> : aberta ? <Viagem C={C} s={s} id={aberta} onVoltar={() => setAberta(null)} /> : <ListaViagens C={C} s={s} onAbrir={setAberta} />}
   </div>;
 }
 
@@ -205,6 +213,7 @@ function Viagem({ C, s, id, onVoltar }) {
       <button type="button" onClick={onVoltar} style={{ ...s.btn(false), cursor: "pointer" }}>← Viagens</button>
       <span style={{ flex: 1 }} />
       <button type="button" onClick={() => setCrachas(true)} style={{ ...s.btn(false), cursor: "pointer" }}>🪪 Crachás</button>
+      <button type="button" onClick={async () => { try { const r = await apiService.get(`/turismo/viagens/${v.id}/relacao`); if (!imprimirRelacao(r)) avisarModal("⚠ Libere pop-ups para imprimir a relação."); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } }} style={{ ...s.btn(false), cursor: "pointer" }} title="Relação de passageiros da ANTT (fretamento eventual), uma folha por ônibus">📄 Relação ANTT</button>
       <button type="button" onClick={() => { if (!abrirListaPassageiros(D)) setMsg("⚠ Libere pop-ups para abrir a lista."); }} style={{ ...s.btn(false), cursor: "pointer" }}>🖨 Lista de passageiros</button>
     </div>
     <div onClick={() => irAba("viagem")} title="Abrir os dados da viagem" style={{ ...s.card, padding: "12px 14px", display: "grid", gap: 6, cursor: "pointer" }}>
@@ -364,7 +373,7 @@ function CamposPassageiro({ C, s, p, set, enxuto = false, v = null, embarque = t
   const c = (k, l, t = "text", flex = "1 1 140px") => <div style={{ flex }}><span style={lab}>{l}</span><input type={t} value={p[k] || ""} onChange={(e) => set({ ...p, [k]: e.target.value })} style={{ ...s.input, width: "100%" }} /></div>;
   return <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
     {!enxuto && <LerCnhPassageiro C={C} s={s} p={p} set={set} />}
-    {c("nome", "NOME COMPLETO", "text", "2 1 220px")}{c("documento", "RG / CPF")}{c("nascimento", "NASCIMENTO", "date")}{c("telefone", "TELEFONE")}
+    {c("nome", "NOME COMPLETO", "text", "2 1 220px")}{c("documento", "RG / CPF")}{c("documento_orgao", "ÓRGÃO EMISSOR", "text", "0 1 110px")}{c("nascimento", "NASCIMENTO", "date")}{c("telefone", "TELEFONE")}
     {!enxuto && <>{c("emergencia_nome", "CONTATO DE EMERGÊNCIA")}{c("emergencia_telefone", "TEL. EMERGÊNCIA")}{c("obs", "OBSERVAÇÃO (saúde, alimentação…)", "text", "2 1 220px")}</>}
     <div style={{ flex: "0 1 110px" }}><span style={lab}>TIPO SANGUÍNEO</span><select value={p.tipo_sanguineo || ""} onChange={(e) => set({ ...p, tipo_sanguineo: e.target.value })} style={{ ...s.input, width: "100%" }}><option value="">—</option>{SANGUE.map((x) => <option key={x} value={x}>{x}</option>)}</select></div>
     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12.5, flex: "1 1 100%" }}><Toggle C={C} ligado={!!p.plano_saude} rotulo="Plano de saúde" onChange={(x) => set({ ...p, plano_saude: x })} /> Plano de saúde
@@ -455,6 +464,9 @@ function FormOnibus({ C, s, viagem, viagemId, o, mapas, onFechar, onSalvo, setCo
       {d.motoristas.length > 1 && <button type="button" onClick={() => setD({ ...d, motoristas: d.motoristas.filter((_, j) => j !== i) })} style={{ ...s.btn(false), cursor: "pointer", padding: "4px 9px" }}>✕</button>}
     </div>)}
     {d.motoristas.length < 4 && <button type="button" onClick={() => setD({ ...d, motoristas: [...d.motoristas, { nome: "", colaborador_id: null, telefone: "" }] })} style={{ ...s.btn(false), cursor: "pointer", justifySelf: "start" }}>＋ Outro motorista (revezamento)</button>}
+    <span style={{ ...lab, marginBottom: -4 }}>ANTT — vai no cabeçalho da relação de passageiros</span>
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{campo("antt_licenca", "Nº DA LICENÇA DE VIAGEM")}{campo("antt_registro", "REGISTRO ANTT DA EMPRESA")}{campo("nota_fiscal", "NOTA FISCAL DO FRETAMENTO")}{!d.equipamento_id && campo("renavam", "RENAVAM")}</div>
+    {o.id && !d.equipamento_id && <ParceriaOnibus C={C} s={s} o={o} onMudou={() => onSalvo(o)} />}
     {o.id && <DocsOnibus C={C} s={s} o={o} onMudou={() => onSalvo(o)} />}
     {msg && <div style={{ color: C.warn, fontSize: 13 }}>{msg}</div>}
     <div style={{ display: "flex", gap: 8 }}>{o.id && <button type="button" onClick={excluir} style={{ ...s.btn(false), cursor: "pointer" }}>Tirar da viagem</button>}<span style={{ flex: 1 }} />{onFechar && <button type="button" onClick={onFechar} style={{ ...s.btn(false), cursor: "pointer" }}>{o.id ? "Voltar" : "Cancelar"}</button>}<button type="button" onClick={salvar} style={{ ...s.btn(true), cursor: "pointer" }}>{o.id ? "Salvar veículo" : "Incluir veículo"}</button></div>
@@ -502,43 +514,6 @@ function ModalCrachas({ C, s, viagemId, onFechar }) {
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}><button type="button" onClick={onFechar} style={{ ...s.btn(false), cursor: "pointer" }}>Voltar</button><button type="button" disabled={!lista.length} onClick={imprimir} style={{ ...s.btn(true), cursor: "pointer" }}>🖨 Imprimir {lista.length || ""}</button></div>
     </div>}
   </Modal>;
-}
-
-// T2: 📄 CRLV / CNH do ônibus e motorista de terceiro, com validade
-const ROT_DOC = { crlv: "CRLV", cnh: "CNH", outro: "Outro" };
-function DocsOnibus({ C, s, o, onMudou }) {
-  const [n, setN] = useState(null); const [env, setEnv] = useState(false); const docs = o.docs || { itens: [], faltando: [], vencidos: 0 };
-  const lab = { fontSize: 11.5, color: C.textSub, display: "block", marginBottom: 3 };
-  const lerArq = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
-  const enviar = async () => {
-    if (!n.arquivo) { avisarModal("⚠ Escolha o arquivo."); return; } setEnv(true);
-    try {
-      let mime = n.arquivo.type; let base64;
-      if (/^image\//.test(mime)) { const c = await comprimirImagem(n.arquivo, { lado: 1800, qualidade: 0.8 }); mime = c.mime; base64 = c.dataUrl.split(",")[1]; } else base64 = await lerArq(n.arquivo);
-      await apiService.post(`/turismo/onibus/${o.id}/documentos`, { tipo: n.tipo, validade: n.validade, motorista: n.motorista, nome: n.nome, mime, base64 }); setN(null); onMudou();
-    } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } finally { setEnv(false); }
-  };
-  const abrir = async (d) => { try { const r = await apiService.get(`/turismo/onibus/${o.id}/documentos/${d.id}`); window.open(r.url, "_blank", "noopener"); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } };
-  const remover = async (d) => { if (!(await confirmar(`Remover ${d.nome}?`))) return; try { await apiService.delete(`/turismo/onibus/${o.id}/documentos/${d.id}`); onMudou(); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } };
-  const cor = { vencido: C.danger || "#ef4444", vence_em_breve: C.warn, ok: C.textSub };
-  const mots = (o.motoristas || []).filter((m) => m?.nome && !m.colaborador_id).map((m) => m.nome);
-  return <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 8, display: "grid", gap: 6 }}>
-    <span style={{ ...lab, marginBottom: 0 }}>📄 DOCUMENTOS {docs.terceiro ? "(ônibus de terceiro)" : ""}</span>
-    {docs.itens.map((d) => <div key={d.id} style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12.5, flexWrap: "wrap" }}>
-      <span style={{ flex: "1 1 160px", cursor: "pointer", textDecoration: "underline" }} onClick={() => abrir(d)}>{ROT_DOC[d.tipo]} · {d.nome}{d.motorista ? ` · ${d.motorista}` : ""}</span>
-      {d.validade && <span style={{ color: cor[d.situacao] }}>{d.situacao === "vencido" ? "⛔ vencido" : d.situacao === "vence_em_breve" ? "🟡 vence" : "válido até"} {new Date(`${d.validade}T12:00:00`).toLocaleDateString("pt-BR")}</span>}
-      <button type="button" onClick={() => remover(d)} style={{ ...s.btn(false), cursor: "pointer", padding: "2px 8px", fontSize: 11.5 }}>✕</button></div>)}
-    {docs.faltando.map((f) => <div key={f} style={{ fontSize: 12.5, color: C.warn }}>🟡 Falta: {f}</div>)}
-    {!n ? <button type="button" onClick={() => setN({ tipo: docs.faltando.some((f) => f.startsWith("CRLV")) ? "crlv" : "cnh", validade: "", motorista: mots[0] || "", nome: "", arquivo: null })} style={{ ...s.btn(false), cursor: "pointer", justifySelf: "start", fontSize: 12 }}>＋ Anexar CRLV / CNH</button>
-      : <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "flex-end" }}>
-        <div><span style={lab}>TIPO</span><select value={n.tipo} onChange={(e) => setN({ ...n, tipo: e.target.value })} style={s.input}><option value="crlv">CRLV do veículo</option><option value="cnh">CNH do motorista</option><option value="outro">Outro</option></select></div>
-        {n.tipo === "cnh" && <div><span style={lab}>MOTORISTA</span><input list={`mot-${o.id}`} value={n.motorista} onChange={(e) => setN({ ...n, motorista: e.target.value })} style={s.input} /><datalist id={`mot-${o.id}`}>{mots.map((m) => <option key={m} value={m} />)}</datalist></div>}
-        {n.tipo === "outro" && <div><span style={lab}>NOME</span><input value={n.nome} onChange={(e) => setN({ ...n, nome: e.target.value })} style={s.input} /></div>}
-        <div><span style={lab}>VALIDADE{n.tipo === "outro" ? " (opcional)" : ""}</span><input type="date" value={n.validade} onChange={(e) => setN({ ...n, validade: e.target.value })} style={s.input} /></div>
-        <div><span style={lab}>ARQUIVO (PDF/JPG/PNG)</span><input type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setN({ ...n, arquivo: e.target.files?.[0] || null })} style={{ fontSize: 12, color: C.text }} /></div>
-        <button type="button" onClick={() => setN(null)} style={{ ...s.btn(false), cursor: "pointer" }}>Cancelar</button><button type="button" disabled={env} onClick={enviar} style={{ ...s.btn(true), cursor: "pointer" }}>{env ? "Enviando…" : "Anexar"}</button>
-      </div>}
-  </div>;
 }
 
 function Importar({ C, s, D, onFechar, onFeito }) {

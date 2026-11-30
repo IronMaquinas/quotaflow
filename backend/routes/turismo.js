@@ -43,6 +43,11 @@ router.post('/viagens/:id/crachas/impressos', r((req) => TL.marcarImpressos(supa
 router.post('/onibus/:id/documentos', r((req) => TL.anexarDocumento(supabase, req.tenantId, req.params.id, b(req))));
 router.delete('/onibus/:id/documentos/:doc', r((req) => TL.removerDocumento(supabase, req.tenantId, req.params.id, req.params.doc)));
 router.get('/onibus/:id/documentos/:doc', r((req) => TL.linkDocumento(supabase, req.tenantId, req.params.id, req.params.doc)));
+// T4: 🤝 convidar / remover a empresa de ônibus parceira · 📄 relação de passageiros da ANTT
+const TP = require('../services/turismoParceria');
+router.post('/onibus/:id/parceria', r(async (req) => TP.convidar(supabase, req.tenantId, await quem(req), req.params.id, b(req))));
+router.post('/onibus/:id/parceria/remover', r((req) => TP.remover(supabase, req.tenantId, req.params.id)));
+router.get('/viagens/:id/relacao', r((req) => TP.relacaoAgencia(supabase, req.tenantId, req.params.id, req.query.onibus || null)));
 // T3: 🚦 Modo Embarque — quadro por ponto, marcar (✔ ✖ ↔ / QR do crachá), histórico do passageiro
 const TE = require('../services/turismoEmbarque');
 router.get('/viagens/:id/embarque', r((req) => TE.quadro(supabase, req.tenantId, req.params.id, { trecho: req.query.trecho, onibus_id: req.query.onibus || null })));

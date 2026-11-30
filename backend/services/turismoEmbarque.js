@@ -38,10 +38,11 @@ const nomeOnibus = (os, id) => { const o = os.find((x) => String(x.id) === Strin
 const idade = (n) => { if (!n) return null; const d = new Date(`${n}T12:00:00Z`); const h = new Date(); let a = h.getFullYear() - d.getUTCFullYear(); const m = h.getMonth() - d.getUTCMonth(); if (m < 0 || (m === 0 && h.getDate() < d.getUTCDate())) a--; return a; };
 
 /** quadro do trecho: pontos com contagem + passageiros com o ponto esperado e a marcação */
-async function quadro(sb, tenantId, viagemId, { trecho = 'ida', onibus_id = null } = {}) {
+async function quadro(sb, tenantId, viagemId, { trecho = 'ida', onibus_id = null, onibus_ids = null } = {}) { // T4: onibus_ids = só os ônibus da empresa parceira
   if (!['ida', 'volta'].includes(trecho)) return { status: 400, erro: 'Trecho inválido.' };
   const c = await carregar(sb, tenantId, viagemId); if (c.erro) return c; const { v, os, rs, ps, regs } = c;
-  const lista = ps.filter((p) => !onibus_id || String(p.onibus_id) === String(onibus_id));
+  const perm = onibus_ids ? new Set(onibus_ids.map(String)) : null; if (perm && onibus_id && !perm.has(String(onibus_id))) return { status: 404, erro: 'Ônibus não encontrado.' };
+  const lista = ps.filter((p) => (!perm || perm.has(String(p.onibus_id))) && (!onibus_id || String(p.onibus_id) === String(onibus_id)));
   const reg = (p, etapa) => regs.find((r) => String(r.passageiro_id) === String(p.id) && r.trecho === trecho && r.etapa === etapa) || null;
   const limpa = (r) => (r && r.status ? { status: r.status, ponto_real_id: r.ponto_real_id, motivo: r.motivo, via: r.via, por: r.usuario_nome, em: r.em, refeito: (r.historico || []).length } : null);
   const passageiros = lista.map((p) => { const r = rs.find((x) => String(x.id) === String(p.reserva_id)); const id2 = idade(p.nascimento);
@@ -57,11 +58,11 @@ async function quadro(sb, tenantId, viagemId, { trecho = 'ida', onibus_id = null
       mudaram: daqui.filter((p) => reg2(p)?.status === 'mudou').length, vieram, faltam: daqui.filter((p) => !reg2(p)).length };
   }).filter((pt) => pt.esperados || pt.vieram || pt.id === 'saida' || pt.id === 'retorno');
   return { viagem: { id: v.id, nome: v.nome, origem: v.origem, destino: v.destino, saida_em: v.saida_em, retorno_em: v.retorno_em, status: v.status },
-    trecho, onibus: os.sort((a, b) => (a.ordem || 0) - (b.ordem || 0)).map((o) => ({ id: o.id, nome: nomeOnibus(os, o.id) })), pontos: pts, passageiros };
+    trecho, onibus: os.filter((o) => !perm || perm.has(String(o.id))).sort((a, b) => (a.ordem || 0) - (b.ordem || 0)).map((o) => ({ id: o.id, nome: nomeOnibus(os, o.id) })), pontos: pts, passageiros };
 }
 
 /** marca ✔ / ✖ / ↔ (status null = desfazer). Por passageiro_id ou pelo QR do crachá ("QF:<token>"). */
-async function marcar(sb, tenantId, quem, viagemId, b = {}) {
+async function marcar(sb, tenantId, quem, viagemId, b = {}, { onibus_ids = null } = {}) { // T4: parceira só marca os passageiros dos ônibus dela
   const trecho = b.trecho; const etapa = b.etapa || 'embarque';
   if (!['ida', 'volta'].includes(trecho) || !STATUS[etapa] || (trecho === 'ida' && etapa === 'desembarque')) return { status: 400, erro: 'Trecho/etapa inválidos.' };
   const c = await carregar(sb, tenantId, viagemId); if (c.erro) return c; const { v, os, ps, regs } = c;
@@ -71,8 +72,10 @@ async function marcar(sb, tenantId, quem, viagemId, b = {}) {
     const tk = String(b.qr).trim().replace(/^QF:/i, '');
     if (!/^[A-Za-z0-9_-]{8,80}$/.test(tk)) return { status: 400, erro: 'QR não é de um crachá do QuotaFlow.' };
     p = ps.find((x) => x.qr_token === tk);
+    if (p && onibus_ids && !onibus_ids.map(String).includes(String(p.onibus_id))) return { status: 404, erro: 'Crachá não é do seu ônibus.' };
+    if (!p && onibus_ids) return { status: 404, erro: 'Crachá não encontrado nesta viagem.' };
     if (!p) { const outro = (await q(sb.from('viagem_passageiros').select('*').eq('tenant_id', tenantId).eq('qr_token', tk)))[0]; return outro ? { status: 409, erro: `Crachá de outra viagem (${outro.nome}).` } : { status: 404, erro: 'Crachá não encontrado — foi reimpresso? Marque pela lista.' }; }
-  } else p = ps.find((x) => String(x.id) === String(b.passageiro_id));
+  } else p = ps.find((x) => String(x.id) === String(b.passageiro_id) && (!onibus_ids || onibus_ids.map(String).includes(String(x.onibus_id))));
   if (!p) return { status: 404, erro: 'Passageiro não encontrado nesta viagem.' };
   const status = b.status === undefined && b.qr != null ? (etapa === 'embarque' ? 'embarcou' : 'desembarcou') : b.status || null;
   if (status && !STATUS[etapa].includes(status)) return { status: 400, erro: 'Situação inválida.' };

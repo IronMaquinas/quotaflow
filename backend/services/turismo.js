@@ -120,6 +120,7 @@ async function salvarViagem(sb, tenantId, quem, id, b = {}) {
 async function detalhe(sb, tenantId, id) {
   const v = (await q(sb.from('viagens').select('*').eq('tenant_id', tenantId).eq('id', id)))[0]; if (!v) return { status: 404, erro: 'Viagem não encontrada.' };
   const [os, rs, ps] = await Promise.all([q(sb.from('viagem_onibus').select('*').eq('tenant_id', tenantId).eq('viagem_id', id)), q(sb.from('viagem_reservas').select('*').eq('tenant_id', tenantId).eq('viagem_id', id)), q(sb.from('viagem_passageiros').select('*').eq('tenant_id', tenantId).eq('viagem_id', id))]);
+  const pars = await require('./turismoParceria').porOnibus(sb, tenantId, id); // T4: 🤝 parceria por ônibus
   const hoje = new Date();
   const idade = (n) => { if (!n) return null; const d = new Date(`${n}T12:00:00Z`); let a = hoje.getFullYear() - d.getUTCFullYear(); const m = hoje.getMonth() - d.getUTCMonth(); if (m < 0 || (m === 0 && hoje.getDate() < d.getUTCDate())) a--; return a; };
   const pass = ps.map((p) => { const id2 = idade(p.nascimento); const r = rs.find((x) => String(x.id) === String(p.reserva_id));
@@ -127,7 +128,7 @@ async function detalhe(sb, tenantId, id) {
   const onibus = os.sort((a, b) => a.ordem - b.ordem).map((o) => { const pl = poltronas(o.layout); const ocup = pass.filter((p) => String(p.onibus_id) === String(o.id));
     const motoristas = (o.motoristas || []).length ? o.motoristas : o.motorista_nome ? [{ nome: o.motorista_nome, colaborador_id: o.motorista_colaborador_id, telefone: o.motorista_telefone }] : [];
     const docs = require('./turismoLink').situacaoDocs({ ...o, motoristas }, v.saida_em); // T2: 📄 CRLV/CNH do terceiro na data da saída
-    return { ...o, motoristas, docs, falta_veiculo: !o.placa && !o.equipamento_id, falta_motorista: !motoristas.length, lugares: pl.length, livres: pl.length - ocup.length - (o.bloqueadas || []).filter((n) => !ocup.some((p) => p.poltrona === n)).length, ocupados: ocup.length }; });
+    return { ...o, motoristas, docs, parceria: pars[String(o.id)] || null, falta_veiculo: !o.placa && !o.equipamento_id, falta_motorista: !motoristas.length, lugares: pl.length, livres: pl.length - ocup.length - (o.bloqueadas || []).filter((n) => !ocup.some((p) => p.poltrona === n)).length, ocupados: ocup.length }; });
   const lugares = onibus.reduce((t, o) => t + o.lugares - (o.bloqueadas || []).length, 0);
   const pag = v.acompanhar_pagamentos ? rs.reduce((t, r) => { const val = Number(r.valor || 0); const pg = r.situacao_pagamento === 'pago' ? val : r.situacao_pagamento === 'parcial' ? Number(r.valor_pago || 0) : 0; return { total: t.total + val, recebido: t.recebido + pg }; }, { total: 0, recebido: 0 }) : null;
   return { viagem: v, lugares, faltam_lugares: v.pessoas_previstas ? Math.max(0, v.pessoas_previstas - lugares) : 0, pagamentos: pag ? { ...pag, a_receber: pag.total - pag.recebido } : null,
@@ -139,7 +140,7 @@ async function salvarOnibus(sb, tenantId, viagemId, id, b = {}) {
   const v = (await q(sb.from('viagens').select('*').eq('tenant_id', tenantId).eq('id', viagemId)))[0]; if (!v) return { status: 404, erro: 'Viagem não encontrada.' };
   const mots = (Array.isArray(b.motoristas) ? b.motoristas : b.motorista_nome ? [{ nome: b.motorista_nome, colaborador_id: b.motorista_colaborador_id, telefone: b.motorista_telefone }] : [])
     .slice(0, 4).map((m) => ({ nome: txt(m?.nome, 120), colaborador_id: m?.colaborador_id != null && m.colaborador_id !== '' ? String(m.colaborador_id) : null, telefone: txt(m?.telefone, 30) })).filter((m) => m.nome);
-  const d = { empresa: txt(b.empresa, 120), motoristas: mots, motorista_nome: mots[0]?.nome || null, motorista_colaborador_id: mots[0]?.colaborador_id || null, motorista_telefone: mots[0]?.telefone || null, atualizado_em: new Date().toISOString() };
+  const d = { empresa: txt(b.empresa, 120), motoristas: mots, antt_licenca: txt(b.antt_licenca, 40), antt_registro: txt(b.antt_registro, 40), nota_fiscal: txt(b.nota_fiscal, 40), renavam: txt(String(b.renavam || '').replace(/\D/g, ''), 11), motorista_nome: mots[0]?.nome || null, motorista_colaborador_id: mots[0]?.colaborador_id || null, motorista_telefone: mots[0]?.telefone || null, atualizado_em: new Date().toISOString() };
   if (b.equipamento_id) { const e = (await q(sb.from('equipamentos').select('*').eq('tenant_id', tenantId).eq('id', b.equipamento_id)))[0]; if (e) { d.equipamento_id = String(e.id); d.placa = e.placa || null; d.nome = txt(b.nome, 80) || e.tag || e.nome; } }
   if (!d.equipamento_id) { d.equipamento_id = null; d.placa = txt(b.placa, 10); }
   d.nome = d.nome || txt(b.nome, 80);
@@ -172,7 +173,7 @@ async function bloquear(sb, tenantId, id, poltrona, bloquear) {
 const limparPass = (p) => ({ nome: txt(p?.nome, 120), documento: txt(p?.documento, 40), nascimento: dataISO(p?.nascimento), telefone: txt(p?.telefone, 30), emergencia_nome: txt(p?.emergencia_nome, 120), emergencia_telefone: txt(p?.emergencia_telefone, 30), obs: txt(p?.obs, 500), assistencia: !!p?.assistencia,
   plano_saude: !!p?.plano_saude, plano_saude_nome: p?.plano_saude ? txt(p.plano_saude_nome, 80) : null, plano_saude_numero: p?.plano_saude ? txt(p.plano_saude_numero, 40) : null,
   seguro_viagem: !!p?.seguro_viagem, seguro_nome: p?.seguro_viagem ? txt(p.seguro_nome, 80) : null, seguro_apolice: p?.seguro_viagem ? txt(p.seguro_apolice, 40) : null,
-  tipo_sanguineo: TIPOS_SANGUE.includes(p?.tipo_sanguineo) ? p.tipo_sanguineo : null });
+  tipo_sanguineo: TIPOS_SANGUE.includes(p?.tipo_sanguineo) ? p.tipo_sanguineo : null, documento_orgao: txt(p?.documento_orgao, 30) }); // T4: órgão emissor (relação ANTT)
 const TIPOS_SANGUE = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const SITUACOES = ['pago', 'parcial', 'embarque', 'pendente'];
 // embarque: só vale com o toggle ligado e numa parada marcada como ponto de embarque; senão é a origem (null)

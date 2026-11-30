@@ -96,7 +96,8 @@ async function avisarPlataforma({ publico, nome, cnpj, resumo, email, alertas })
 
 // ─── Transportadora ─────────────────────────────────────────────────────────
 // → { tenant, usuario, perfis } ou { status, erro, motivo? }
-async function cadastrarTransportadora({ cnpj, empresaNome, nome, email, senhaHash, telefone, regiao }) {
+// T4: parceria = { emailConfirmado } → conta "🤝 Parceiro de ônibus" gratuita, criada pelo convite da agência: já aprovada, sem teste, só o módulo turismo_parceiro
+async function cadastrarTransportadora({ cnpj, empresaNome, nome, email, senhaHash, telefone, regiao, parceria = null }) {
   const emailNorm = normEmail(email);
   const nomeResp = texto(nome, 120);
   if (!nomeResp) return { status: 400, erro: 'Informe o seu nome.' };
@@ -139,13 +140,14 @@ async function cadastrarTransportadora({ cnpj, empresaNome, nome, email, senhaHa
     cnpj: cnpjLimpo,
     email_admin: emailNorm,
     telefone: texto(telefone, 30) || resumo.telefone || null,
-    plano: 'teste',
-    teste_ate: new Date(Date.now() + dias * 24 * 3600 * 1000).toISOString(),
+    plano: parceria ? 'parceiro' : 'teste',
+    teste_ate: parceria ? null : new Date(Date.now() + dias * 24 * 3600 * 1000).toISOString(),
     status: 'ativo',
+    ...(parceria ? { modulos: ['turismo_parceiro'], segmentos: ['turismo'] } : {}),
     regiao: UFS.has(uf) ? uf : 'SP', // mesmo padrão do cadastro antigo
     participa_benchmark: 1,
-    aprovacao_status: 'pendente',
-    cadastro_origem: 'signup',
+    aprovacao_status: parceria ? 'aprovado' : 'pendente',
+    cadastro_origem: parceria ? 'parceria_onibus' : 'signup',
     alertas_cadastro: alertas,
     dados_cnpj: conf.resumo,
   });
@@ -162,6 +164,7 @@ async function cadastrarTransportadora({ cnpj, empresaNome, nome, email, senhaHa
       senha_hash: senhaHash,
       perfil: 'gestor',
       ativo: 1,
+      ...(parceria?.emailConfirmado ? { email_confirmado_em: new Date().toISOString() } : {}),
     }, tenant.id);
     if (!usuario) throw new Error('Erro ao criar o usuário');
   } catch (err) {

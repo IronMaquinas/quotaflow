@@ -11,11 +11,12 @@ const erroDe = (e) => e?.response?.data?.erro || e?.message || "Falha";
 const hora = (d) => (d ? new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "");
 const ROT = { embarcou: "✔ Embarcou", desembarcou: "✔ Desceu", ausente: "✖ Ausente", mudou: "↔ Mudança" };
 
-export default function ModoEmbarque({ C, s, viagemId }) {
+export default function ModoEmbarque({ C, s, viagemId, base = null }) { // T4: base = rota da empresa de ônibus parceira
+  const API = base || `/turismo/viagens/${viagemId}`;
   const [trecho, setTrecho] = useState(() => { try { return localStorage.getItem("embarque_trecho") || "ida"; } catch { return "ida"; } });
   const [onibus, setOnibus] = useState(""); const [d, setD] = useState(null); const [erro, setErro] = useState(""); const [ponto, setPonto] = useState(null);
   const [soFaltam, setSoFaltam] = useState(false); const [motivo, setMotivo] = useState(null); const [ler, setLer] = useState(false); const [busca, setBusca] = useState("");
-  const carregar = () => apiService.get(`/turismo/viagens/${viagemId}/embarque?trecho=${trecho}${onibus ? `&onibus=${onibus}` : ""}`).then((r) => { setD(r); setErro(""); }).catch((e) => setErro(erroDe(e)));
+  const carregar = () => apiService.get(`${API}/embarque?trecho=${trecho}${onibus ? `&onibus=${onibus}` : ""}`).then((r) => { setD(r); setErro(""); }).catch((e) => setErro(erroDe(e)));
   useEffect(() => { setD(null); setPonto(null); carregar(); try { localStorage.setItem("embarque_trecho", trecho); } catch { /* ok */ } }, [trecho, onibus, viagemId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = setInterval(() => { if (!document.hidden && !motivo && !ler) carregar(); }, 20000); return () => clearInterval(t); }); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -30,7 +31,7 @@ export default function ModoEmbarque({ C, s, viagemId }) {
   const outros = d.pontos.filter((x) => x.etapa === pt?.etapa && x.id !== pt?.id);
 
   const marcar = async (p, status, extra = {}) => {
-    try { const r = await apiService.post(`/turismo/viagens/${viagemId}/embarque`, { trecho, etapa: pt.etapa, passageiro_id: p.id, status, onibus_id: onibus || undefined, ponto_atual: pt.id, ...extra });
+    try { const r = await apiService.post(`${API}/embarque`, { trecho, etapa: pt.etapa, passageiro_id: p.id, status, onibus_id: onibus || undefined, ponto_atual: pt.id, ...extra });
       if (r.avisos?.length) avisar(`⚠ ${r.avisos.join("\n")}`); carregar(); return true; } catch (e) { avisar(`⚠ ${erroDe(e)}`); return false; }
   };
   const bt = (cor, ativo) => ({ minWidth: 44, height: 40, borderRadius: 8, border: `1px solid ${ativo ? cor : C.border}`, background: ativo ? cor : "transparent", color: ativo ? "#fff" : cor, fontSize: 17, fontWeight: 700, cursor: "pointer" });
@@ -82,7 +83,7 @@ export default function ModoEmbarque({ C, s, viagemId }) {
 
     {motivo && <ModalMotivo C={C} s={s} m={motivo} outros={outros} etapa={pt.etapa} trecho={trecho} onFechar={() => setMotivo(null)}
       onOk={async (texto, novo) => { if (await marcar(motivo.p, motivo.status, { motivo: texto, ponto_real_id: novo || null })) setMotivo(null); }} />}
-    {ler && <LeitorCracha C={C} s={s} viagemId={viagemId} trecho={trecho} etapa={pt?.etapa || "embarque"} ponto={pt} onibus={onibus} onFechar={() => { setLer(false); carregar(); }} />}
+    {ler && <LeitorCracha C={C} s={s} api={API} trecho={trecho} etapa={pt?.etapa || "embarque"} ponto={pt} onibus={onibus} onFechar={() => { setLer(false); carregar(); }} />}
   </div>;
 }
 
@@ -104,7 +105,7 @@ function ModalMotivo({ C, s, m, outros, etapa, trecho, onFechar, onOk }) {
 }
 
 // 📷 câmera lendo o QR do crachá ("QF:<token>"). BarcodeDetector (Android/Chrome) ou jsQR (iPhone e o resto).
-function LeitorCracha({ C, s, viagemId, trecho, etapa, ponto, onibus, onFechar }) {
+function LeitorCracha({ C, s, api, trecho, etapa, ponto, onibus, onFechar }) {
   const video = useRef(null); const canvas = useRef(null); const ultimo = useRef({ t: "", em: 0 }); const ocupado = useRef(false);
   const [res, setRes] = useState(null); const [erro, setErro] = useState(""); const [n, setN] = useState(0);
   useEffect(() => {
@@ -134,7 +135,7 @@ function LeitorCracha({ C, s, viagemId, trecho, etapa, ponto, onibus, onFechar }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const enviar = async (texto) => {
     ocupado.current = true;
-    try { const r = await apiService.post(`/turismo/viagens/${viagemId}/embarque`, { trecho, etapa, qr: texto, onibus_id: onibus || undefined, ponto_atual: ponto?.id });
+    try { const r = await apiService.post(`${api}/embarque`, { trecho, etapa, qr: texto, onibus_id: onibus || undefined, ponto_atual: ponto?.id });
       setRes({ ok: true, ...r }); setN((x) => x + (r.ja ? 0 : 1)); try { navigator.vibrate?.(120); } catch { /* ok */ } }
     catch (e) { setRes({ ok: false, erro: erroDe(e) }); try { navigator.vibrate?.([80, 60, 80]); } catch { /* ok */ } }
     finally { ocupado.current = false; }

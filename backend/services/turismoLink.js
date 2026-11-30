@@ -58,7 +58,7 @@ async function pagina(sb, token) {
     reserva: { codigo: r.codigo, responsavel: r.responsavel, enviada_em: r.dados_enviados_em || null },
     passageiros: ps.map((p) => {
       const o = os.find((x) => String(x.id) === String(p.onibus_id));
-      return { id: p.id, nome: p.nome, documento: p.documento, nascimento: p.nascimento, telefone: p.telefone, emergencia_nome: p.emergencia_nome, emergencia_telefone: p.emergencia_telefone,
+      return { id: p.id, nome: p.nome, documento: p.documento, documento_orgao: p.documento_orgao, nascimento: p.nascimento, telefone: p.telefone, emergencia_nome: p.emergencia_nome, emergencia_telefone: p.emergencia_telefone,
         tipo_sanguineo: p.tipo_sanguineo, plano_saude: !!p.plano_saude, plano_saude_nome: p.plano_saude_nome, plano_saude_numero: p.plano_saude_numero, seguro_viagem: !!p.seguro_viagem, seguro_nome: p.seguro_nome, seguro_apolice: p.seguro_apolice,
         assistencia: !!p.assistencia, obs: p.obs, foto_url: fotos[p.id] || null, poltrona: p.poltrona || null, onibus: o ? (o.nome || o.tipo_nome || `Veículo ${o.ordem || ''}`.trim()) : null, faltando: faltaDe(p, v) };
     }),
@@ -78,7 +78,7 @@ async function salvarPassageiro(sb, token, pid, b = {}) {
   const nasc = dataISO(b.nascimento);
   if (b.nascimento && !nasc) return { status: 400, erro: 'Data de nascimento inválida.' };
   if (nasc && nasc > new Date().toISOString().slice(0, 10)) return { status: 400, erro: 'Data de nascimento no futuro.' };
-  const d = { nome: txt(b.nome, 120) || x.p.nome, documento: txt(b.documento, 40), nascimento: nasc, telefone: txt(b.telefone, 30), emergencia_nome: txt(b.emergencia_nome, 120), emergencia_telefone: txt(b.emergencia_telefone, 30),
+  const d = { nome: txt(b.nome, 120) || x.p.nome, documento: txt(b.documento, 40), documento_orgao: txt(b.documento_orgao, 30), nascimento: nasc, telefone: txt(b.telefone, 30), emergencia_nome: txt(b.emergencia_nome, 120), emergencia_telefone: txt(b.emergencia_telefone, 30),
     tipo_sanguineo: TIPOS_SANGUE.includes(b.tipo_sanguineo) ? b.tipo_sanguineo : null, assistencia: !!b.assistencia, obs: txt(b.obs, 500),
     plano_saude: !!b.plano_saude, plano_saude_nome: b.plano_saude ? txt(b.plano_saude_nome, 80) : null, plano_saude_numero: b.plano_saude ? txt(b.plano_saude_numero, 40) : null,
     seguro_viagem: !!b.seguro_viagem, seguro_nome: b.seguro_viagem ? txt(b.seguro_nome, 80) : null, seguro_apolice: b.seguro_viagem ? txt(b.seguro_apolice, 40) : null,
