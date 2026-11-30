@@ -1479,7 +1479,7 @@ export default function TelaOrdemServico({
           </div>
         ) : (
           <div style={{ ...s.card, overflow: "hidden" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 110px 130px 90px 80px 90px 80px", padding: "10px 18px", background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: "0.08em" }}>
+            <div className="qf-cab" style={{ display: "grid", gridTemplateColumns: "1fr 2fr 110px 130px 90px 80px 90px 80px", padding: "10px 18px", background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: "0.08em" }}>
               <span>NÚMERO</span><span>DESCRIÇÃO</span><span>ABERTURA</span><span>PRAZO</span><span>URGÊNCIA</span><span>CATEGORIA</span><span>STATUS</span><span></span>
             </div>
             {chamadosFiltered.map((chamado, i) => {
@@ -1502,14 +1502,14 @@ export default function TelaOrdemServico({
               const categoriaCfg = categoriaCfgMap[chamado.categoria] || { l: chamado.categoria, c: C.muted };
 
               return (
-                <div key={chamado.id} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 110px 130px 90px 80px 90px 80px", padding: "13px 18px", borderBottom: i < chamadosFiltered.length - 1 ? `1px solid ${C.border}22` : "none", alignItems: "center" }}>                  <div style={{ fontSize: 12, fontWeight: 600, color: C.accent, fontFamily: "'IBM Plex Mono',monospace" }}>
+                <div className="qf-linha" key={chamado.id} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 110px 130px 90px 80px 90px 80px", padding: "13px 18px", borderBottom: i < chamadosFiltered.length - 1 ? `1px solid ${C.border}22` : "none", alignItems: "center" }}>                  <div style={{ fontSize: 12, fontWeight: 600, color: C.accent, fontFamily: "'IBM Plex Mono',monospace" }}>
                     {chamado.numero}
                     {totalLinhas > 1 && <span style={{ fontSize: 9, color: C.muted, marginLeft: 4 }}>({totalAtivos}/{totalLinhas} itens)</span>}
                     {chamado.origem_plano_id && <div title="OS gerada por plano de manutenção (📅 Calendário → 🔁 Planos)" style={{ fontSize: 9, color: "#a78bfa", marginTop: 2, fontFamily: "'DM Sans',sans-serif" }}>🔁 do plano</div>}
                   </div>
-                  <div><div style={{ fontSize: 12, color: C.text, fontWeight: 500 }}>{nomeExibicao}</div></div>
-                  <div style={{ fontSize: 11, color: C.muted }}>{fmtD(chamado.aberto_em)}</div>
-                  <div style={{ fontSize: 11 }}>
+                  <div className="qf-larga"><div style={{ fontSize: 12, color: C.text, fontWeight: 500 }}>{nomeExibicao}</div></div>
+                  <div data-rot="ABERTURA" style={{ fontSize: 11, color: C.muted }}>{fmtD(chamado.aberto_em)}</div>
+                  <div data-rot="PRAZO" style={{ fontSize: 11 }}>
                     {(() => {
                       const prazo = calcularStatusPrazo(chamado, C);
                       if (!prazo) {
@@ -1555,7 +1555,7 @@ export default function TelaOrdemServico({
                   ) : (
                     <div style={{ ...s.tag(statusCfg.c), fontSize: 10 }}>{statusCfg.l}</div>
                   )}
-                  <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
+                  <div className="qf-acoes" style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
                     <button onClick={() => { setChamadoSel(chamado); setTelaAtual("detalhe"); }} style={{ ...s.btn(true), padding: "4px 10px", fontSize: 10 }}>Ver</button>
                   </div>
                 </div>

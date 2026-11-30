@@ -424,7 +424,7 @@ export default function ModalNovaNC({ C, s, onFechar, onAtualizar }) {
           )}
 
           {/* Linha 1: origem + data/hora da ocorrência */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
+          <div className="qf-grade-1" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
             <div>
               <label style={s.label}>ORIGEM *</label>
               <select value={origem} onChange={e => setOrigem(e.target.value)}
@@ -442,7 +442,7 @@ export default function ModalNovaNC({ C, s, onFechar, onAtualizar }) {
                   Agora
                 </span>
               </label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px', gap: 8 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 108px', gap: 8 }}>
                 <input type="date" value={dataOcorrencia}
                   onChange={e => { setDataOcorrencia(e.target.value); setAgora(false); }}
                   disabled={agora} style={s.input} />
@@ -527,7 +527,7 @@ export default function ModalNovaNC({ C, s, onFechar, onAtualizar }) {
           </div>}
 
           {/* Linha 3: qtd + unidade + NF */}
-          <div style={{ display: 'grid', gridTemplateColumns: '90px 90px 1fr', gap: 10, marginBottom: 14 }}>
+          <div className="qf-grade-2" style={{ display: 'grid', gridTemplateColumns: '90px 90px 1fr', gap: 10, marginBottom: 14 }}>
             <div>
               <label style={s.label}>QTD</label>
               <input type="number" min="0" step="any" value={quantidade}
@@ -550,7 +550,7 @@ export default function ModalNovaNC({ C, s, onFechar, onAtualizar }) {
           </div>
 
           {/* Linha 4: lote + série + validade */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 14 }}>
+          <div className="qf-grade-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 14 }}>
             <div>
               <label style={s.label}>LOTE</label>
               <input type="text" value={lote} onChange={e => setLote(e.target.value)}

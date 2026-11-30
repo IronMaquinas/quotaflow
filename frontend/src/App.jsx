@@ -451,7 +451,7 @@ const perfil = PERFIS[usuario.perfil] || {
         <button onClick={logout} style={{ background: "transparent", border: `1px solid ${C.border}`, borderRadius: 6, padding: "6px 12px", color: C.muted, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Sair</button>
       </div>
       {/* 14b.1: abas do colaborador — 🎓 treinamentos | 🔍 inspeções */}
-      <div style={{ display: "flex", gap: 4, padding: "6px 12px", borderBottom: `1px solid ${C.border}` }}>
+      <div style={{ display: "flex", gap: 4, padding: "6px 12px", borderBottom: `1px solid ${C.border}`, overflowX: "auto", flexShrink: 0 }}>
         {[["viagens", "🚛 Viagens"], ["treinos", "🎓 Treinamentos"], ["inspecoes", "🔍 Inspeções"], ["fotos", "📸 Fotos"], ["procedimentos", "📘 Procedimentos"]].map(([k, l]) => (
           <button key={k} onClick={() => setAbaColaborador(k)} style={{ background: "transparent", border: "none", borderBottom: `2px solid ${abaColaborador === k ? C.accent : "transparent"}`, padding: "8px 12px", color: abaColaborador === k ? C.text : C.muted, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{l}</button>
         ))}
@@ -646,12 +646,16 @@ const perfil = PERFIS[usuario.perfil] || {
       {editorBarra && <EditorBarra C={C} s={s} navItems={navItems} usuario={usuario} onSalvar={salvarBarra} onFechar={() => setEditorBarra(false)} />}
 
       {/* Conteúdo */}
-      <div style={{flex:1,minWidth:0,overflow:"hidden",display:"flex",flexDirection:"column",paddingBottom:celular?`calc(${ALTURA_BARRA}px + env(safe-area-inset-bottom))`:0}}>        
+      <div className="qf-conteudo" style={{flex:1,minWidth:0,overflow:"hidden",display:"flex",flexDirection:"column",...(celular?{marginBottom:`calc(${ALTURA_BARRA}px + env(safe-area-inset-bottom))`,position:"relative",zIndex:130}:{})}}>{/* M2: no celular fica ACIMA da barra (sem cobri-la) — assim qualquer janela aberta cobre a barra */}        
+        {celular && <div style={{ height: 48, flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "0 56px 0 12px", borderBottom: `1px solid ${C.border}`, background: C.surface }}>{/* M2: cabeçalho do celular — nome da tela + espaço do 🔔 */}
+          <div style={{ width: 4, height: 20, background: "#f87171", borderRadius: 2, flexShrink: 0 }} />
+          <span style={{ fontWeight: 700, fontSize: 15.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(navItems.find((n) => n.id === tela)?.l || "QuotaFlow").replace(/\s*\(\d+\)$/, "")}</span>
+        </div>}
         <AvisoPlanoTenant />
         {usuario?.id && temAcesso("valor_gerado") && <Beta C={C} s={s} podeAbrir={temAcesso} />}{/* B1 · B1.9: 👋 Beta — só gestor/admin enquanto valida (para liberar a todos: temAcesso("home") + routes/beta.js) */}
-        {usuario?.id && usuario.perfil !== "fornecedor" && <SinoNotificacoes C={C} base="/notificacoes" onAbrir={(l)=>{ if (l.tela==="spot") { setTela("spot"); pedirAbrirDemanda(l); } else if (l.ocorrencia_id != null) window.dispatchEvent(new CustomEvent("qf-abrir-ocorrencia", { detail: l.ocorrencia_id })); else if (l.tela && temAcesso(l.tela)) { if (l.tela === "documentos" && l.aba) window.qfDocsAba = l.aba; /* 18zv */ setTela(l.tela); } }} />}
+        {usuario?.id && usuario.perfil !== "fornecedor" && <SinoNotificacoes C={C} compacto={celular} base="/notificacoes" onAbrir={(l)=>{ if (l.tela==="spot") { setTela("spot"); pedirAbrirDemanda(l); } else if (l.ocorrencia_id != null) window.dispatchEvent(new CustomEvent("qf-abrir-ocorrencia", { detail: l.ocorrencia_id })); else if (l.tela && temAcesso(l.tela)) { if (l.tela === "documentos" && l.aba) window.qfDocsAba = l.aba; /* 18zv */ setTela(l.tela); } }} />}
         {tela==="home"&&(
-          <div style={{flex:1,display:"flex",alignItems:"flex-start",justifyContent:"center",padding:celular?"60px 12px 24px":"24px 28px 48px",overflowY:"auto"}}>{/* 18j: no topo — centralizado na vertical cortava o cartão de boas-vindas */}
+          <div style={{flex:1,display:"flex",alignItems:"flex-start",justifyContent:"center",padding:celular?"14px 12px 24px":"24px 28px 48px",overflowY:"auto"}}>{/* 18j: no topo — centralizado na vertical cortava o cartão de boas-vindas */}
             <div style={{width:"100%",textAlign:"center",margin:"0"}}>{/* SC2.8: Início na largura toda */}
               {temAcesso("configuracoes") && <BemVindo C={C} s={s} onAbrir={(p)=>window.dispatchEvent(new CustomEvent("qf-navegar",{detail:p}))} />}
               {avisoRoteiro && <div style={{...s.card,padding:"10px 14px",marginBottom:12,fontSize:13,color:C.warn||"#f59e0b",textAlign:"left"}}>{avisoRoteiro}</div>}
@@ -1252,7 +1256,7 @@ function TelaFornecedores({ fornecedores, setFornecedores }) {
           </div>
 
           <div style={{...s.card,overflow:"hidden"}}>
-            <div style={{display:"grid",gridTemplateColumns:"2fr 130px 1fr 1fr 1fr 100px 80px",padding:"10px 18px",background:C.bg,borderBottom:`1px solid ${C.border}`,fontSize:10,color:C.muted,letterSpacing:"0.08em"}}>
+            <div className="qf-cab" style={{display:"grid",gridTemplateColumns:"2fr 130px 1fr 1fr 1fr 100px 80px",padding:"10px 18px",background:C.bg,borderBottom:`1px solid ${C.border}`,fontSize:10,color:C.muted,letterSpacing:"0.08em"}}>
               <span>FORNECEDOR / RAZÃO SOCIAL</span><span>CNPJ</span><span>CIDADE/UF</span><span>CONTATO PRINCIPAL</span><span>CATEGORIAS</span><span>SITUAÇÃO</span><span></span>
             </div>
             {lista.map((f,i)=>{
@@ -1260,7 +1264,7 @@ function TelaFornecedores({ fornecedores, setFornecedores }) {
               const sitCfg = sit?situacaoCfg[sit]:null;
               const contatoPrincipal = f.contatos?.find(c=>c.papel==="cotacao")||f.contatos?.[0];
               return(
-                <div key={f.id} style={{display:"grid",gridTemplateColumns:"2fr 130px 1fr 1fr 1fr 100px 80px",padding:"13px 18px",borderBottom:i<lista.length-1?`1px solid ${C.border}22`:"none",alignItems:"center"}}>
+                <div className="qf-linha" key={f.id} style={{display:"grid",gridTemplateColumns:"2fr 130px 1fr 1fr 1fr 100px 80px",padding:"13px 18px",borderBottom:i<lista.length-1?`1px solid ${C.border}22`:"none",alignItems:"center"}}>
                   <div>
                     <div style={{fontSize:13,color:C.text,fontWeight:500}}>{f.nome}</div>
                     {f.razaoSocial&&f.razaoSocial!==f.nome&&<div style={{fontSize:10,color:C.muted}}>{f.razaoSocial}</div>}
@@ -1620,7 +1624,7 @@ function TelaCompradora({chamados,setChamados,cotacoes,setCotacoes,fornecedores,
               ))}
             </div>
             <div style={{...s.card,overflow:"hidden"}}>
-              <div style={{display:"grid",gridTemplateColumns:"120px 2fr 1.2fr 60px 2fr 110px 100px 32px",padding:"10px 18px",background:C.bg,borderBottom:`1px solid ${C.border}`,fontSize:10,color:C.muted,letterSpacing:"0.08em"}}>
+              <div className="qf-cab" style={{display:"grid",gridTemplateColumns:"120px 2fr 1.2fr 60px 2fr 110px 100px 32px",padding:"10px 18px",background:C.bg,borderBottom:`1px solid ${C.border}`,fontSize:10,color:C.muted,letterSpacing:"0.08em"}}>
                 <span>Nº COT.</span><span>PEÇA</span><span>EQUIPAMENTO</span><span>DIAS</span><span>STATUS</span><span>MENOR VALOR</span><span>PROCESSO</span><span></span>
               </div>
               {cotsFiltered.map(cot=>{
@@ -1633,7 +1637,7 @@ function TelaCompradora({chamados,setChamados,cotacoes,setCotacoes,fornecedores,
                 const exp=expandido===cot.id;
                 return(
                   <div key={cot.id} style={{borderBottom:`1px solid ${C.border}22`}}>
-                    <div onClick={()=>setExpandido(exp?null:cot.id)}
+                    <div className="qf-linha" onClick={()=>setExpandido(exp?null:cot.id)}
                       style={{display:"grid",gridTemplateColumns:"120px 2fr 1.2fr 60px 2fr 110px 100px 32px",padding:"12px 18px",cursor:"pointer",background:exp?"#151d2e":"transparent",alignItems:"center"}}
                       onMouseEnter={e=>!exp&&(e.currentTarget.style.background="#111927")}
                       onMouseLeave={e=>!exp&&(e.currentTarget.style.background="transparent")}>
@@ -2040,7 +2044,7 @@ function TelaBenchmark({ chamados, participaBench, setParticipaBench }) {
             <div style={{ padding:"14px 20px", borderBottom:`1px solid ${C.border}`, fontSize:11, color:C.muted, letterSpacing:"0.08em" }}>
               SUAS ÚLTIMAS COMPRAS × MEDIANA DE MERCADO
             </div>
-            <div style={{ display:"grid", gridTemplateColumns:"120px 2fr 90px 100px 100px 110px 100px", padding:"10px 20px", background:C.bg, borderBottom:`1px solid ${C.border}`, fontSize:10, color:C.muted, letterSpacing:"0.08em" }}>
+            <div className="qf-cab" style={{ display:"grid", gridTemplateColumns:"120px 2fr 90px 100px 100px 110px 100px", padding:"10px 20px", background:C.bg, borderBottom:`1px solid ${C.border}`, fontSize:10, color:C.muted, letterSpacing:"0.08em" }}>
               <span>CÓDIGO</span><span>ITEM</span><span>CATEGORIA</span><span>VOCÊ PAGOU</span><span>MEDIANA REDE</span><span>AMOSTRAS REDE</span><span>POSIÇÃO</span>
             </div>
             {itensCruzados.map((c, i) => {
@@ -2049,7 +2053,7 @@ function TelaBenchmark({ chamados, participaBench, setParticipaBench }) {
                 : c.diffPct < -5 ? { l:"Abaixo", c:C.success, bg:"#0f2f1a" }
                 : { l:"Na média", c:C.warn, bg:"#3f2a0a" };
               return (
-                <div key={c.id} style={{ display:"grid", gridTemplateColumns:"120px 2fr 90px 100px 100px 110px 100px", padding:"12px 20px", borderBottom: i < itensCruzados.length-1 ? `1px solid ${C.border}22` : "none", alignItems:"center" }}>
+                <div className="qf-linha" key={c.id} style={{ display:"grid", gridTemplateColumns:"120px 2fr 90px 100px 100px 110px 100px", padding:"12px 20px", borderBottom: i < itensCruzados.length-1 ? `1px solid ${C.border}22` : "none", alignItems:"center" }}>
                   <span style={{ fontSize:11, color:C.accent, fontFamily:"'IBM Plex Mono',monospace" }}>{c.codigo}</span>
                   <div>
                     <div style={{ fontSize:13, color:C.text, fontWeight:500 }}>{c.peca}</div>
@@ -2118,7 +2122,7 @@ function TelaBenchmark({ chamados, participaBench, setParticipaBench }) {
       </div>
 
       <div style={{ ...s.card, overflow:"hidden" }}>
-        <div style={{ display:"grid", gridTemplateColumns:"130px 2fr 100px 60px 110px 110px 110px 80px", padding:"10px 20px", background:C.bg, borderBottom:`1px solid ${C.border}`, fontSize:10, color:C.muted, letterSpacing:"0.08em" }}>
+        <div className="qf-cab" style={{ display:"grid", gridTemplateColumns:"130px 2fr 100px 60px 110px 110px 110px 80px", padding:"10px 20px", background:C.bg, borderBottom:`1px solid ${C.border}`, fontSize:10, color:C.muted, letterSpacing:"0.08em" }}>
           <span>CÓDIGO</span><span>ITEM</span><span>CATEGORIA</span><span>TIPO</span><span>MÍNIMO</span><span>MEDIANA</span><span>MÁXIMO</span><span>AMOSTRAS</span>
         </div>
         {filtrados.map((b, i) => {
@@ -2127,7 +2131,7 @@ function TelaBenchmark({ chamados, participaBench, setParticipaBench }) {
           const meuItem = itensCruzados.find(c => c.codigo === b.codigo);
           return (
             <div key={b.codigo} style={{ borderBottom: i < filtrados.length-1 ? `1px solid ${C.border}22` : "none" }}>
-              <div style={{ display:"grid", gridTemplateColumns:"130px 2fr 100px 60px 110px 110px 110px 80px", padding:"13px 20px", alignItems:"center" }}>
+              <div className="qf-linha" style={{ display:"grid", gridTemplateColumns:"130px 2fr 100px 60px 110px 110px 110px 80px", padding:"13px 20px", alignItems:"center" }}>
                 <span style={{ fontSize:11, color:C.accent, fontFamily:"'IBM Plex Mono',monospace" }}>{b.codigo}</span>
                 <div>
                   <div style={{ fontSize:13, color:C.text, fontWeight:500 }}>{b.peca}</div>

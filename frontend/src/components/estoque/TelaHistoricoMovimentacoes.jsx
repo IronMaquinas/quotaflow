@@ -84,7 +84,7 @@ export default function TelaHistoricoMovimentacoes({ C, s, fmtD, fmtBRL }) {
 
       {/* TABELA */}
       <div style={{ ...s.card, overflow: 'hidden' }}>
-        <div style={{ 
+        <div className="qf-cab" style={{ 
           display: 'grid', 
           gridTemplateColumns: '1.5fr 1fr 1.5fr 1.5fr 1.5fr 1fr', 
           padding: '10px 18px', 
@@ -104,7 +104,7 @@ export default function TelaHistoricoMovimentacoes({ C, s, fmtD, fmtBRL }) {
         {movimentacoesFiltradas.map((m, i) => {
           const tipoCfg = getTipoConfig(m.tipo);
           return (
-            <div 
+            <div className="qf-linha" 
               key={m.id} 
               style={{ 
                 display: 'grid', 

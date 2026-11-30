@@ -494,7 +494,7 @@ const salvarConfig = async () => {
 
       {/* TABELA */}
       <div style={{ ...s.card, overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 100px 80px', padding: '10px 18px', background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: '0.08em' }}>
+        <div className="qf-cab" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 100px 80px', padding: '10px 18px', background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: '0.08em' }}>
           <span>ITEM / SKU</span>
           <span>SALDO</span>
           <span>LIMITE RECOMPRA</span>
@@ -506,7 +506,7 @@ const salvarConfig = async () => {
           const status = getStatus(item);
           const selecionado = itemSelecionado?.id === item.id;
           return (
-            <div 
+            <div className="qf-linha" 
               key={item.id} 
               onClick={() => setItemSelecionado(item)}
               onMouseEnter={() => setHoverId(item.id)}
@@ -527,7 +527,7 @@ const salvarConfig = async () => {
                 transition: 'background .15s',
               }}
             >
-              <div>
+              <div className="qf-larga">
                 <div style={{ fontSize: 13, color: C.text, fontWeight: 500 }}>{item.nome}</div>
                 <div style={{ fontSize: 10, color: C.muted }}>{item.sku || '—'}</div>
                 {/* M4.4-etapa-6: endereços com saldo */}
@@ -537,11 +537,11 @@ const salvarConfig = async () => {
                   </div>
                 )}
               </div>
-              <div style={{ fontSize: 13, color: C.text, fontWeight: 600 }}>{item.saldo_atual || 0} {item.unidade_medida || 'UN'}</div>
-              <div style={{ fontSize: 12, color: C.textSub }}>{item.limite_recompra || '—'}</div>
-              <div style={{ fontSize: 12, color: C.textSub }}>{item.limite_inferior_controle || '—'}</div>
+              <div data-rot="SALDO" style={{ fontSize: 13, color: C.text, fontWeight: 600 }}>{item.saldo_atual || 0} {item.unidade_medida || 'UN'}</div>
+              <div data-rot="LIMITE RECOMPRA" style={{ fontSize: 12, color: C.textSub }}>{item.limite_recompra || '—'}</div>
+              <div data-rot="CONTROLE" style={{ fontSize: 12, color: C.textSub }}>{item.limite_inferior_controle || '—'}</div>
               <div><span style={{ ...s.tag(status.color), fontSize: 10 }}>{status.label}</span></div>
-              <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+              <div className="qf-acoes" style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                 {/* M4.4-etapa-6: transferir entre endereços — só se tem saldo */}
                 {item.enderecos && item.enderecos.length > 0 && (
                   <button 

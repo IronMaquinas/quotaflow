@@ -66,7 +66,7 @@ export default function BarraCelular({ C, navItems, tela, navegar, usuario, perf
   const btn = (ativo) => ({ flex: 1, minWidth: 0, background: "none", border: "none", color: ativo ? C.accent : C.muted, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, cursor: "pointer", fontFamily: "inherit", padding: "6px 2px", position: "relative" });
   const rot = { fontSize: 10.5, lineHeight: 1.1, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
   return <>
-    <nav aria-label="Atalhos" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 900, height: ALTURA_BARRA, paddingBottom: "env(safe-area-inset-bottom)", background: C.surface, borderTop: `1px solid ${C.border}`, display: "flex", boxShadow: "0 -4px 16px #0006" }}>
+    <nav aria-label="Atalhos" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 120, height: ALTURA_BARRA, paddingBottom: "env(safe-area-inset-bottom)", background: C.surface, borderTop: `1px solid ${C.border}`, display: "flex", boxShadow: "0 -4px 16px #0006" }}>
       {itens.map((n) => <button key={n.id} type="button" onClick={() => ir(n.id)} style={btn(tela === n.id)} aria-current={tela === n.id ? "page" : undefined}>
         <span style={{ fontSize: 20, lineHeight: 1 }}>{icone(n)}</span><span style={rot}>{CURTO[n.id] || nome(n)}</span>
         {n.badge ? <span style={{ position: "absolute", top: 3, right: "calc(50% - 22px)", background: "#4CAF50", color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 9, padding: "0 5px", minWidth: 16, textAlign: "center" }}>{n.badge}</span> : null}

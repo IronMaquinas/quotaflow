@@ -9,9 +9,11 @@ import BotoesContato from "../shared/BotoesContato"; // B1.10
 import apiService from "../../services/apiService";
 import * as V from "./vozBeta"; // B4: 🎤🔊 voz
 import ModoConversa from "./ModoConversa"; // B5.1: 🚗
+import { useCelular, ALTURA_BARRA } from "../shared/BarraCelular"; // M2: 📱 acima da barra de menu inferior
 
 
 export default function Beta({ C, s, podeAbrir = () => true }) {
+  const cel = useCelular();
   const [aberta, setAberta] = useState(false); const [msgs, setMsgs] = useState([]); const [txt, setTxt] = useState(""); const [ocup, setOcup] = useState(false); const [rest, setRest] = useState(null);
   const fim = useRef(null); const [sug, setSug] = useState([]);
   // B4: voz (gestor/admin). modo = navegador | neural; fala = ler as respostas em voz alta (preferência do aparelho)
@@ -48,9 +50,9 @@ export default function Beta({ C, s, podeAbrir = () => true }) {
   if (conversa) return <ModoConversa C={C} voz={voz} onFechar={() => setConversa(false)} />;
   if (!aberta) return (
     <button type="button" onClick={() => setAberta(true)} title="Converse com a Beta, a assistente do QuotaFlow"
-      style={{ position: "fixed", right: 22, bottom: 22, zIndex: 150, background: `linear-gradient(135deg, ${C.accent}, #8b5cf6)`, color: "#fff", border: "none", borderRadius: 28, padding: "12px 18px", fontSize: 14, fontWeight: 700, cursor: "pointer", boxShadow: "0 8px 24px rgba(0,0,0,.4)" }}>👋 Beta</button>);
+      style={{ position: "fixed", right: cel ? 12 : 22, bottom: cel ? ALTURA_BARRA + 12 : 22, zIndex: 150, background: `linear-gradient(135deg, ${C.accent}, #8b5cf6)`, color: "#fff", border: "none", borderRadius: 28, padding: "12px 18px", fontSize: 14, fontWeight: 700, cursor: "pointer", boxShadow: "0 8px 24px rgba(0,0,0,.4)", ...(cel ? { padding: 0, width: 48, height: 48, borderRadius: 24, fontSize: 20 } : {}) }} aria-label="Beta">{cel ? "👋" : "👋 Beta"}</button>);
   return (
-    <div style={{ position: "fixed", right: 18, bottom: 18, zIndex: 150, width: "min(400px, calc(100vw - 36px))", height: "min(560px, calc(100vh - 36px))", display: "flex", flexDirection: "column", ...s.card, padding: 0, overflow: "hidden", boxShadow: "0 12px 40px rgba(0,0,0,.5)" }}>
+    <div style={{ position: "fixed", right: cel ? 8 : 18, bottom: cel ? ALTURA_BARRA + 8 : 18, zIndex: 950, width: cel ? "calc(100vw - 16px)" : "min(400px, calc(100vw - 36px))", height: cel ? `calc(100vh - ${ALTURA_BARRA + 64}px)` : "min(560px, calc(100vh - 36px))", display: "flex", flexDirection: "column", ...s.card, padding: 0, overflow: "hidden", boxShadow: "0 12px 40px rgba(0,0,0,.5)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: `linear-gradient(135deg, ${C.accent}33, #8b5cf633)`, borderBottom: `1px solid ${C.border}` }}>
         <span style={{ fontSize: 22 }}>👋</span>
         <div style={{ flex: 1 }}><div style={{ fontWeight: 700 }}>Beta</div><div style={{ fontSize: 11.5, color: C.textSub }}>assistente do QuotaFlow · consulta os dados da sua empresa</div></div>

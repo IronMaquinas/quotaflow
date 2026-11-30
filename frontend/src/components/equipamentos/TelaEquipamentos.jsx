@@ -105,7 +105,7 @@ export default function TelaEquipamentos({ fmtBRL, fmtD, C, s }) {
       {erro && <div style={{ color: '#ef4444', padding: 20, background: '#ef444422', borderRadius: 8, marginBottom: 16 }}>{erro}</div>}
 
       <div style={{ ...s.card, overflow: 'hidden' }}>
-        <div
+        <div className="qf-cab"
           style={{
             display: 'grid',
             gridTemplateColumns: '120px 2fr 1fr 1fr 1fr 80px',
@@ -125,7 +125,7 @@ export default function TelaEquipamentos({ fmtBRL, fmtD, C, s }) {
           <span></span>
         </div>
         {lista.map((eq, i) => (
-          <div
+          <div className="qf-linha"
             key={eq.id}
             style={{
               display: 'grid',
@@ -140,14 +140,14 @@ export default function TelaEquipamentos({ fmtBRL, fmtD, C, s }) {
             >
               {eq.tag}
             </span>
-            <span style={{ fontSize: 13, color: C.text, fontWeight: 500 }}>{eq.nome}<span style={{ display: 'block', fontSize: 11, color: tipoDe(eq) ? C.textSub : C.warn, fontWeight: 400 }}>{tipoDe(eq) ? `${tipoDe(eq).icone || ''} ${tipoDe(eq).nome}` : 'sem tipo'}{eq.placa ? ` · ${eq.placa}` : ''}</span></span>
-            <span style={{ fontSize: 12, color: C.textSub }}>{eq.local}</span>
-            <span style={{ fontSize: 12, color: C.textSub }}>{eq.fabricante}</span>
-            <div>
+            <span className="qf-larga" style={{ fontSize: 13, color: C.text, fontWeight: 500 }}>{eq.nome}<span style={{ display: 'block', fontSize: 11, color: tipoDe(eq) ? C.textSub : C.warn, fontWeight: 400 }}>{tipoDe(eq) ? `${tipoDe(eq).icone || ''} ${tipoDe(eq).nome}` : 'sem tipo'}{eq.placa ? ` · ${eq.placa}` : ''}</span></span>
+            <span data-rot="LOCAL" style={{ fontSize: 12, color: C.textSub }}>{eq.local}</span>
+            <span data-rot="FABRICANTE" style={{ fontSize: 12, color: C.textSub }}>{eq.fabricante}</span>
+            <div data-rot="MODELO / SÉRIE">
               <div style={{ fontSize: 12, color: C.textSub }}>{eq.modelo}</div>
               <div style={{ fontSize: 10, color: C.muted }}>{eq.serie}</div>
             </div>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div className="qf-acoes" style={{ display: 'flex', gap: 6 }}>
               <button
                 onClick={() => abrirEditar(eq)}
                 style={{

@@ -1601,7 +1601,7 @@ return (
                     borderRadius: 8,
                     overflow: 'hidden',
                   }}>
-                    <div style={{
+                    <div className="qf-cab" style={{
                       display: 'grid',
                       gridTemplateColumns: '1.5fr 1fr 1fr 1fr 50px',
                       gap: 8,
@@ -1638,7 +1638,7 @@ return (
                         ? Number(row.oc || 0) - Number(row.nfe || 0)
                         : (igual ? 0 : null);
                       return (
-                        <div
+                        <div className="qf-linha"
                           key={i}
                           style={{
                             display: 'grid',
@@ -1783,7 +1783,7 @@ return (
                     }}>
                       ITENS DA NOTA
                     </div>
-                    <div style={{
+                    <div className="qf-cab" style={{
                       display: 'grid',
                       gridTemplateColumns: '40px 1fr 70px 40px 90px 90px',
                       gap: 8, padding: '8px 14px',
@@ -1799,7 +1799,7 @@ return (
                       <span style={{ textAlign: 'right' }}>TOTAL</span>
                     </div>
                     {(nfeModalFiscal.resumo.itens || []).map((it, i) => (
-                      <div key={i} style={{
+                      <div className="qf-linha" key={i} style={{
                         display: 'grid',
                         gridTemplateColumns: '40px 1fr 70px 40px 90px 90px',
                         gap: 8, padding: '10px 14px',

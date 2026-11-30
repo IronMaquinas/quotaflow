@@ -641,7 +641,7 @@ export default function TelaChamadosNova({ fmtBRL, fmtD, C, s, equipamentos }) {
           </div>
         ) : (
           <div style={{ ...s.card, overflow: "hidden" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 120px 100px 90px 90px 100px 100px", padding: "10px 18px", background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: "0.08em" }}>
+            <div className="qf-cab" style={{ display: "grid", gridTemplateColumns: "1fr 2fr 120px 100px 90px 90px 100px 100px", padding: "10px 18px", background: C.bg, borderBottom: `1px solid ${C.border}`, fontSize: 10, color: C.muted, letterSpacing: "0.08em" }}>
               <span>NÚMERO</span><span>DESCRIÇÃO</span><span>DATA ABERTURA</span><span>URGÊNCIA</span><span>CATEGORIA</span><span>STATUS</span><span>ORIGEM</span><span></span>
             </div>
             {chamadosFiltered.map((chamado, i) => {
@@ -677,7 +677,7 @@ export default function TelaChamadosNova({ fmtBRL, fmtD, C, s, equipamentos }) {
               }
 
               return (
-                <div key={chamado.id} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 120px 100px 90px 90px 100px 100px", padding: "13px 18px", borderBottom: i < chamadosFiltered.length - 1 ? `1px solid ${C.border}22` : "none", alignItems: "center" }}>
+                <div className="qf-linha" key={chamado.id} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 120px 100px 90px 90px 100px 100px", padding: "13px 18px", borderBottom: i < chamadosFiltered.length - 1 ? `1px solid ${C.border}22` : "none", alignItems: "center" }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: C.accent, fontFamily: "'IBM Plex Mono',monospace" }}>
                     {chamado.numero}
                     {totalLinhas > 1 && <span style={{ fontSize: 9, color: C.muted, marginLeft: 4 }}>({totalAtivos}/{totalLinhas} itens)</span>}
