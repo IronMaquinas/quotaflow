@@ -43,7 +43,7 @@ function ViagemParceiro({ C, s, pid, onVoltar }) {
   const base = `/turismo-parceiro/viagens/${pid}`;
   const carregar = () => apiService.get(base).then((r) => { setD(r); setErro(""); }).catch((e) => setErro(erroDe(e)));
   useEffect(() => { carregar(); }, [pid]); // eslint-disable-line react-hooks/exhaustive-deps
-  const relacao = async () => { try { const r = await apiService.get(`${base}/relacao`); if (!imprimirRelacao(r)) avisar("⚠ Libere pop-ups para imprimir."); } catch (e) { avisar(`⚠ ${erroDe(e)}`); } };
+  const relacao = async () => { try { const r = await apiService.get(`${base}/relacao`); const ok = imprimirRelacao(r); if (ok === "vazio") avisar("⚠ A viagem ainda não tem ônibus. Cadastre o ônibus na aba Veículos — a relação sai uma folha A4 por ônibus."); else if (!ok) avisar("⚠ Libere pop-ups para imprimir."); } catch (e) { avisar(`⚠ ${erroDe(e)}`); } };
   const crachas = async () => { try { const r = await apiService.get(`${base}/crachas`); if (!imprimirCrachas(r, { tamanho: cr.tam, agrupar: cr.agr })) avisar("⚠ Libere pop-ups para imprimir."); setCr(null); } catch (e) { avisar(`⚠ ${erroDe(e)}`); } };
   if (erro) return <div style={{ display: "grid", gap: 10 }}><button type="button" onClick={onVoltar} style={{ ...s.btn(false), cursor: "pointer", justifySelf: "start" }}>← Voltar</button><div style={{ ...s.card, padding: 14, color: C.warn }}>⚠ {erro}</div></div>;
   if (!d) return <div style={{ color: C.textSub }}>Carregando…</div>;

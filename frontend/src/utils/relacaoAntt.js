@@ -7,8 +7,9 @@ const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const dh = (v) => (v ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
 const dd = (v) => (v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR") : "");
 
-/** abre a janela de impressão; false se o pop-up foi bloqueado */
+/** abre a janela de impressão; false se o pop-up foi bloqueado; "vazio" se não há ônibus (não abre nada) */
 export function imprimirRelacao(d) {
+  if (!(d?.onibus || []).length) return "vazio";
   const w = window.open("", "_blank"); if (!w) return false;
   const v = d.viagem || {}; const ct = d.contratante || {};
   const folha = (o) => {
@@ -45,8 +46,8 @@ export function imprimirRelacao(d) {
     .ps tr.pend td{background:#fef3c7} .ps tr.br td{height:7mm} .ps tr.sep td{background:#f8fafc;font-size:9px;color:#444;text-align:center}
     .tot{margin-top:4px} .ass{display:flex;gap:20mm;margin-top:14mm} .ass div{flex:1;border-top:1px solid #111;text-align:center;padding-top:2px}
     .rod{margin-top:6mm;font-size:8.5px;color:#666;text-align:center}
-    @media print{.ps tr.pend td{background:#fff}.alerta{display:none}}
-  </style></head><body>${(d.onibus || []).map(folha).join("") || "<p style='padding:20px;background:#fff'>Nenhum ônibus na viagem.</p>"}
+    @media print{.fl{width:auto;min-height:0;padding:0}.fl:last-child{page-break-after:auto}.ps tr.pend td{background:#fff}.alerta{display:none}}
+  </style></head><body>${d.onibus.map(folha).join("")}
   <script>window.onload=()=>setTimeout(()=>print(),400)</script></body></html>`);
   w.document.close();
   return true;

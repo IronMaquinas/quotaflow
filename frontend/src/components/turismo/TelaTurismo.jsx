@@ -213,7 +213,7 @@ function Viagem({ C, s, id, onVoltar }) {
       <button type="button" onClick={onVoltar} style={{ ...s.btn(false), cursor: "pointer" }}>← Viagens</button>
       <span style={{ flex: 1 }} />
       <button type="button" onClick={() => setCrachas(true)} style={{ ...s.btn(false), cursor: "pointer" }}>🪪 Crachás</button>
-      <button type="button" onClick={async () => { try { const r = await apiService.get(`/turismo/viagens/${v.id}/relacao`); if (!imprimirRelacao(r)) avisarModal("⚠ Libere pop-ups para imprimir a relação."); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } }} style={{ ...s.btn(false), cursor: "pointer" }} title="Relação de passageiros da ANTT (fretamento eventual), uma folha por ônibus">📄 Relação ANTT</button>
+      <button type="button" onClick={async () => { try { const r = await apiService.get(`/turismo/viagens/${v.id}/relacao`); const ok = imprimirRelacao(r); if (ok === "vazio") avisarModal("⚠ A viagem ainda não tem ônibus. Cadastre o ônibus na aba Veículos — a relação sai uma folha A4 por ônibus."); else if (!ok) avisarModal("⚠ Libere pop-ups para imprimir a relação."); } catch (e) { avisarModal(`⚠ ${erroDe(e)}`); } }} style={{ ...s.btn(false), cursor: "pointer" }} title="Relação de passageiros da ANTT (fretamento eventual), uma folha por ônibus">📄 Relação ANTT</button>
       <button type="button" onClick={() => { if (!abrirListaPassageiros(D)) setMsg("⚠ Libere pop-ups para abrir a lista."); }} style={{ ...s.btn(false), cursor: "pointer" }}>🖨 Lista de passageiros</button>
     </div>
     <div onClick={() => irAba("viagem")} title="Abrir os dados da viagem" style={{ ...s.card, padding: "12px 14px", display: "grid", gap: 6, cursor: "pointer" }}>

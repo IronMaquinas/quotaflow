@@ -486,7 +486,7 @@ const ESPERADO = {
   'migrations/128_turismo_viagens.sql': '2042192ff57a8e2b51cbfed4b7b41ced', // etapa T1 (novo)
   'services/turismo.js': '92c8453b940070dd1585dc526843c6cc', // etapa Q31
   'routes/turismo.js': '76e6899ae47b5dd3c588521958776a80', // etapa Q31
-  'front:TelaTurismo.jsx': 'cd23cb112f4634049d179b70862e8f7e', // etapa Q31
+  'front:TelaTurismo.jsx': '1fe6efea3694f41580ee105cfc8df49d', // etapa Q32
   'front:MapaPoltronas.jsx': '861aaafdde7c2f46715a3db9e63f9bac', // etapa T1 (novo)
   'front:listaPassageiros.js': 'fc0c1b3407eba6cbfc0e5ab285abb794', // etapa T1.1
   'migrations/129_turismo_planejamento.sql': '01793b74b3918cebbb7d422bae1006ba', // etapa T1.1 (novo)
@@ -556,23 +556,15 @@ const ESPERADO = {
   'front:TelaParceriaPublica.jsx': '29c145ba2ca90b5864e2052cd86303bb', // etapa Q31 (novo)
   'front:DocsOnibus.jsx': 'c12abb351ffb14e3953c58535f6b2aec', // etapa Q31 (novo)
   'front:ParceriaOnibus.jsx': '5c03105a6b3d5f0b34cf8337241899f0', // etapa Q31 (novo)
-  'front:ViagensParceiro.jsx': '0367878ea65fc88bc607d3e757d626d4', // etapa Q31 (novo)
-  'front:relacaoAntt.js': '7686de4f2256c8102d10be8827dbe7c4', // etapa Q31 (novo)
+  'front:ViagensParceiro.jsx': '94a7ab8c1502c57da1f053cf54ef248e', // etapa Q32
+  'front:relacaoAntt.js': '12faf0637a9e9441ffeefaa9ac1f5b68', // etapa Q32
 };
 
-// Antes de copiar a etapa Q31 — base: Q30 (b4649f9)
+// Antes de copiar a etapa Q32 — base: Q31 (48f8783)
 const ANTES = {
-  'routes/turismo.js': '633e96cbacd86d62844074443e878c7a',
-  'server.js': '47bec2313fc54c42abf81c50ef5baf73',
-  'services/cadastroPublico.js': '40081a8bde7b63e90c9c5e2a00a1642f',
-  'services/modulos.js': '5febf36dde991c4ed2e7829382b1980a',
-  'services/turismo.js': '953b6e0036f405128c6342db7daa993a',
-  'services/turismoEmbarque.js': '102eb35b5fa51db04a3ca6664b1fd8f3',
-  'services/turismoLink.js': 'c42af8c292dc17836e4890bcb9612733',
-  'front:TelaReservaPublica.jsx': 'e267df5e0f6740e275ff34d368a323df',
-  'front:ModoEmbarque.jsx': '53ea340ced0696beef4943f641f1df5b',
-  'front:TelaTurismo.jsx': 'e12c5cf506cfe62a4717dbab01b40793',
-  'front:main.jsx': 'dd1de2e6e97026c30502bd42af3e2fd9',
+  'front:relacaoAntt.js': '7686de4f2256c8102d10be8827dbe7c4',
+  'front:TelaTurismo.jsx': 'cd23cb112f4634049d179b70862e8f7e',
+  'front:ViagensParceiro.jsx': '0367878ea65fc88bc607d3e757d626d4',
 };
 
 const RAIZ = process.cwd();
@@ -610,7 +602,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q31)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q32)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);
