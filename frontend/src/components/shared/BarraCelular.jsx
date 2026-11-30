@@ -50,7 +50,7 @@ export function useCelular(max = 760) {
 }
 export const ALTURA_BARRA = 60;
 
-export default function BarraCelular({ C, navItems, tela, navegar, usuario, perfil, onSalvar, onPerfil, onSair, onPersonalizar }) {
+export default function BarraCelular({ C, navItems, tela, navegar, usuario, perfil, onSalvar, onPerfil, onSair, onPersonalizar, onInstalar }) {
   const [menu, setMenu] = useState(false); const [aviso, setAviso] = useState(""); const [editar, setEditar] = useState(false);
   const barra = barraDe(usuario, navItems);
   const itens = barra.map((id) => navItems.find((n) => n.id === id)).filter(Boolean);
@@ -99,6 +99,7 @@ export default function BarraCelular({ C, navItems, tela, navegar, usuario, perf
         </div>
         <div style={{ borderTop: `1px solid ${C.border}`, padding: "10px 14px calc(10px + env(safe-area-inset-bottom))", display: "grid", gap: 8 }}>
           <button type="button" onClick={() => { setMenu(false); setEditar(false); onPersonalizar(); }} style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, padding: "9px 10px", fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>📱 Personalizar barra de menu inferior</button>
+          {onInstalar && !(window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone) && <button type="button" onClick={() => { setMenu(false); setEditar(false); onInstalar(); }} style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, padding: "9px 10px", fontSize: 13.5, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>📲 Instalar o app no celular</button>}
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <button type="button" onClick={() => { setMenu(false); onPerfil(); }} style={{ flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}>
               <div style={{ fontSize: 13, color: C.text, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{usuario?.nome}</div>

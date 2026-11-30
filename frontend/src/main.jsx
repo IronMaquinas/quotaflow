@@ -5,6 +5,8 @@ import ReactDOM from "react-dom/client";
 import Dialogos from "./components/shared/dialogos"; // Q22: 💬 avisos/confirmações no modal do app
 import { instalarEstilosCelular } from "./utils/estilosCelular"; // M2: 📱 regras só do celular
 instalarEstilosCelular();
+import { registrarApp } from "./components/shared/InstalarApp"; // M4: 📲 PWA (service worker + convite de instalação)
+registrarApp();
 import TelaLogin from "./TelaLogin";
 import TelaSignup from "./TelaSignup";
 import App from "./App";

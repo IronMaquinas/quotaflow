@@ -42,6 +42,7 @@ import MeuPlano from './components/configuracoes/MeuPlano'; // 18j: ⭐ módulos
 import TelaPatio from './components/patio/TelaPatio'; // 18z: 📦 propriedade do cliente
 import SinoNotificacoes from './components/shared/SinoNotificacoes'; // 18n: 🔔
 import BarraCelular, { EditorBarra, useCelular, ALTURA_BARRA } from './components/shared/BarraCelular'; // M1: 📱 navegação no celular
+import InstalarApp from './components/shared/InstalarApp'; // M4: 📲 instalar como app
 import { pedirAbrirDemanda } from './components/spot/ChatSpot';
 import { soAreaRestrita } from './utils/areaRestrita';
 import { definirModulosSessao, definirSegmentosSessao, rotulo } from './utils/modulosSessao'; // 18k // 18i: 👋 roteiro inicial (substitui o "Complete o perfil" da 14d.5)
@@ -205,6 +206,7 @@ export default function App() {
   const [modsEmpresa, setModsEmpresa] = useState(null);
   const [avisoRoteiro, setAvisoRoteiro] = useState(null);
   const celular = useCelular(); const [editorBarra, setEditorBarra] = useState(false); // M1: 📱
+  const [instalarAberto, setInstalarAberto] = useState(false); // M4: 📲 "Instalar o app" pelo menu ☰
   useEffect(() => { const f = (ev) => { const p = ev.detail || {}; if (!p.tela) return;
       if (p.tela === "meu_perfil_barra") { setEditorBarra(true); return; } // M1: roteiro → 📱 Barra do celular
       if (!temAcessoRef.current(p.tela)) { setAvisoRoteiro(`"${p.titulo || p.tela}" fica numa tela que só o Administrador abre — peça a ele.`); setTimeout(() => setAvisoRoteiro(null), 6000); return; }
@@ -642,7 +644,9 @@ const perfil = PERFIS[usuario.perfil] || {
         </div>}
 
       {celular && <BarraCelular C={C} navItems={navItems} tela={tela} navegar={navegar} usuario={usuario} perfil={perfil} onSalvar={salvarBarra}
-        onPerfil={() => setMeuPerfilAberto(true)} onSair={logout} onPersonalizar={() => setEditorBarra(true)} />}
+        onPerfil={() => setMeuPerfilAberto(true)} onSair={logout} onPersonalizar={() => setEditorBarra(true)} onInstalar={() => setInstalarAberto(true)} />}
+      {celular && <InstalarApp C={C} />}{/* M4: 📲 convite para instalar (some se já instalado ou dispensado) */}
+      {instalarAberto && <InstalarApp C={C} forcar onFechar={() => setInstalarAberto(false)} />}
       {editorBarra && <EditorBarra C={C} s={s} navItems={navItems} usuario={usuario} onSalvar={salvarBarra} onFechar={() => setEditorBarra(false)} />}
 
       {/* Conteúdo */}
