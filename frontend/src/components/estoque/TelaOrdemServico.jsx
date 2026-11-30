@@ -2145,7 +2145,7 @@ export default function TelaOrdemServico({
           </div>
         )}
 
-        <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>{/* M3: no celular os botões quebram linha em vez de sumir pela direita */}
           
           {!chamadoSel.concluida_em && (() => {
             // M4.5: bloqueio por NC ativa. O botão fica com fundo preto

@@ -84,7 +84,7 @@ const ESPERADO = {
   'routes/manutencao.js': '53f4ff85a4226a62dd63155f2f3967ad', // etapa Q7
   'services/calendarioManutencao.js': 'bbcf04d1bb3b18b8776579d3180274e6', // etapa 12b.2
   'front:TelaCalendarioManutencao.jsx': 'e52bdb86b131c11195ba0c86f64fccda', // etapa 18zq
-  'front:TelaOrdemServico.jsx': '014574f40842d0489a43cc90e547215e', // etapa Q35
+  'front:TelaOrdemServico.jsx': '11494bf64fb7d4cb040dbefc06690461', // etapa Q36
   'services/planosManutencao.js': 'bf1081efce0804ce0299d5c65a2051f0', // etapa Q7
   'front:TelaPlanosManutencao.jsx': '1f69b8547fd9f56e8bef75769d1ace08', // etapa Q7
   'front:ModalTransferirOS.jsx': '0edc0982e10f8c73b5d54b2a3ff212e9', // etapa B1.15
@@ -306,7 +306,7 @@ const ESPERADO = {
   'services/notificacoes.js': '56689ef4358170ad6764b1cc8d975328', // etapa 18s
   'routes/notificacoes.js': '23872d24531cb409c21a700f66e07bdc', // etapa 18q
   'migrations/074_notificacoes.sql': '4faa8c8e3f35621354aaf24218844adc', // etapa 18n
-  'front:SinoNotificacoes.jsx': '55da50ac710591a2818b337c6a2290ad', // etapa Q35
+  'front:SinoNotificacoes.jsx': 'c81c8a26a1b501f59beaf1cd209af952', // etapa Q36
   'migrations/075_spot_anexo_email_atraso.sql': '0336af6de14d6685c42877f241c570f3', // etapa 18q (novo)
   'routes/estoque/solicitacoes.js': '4016599808ce56ed50cce51470f4ec46', // etapa Q2
   'front:TextoComPlano.jsx': '3dd816276451af0a948e63e03a645644', // etapa 18t.1 (novo)
@@ -564,19 +564,10 @@ const ESPERADO = {
   'front:estilosCelular.js': '7ca5ae48995198e356e7b83c36736bcd', // etapa Q35 (novo)
 };
 
-// Antes de copiar a etapa Q35 — base: Q34 (837db26)
+// Antes de copiar a etapa Q36 — base: Q35 (4be5831)
 const ANTES = {
-  'front:App.jsx': 'f7f01c103fa6255bb04c520a2ff1d8f5',
-  'front:Beta.jsx': '492f50a226fdfd6483c2078871bcfbb2',
-  'front:TelaChamadosNova.jsx': '3cb30b9880642f24388a4ae73b72f50c',
-  'front:TelaEquipamentos.jsx': '24b368e15a1d78bea41d334e9f292c90',
-  'front:TelaEstoqueConsumiveis.jsx': 'ef52c84961632470cea34d286615b0fb',
-  'front:TelaOrdemServico.jsx': 'b9d3b5f7dbe52e380042cff3c0cba1d0',
-  'front:TelaRecebimento.jsx': '88e3f1763857df9bbc1e291299bde196',
-  'front:ModalNovaNC.jsx': '2d3779f42b8f65f5213cf74d72231d80',
-  'front:BarraCelular.jsx': '5150bd12958f7b550bcbec4a613405d6',
-  'front:SinoNotificacoes.jsx': '6a4cb9e19227c570ada76c138d16d74e',
-  'front:main.jsx': '899788936a1296bd44794f8b9d47e75c',
+  'front:TelaOrdemServico.jsx': '014574f40842d0489a43cc90e547215e',
+  'front:SinoNotificacoes.jsx': '55da50ac710591a2818b337c6a2290ad',
 };
 
 const RAIZ = process.cwd();
@@ -614,7 +605,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q35)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q36)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);
