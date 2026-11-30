@@ -69,6 +69,7 @@ router.post("/signup", async (req, res) => {
     if (senha.length < 6) {
       return res.status(400).json({ erro: "A senha deve ter ao menos 6 caracteres" });
     }
+    if (b.aceite_termos !== true) return res.status(400).json({ erro: "Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade." }); // L1
 
     const r = await cadastrarTransportadora({
       cnpj: b.cnpj,
@@ -82,6 +83,7 @@ router.post("/signup", async (req, res) => {
     if (r.erro) return res.status(r.status || 400).json({ erro: r.erro, motivo: r.motivo });
 
     const { tenant, usuario, perfis } = r;
+    await require("../services/termos").registrarAceite(require("../db").supabase, { tenantId: tenant.id, usuario, origem: "cadastro", req }).catch((e) => console.error("⚠️ aceite não gravado:", e.message)); // L1
     await mandarConfirmacao({ tipo: "usuario", loginId: usuario.id, email: usuario.email, nome: usuario.nome });
     const { accessToken, refreshToken } = gerarTokens(usuario, tenant, perfis);
     res.status(201).json({
@@ -104,6 +106,7 @@ router.post("/signup-fornecedor", async (req, res) => {
     if (senha.length < 6) {
       return res.status(400).json({ erro: "A senha deve ter ao menos 6 caracteres" });
     }
+    if (b.aceite_termos !== true) return res.status(400).json({ erro: "Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade." }); // L1
 
     const r = await cadastrarFornecedor({
       cnpj: b.cnpj,
@@ -115,6 +118,7 @@ router.post("/signup-fornecedor", async (req, res) => {
     if (r.erro) return res.status(r.status || 400).json({ erro: r.erro, motivo: r.motivo });
 
     const { fornecedor, usuario } = r;
+    await require("../services/termos").registrarAceite(require("../db").supabase, { fornecedorId: fornecedor.id, usuario, origem: "cadastro_fornecedor", req }).catch((e) => console.error("⚠️ aceite não gravado:", e.message)); // L1
     await mandarConfirmacao({ tipo: "fornecedor_usuario", loginId: usuario.id, email: usuario.email, nome: usuario.nome });
     // mesmo formato do /login-fornecedor
     const token = jwt.sign(

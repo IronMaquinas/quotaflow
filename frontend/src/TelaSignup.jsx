@@ -89,6 +89,7 @@ export default function TelaSignup() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
+  const [aceite, setAceite] = useState(false); // L1: ⚖ aceite dos Termos e da Política de Privacidade
   const [atuacao, setAtuacao] = useState(atuacaoVazia);
   const [mostrarAtuacao, setMostrarAtuacao] = useState(false);
   const [erro, setErro] = useState("");
@@ -135,13 +136,14 @@ export default function TelaSignup() {
     if (!EMAIL_VALIDO.test(email.trim())) return setErro("Informe um e-mail válido.");
     if (senha.length < 6) return setErro("A senha deve ter ao menos 6 caracteres.");
     if (senha !== confirmar) return setErro("A confirmação não confere com a senha.");
+    if (!aceite) return setErro("Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.");
 
     setEnviando(true);
     try {
       const corpo = transportadora
-        ? { cnpj: soDigitos(cnpj), empresa_nome: empresaNome.trim(), nome: nome.trim(), email: email.trim(), telefone, senha }
+        ? { cnpj: soDigitos(cnpj), empresa_nome: empresaNome.trim(), nome: nome.trim(), email: email.trim(), telefone, senha, aceite_termos: aceite }
         : {
-            cnpj: soDigitos(cnpj), nome: nome.trim(), email: email.trim(), senha,
+            cnpj: soDigitos(cnpj), nome: nome.trim(), email: email.trim(), senha, aceite_termos: aceite,
             empresa: { nome_fantasia: empresaNome.trim(), telefone, whatsapp, ...atuacao },
           };
       const r = await fetch(`${API_URL}${transportadora ? "/auth/signup" : "/auth/signup-fornecedor"}`, {
@@ -325,6 +327,11 @@ export default function TelaSignup() {
             <input type="password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} style={input} />
           </Campo>
         </div>
+
+        <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13, color: C.text, lineHeight: 1.5, margin: "4px 0 14px", cursor: "pointer" }}>
+          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0 }} />
+          <span>Li e aceito os <a href="#termos" target="_blank" rel="noopener" style={{ color: C.accent }}>Termos de Uso</a> e a <a href="#privacidade" target="_blank" rel="noopener" style={{ color: C.accent }}>Política de Privacidade</a>{transportadora ? ", inclusive em nome da empresa" : ""}.</span>
+        </label>
 
         {erro && (
           <div style={{ background: "#ef444422", border: "1px solid #ef444444", borderRadius: 7, padding: "10px 14px", marginBottom: 14, fontSize: 12, color: C.danger, lineHeight: 1.5 }}>

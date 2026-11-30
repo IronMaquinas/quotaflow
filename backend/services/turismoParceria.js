@@ -104,11 +104,13 @@ async function criarConta(sb, token, b = {}) {
   if (a.p.status !== 'convidado') return { status: 409, erro: 'Este convite já foi aceito. Entre com a sua conta.' };
   if (await tenantPorCnpj(sb, a.p.cnpj)) return { status: 409, erro: 'Sua empresa já tem conta no QuotaFlow — entre com ela e aceite em 🚌 Viagens e embarque.' };
   const senha = String(b.senha || ''); if (senha.length < 6) return { status: 400, erro: 'A senha deve ter ao menos 6 caracteres.' };
+  if (b.aceite_termos !== true) return { status: 400, erro: 'Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.' }; // L1
   const email = String(b.email || a.p.email || '').trim().toLowerCase();
   const r = await require('./cadastroPublico').cadastrarTransportadora({ cnpj: a.p.cnpj, empresaNome: b.empresa_nome || a.p.empresa_nome, nome: b.nome, email, senhaHash: require('bcryptjs').hashSync(senha, 10), telefone: b.telefone,
     parceria: { emailConfirmado: email === String(a.p.email || '').toLowerCase() } });
   if (r.erro) return r;
   await ativar(sb, a.p, r.tenant.id, txt(b.nome, 120));
+  await require('./termos').registrarAceite(sb, { tenantId: r.tenant.id, usuario: r.usuario, origem: 'cadastro_parceiro' }).catch(() => null); // L1
   return { ok: true, email, mensagem: 'Conta criada. Entre com o seu e-mail e senha — a viagem já está em 🚌 Viagens e embarque.' };
 }
 async function ativar(sb, p, parceiroId, porNome) {

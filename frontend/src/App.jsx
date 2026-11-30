@@ -43,6 +43,7 @@ import TelaPatio from './components/patio/TelaPatio'; // 18z: 📦 propriedade d
 import SinoNotificacoes from './components/shared/SinoNotificacoes'; // 18n: 🔔
 import BarraCelular, { EditorBarra, useCelular, ALTURA_BARRA } from './components/shared/BarraCelular'; // M1: 📱 navegação no celular
 import InstalarApp from './components/shared/InstalarApp'; // M4: 📲 instalar como app
+import AvisoTermos from './components/shared/AvisoTermos'; // L1: ⚖ aceite de nova versão dos termos (admin/gestor)
 import { pedirAbrirDemanda } from './components/spot/ChatSpot';
 import { soAreaRestrita } from './utils/areaRestrita';
 import { definirModulosSessao, definirSegmentosSessao, rotulo } from './utils/modulosSessao'; // 18k // 18i: 👋 roteiro inicial (substitui o "Complete o perfil" da 14d.5)
@@ -645,6 +646,7 @@ const perfil = PERFIS[usuario.perfil] || {
 
       {celular && <BarraCelular C={C} navItems={navItems} tela={tela} navegar={navegar} usuario={usuario} perfil={perfil} onSalvar={salvarBarra}
         onPerfil={() => setMeuPerfilAberto(true)} onSair={logout} onPersonalizar={() => setEditorBarra(true)} onInstalar={() => setInstalarAberto(true)} />}
+      <AvisoTermos C={C} usuario={usuario} />
       {celular && <InstalarApp C={C} />}{/* M4: 📲 convite para instalar (some se já instalado ou dispensado) */}
       {instalarAberto && <InstalarApp C={C} forcar onFechar={() => setInstalarAberto(false)} />}
       {editorBarra && <EditorBarra C={C} s={s} navItems={navItems} usuario={usuario} onSalvar={salvarBarra} onFechar={() => setEditorBarra(false)} />}

@@ -383,6 +383,10 @@ export default function TelaLogin({ onLogin, onNavegarPara }) {
               </button>
             </div>
 
+            {/* L1: ⚖ termos e privacidade sempre à mão */}
+            <div style={{ marginTop: 12, textAlign: 'center', fontSize: 11.5, color: C.muted }}>
+              <a href="#termos" style={{ color: C.muted }}>Termos de Uso</a> · <a href="#privacidade" style={{ color: C.muted }}>Política de Privacidade</a>
+            </div>
             <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>
           </form>
         </div>

@@ -41,6 +41,40 @@ export default function MeuPlano({ C, s }) {
           </div>)}
         </div>; })}
     </div>
+    <PrivacidadeConta C={C} s={s} />{/* L1: ⚖ termos, privacidade e exclusão da conta */}
+  </div>;
+}
+
+// ─── L1: ⚖ Privacidade e conta — versão aceita, links e pedido de exclusão (só o administrador pede/cancela) ───
+function PrivacidadeConta({ C, s }) {
+  const [sit, setSit] = useState(null); const [pedir, setPedir] = useState(null); const [env, setEnv] = useState(false); const [msg, setMsg] = useState(null);
+  const carregar = () => apiService.get("/termos/situacao").then(setSit).catch(() => setSit(null));
+  useEffect(() => { carregar(); }, []);
+  if (!sit) return null;
+  const dt2 = (v) => (v ? new Date(v).toLocaleDateString("pt-BR") : "—");
+  const enviar = async () => { setEnv(true); setMsg(null); try { await apiService.post("/termos/exclusao", pedir); setPedir(null); carregar(); } catch (e) { setMsg(e?.response?.data?.erro || e.message); } finally { setEnv(false); } };
+  const cancelar = async () => { setEnv(true); try { await apiService.post("/termos/exclusao/cancelar", {}); carregar(); } catch (e) { setMsg(e?.response?.data?.erro || e.message); } finally { setEnv(false); } };
+  return <div style={{ ...s.card, padding: 16, marginTop: 22, display: "grid", gap: 10 }}>
+    <b style={{ fontSize: 15 }}>⚖ Privacidade e conta</b>
+    <div style={{ fontSize: 13, color: C.textSub, lineHeight: 1.6 }}>
+      <a href="#termos" target="_blank" rel="noopener" style={{ color: C.accent }}>Termos de Uso</a> · <a href="#privacidade" target="_blank" rel="noopener" style={{ color: C.accent }}>Política de Privacidade</a>
+      <br />Versão aceita pela empresa: <b style={{ color: C.text }}>{sit.aceita || "—"}</b>{sit.aceito_em ? ` em ${dt2(sit.aceito_em)}` : ""}{sit.pendente ? " · há uma versão nova para aceitar" : ""}
+    </div>
+    {sit.exclusao ? <div style={{ border: `1px solid ${C.danger || "#ef4444"}`, borderRadius: 8, padding: "10px 12px", fontSize: 13, lineHeight: 1.5 }}>
+        🗑 <b>Exclusão da conta pedida</b> por {sit.exclusao.por || "administrador"} em {dt2(sit.exclusao.criado_em)}. Os dados serão apagados a partir de <b>{dt2(sit.exclusao.executar_apos)}</b>.
+        <div style={{ marginTop: 8 }}><button type="button" disabled={env} onClick={cancelar} style={{ ...s.btn(true), cursor: "pointer" }}>Desistir da exclusão</button></div>
+      </div>
+      : !pedir ? <div><button type="button" onClick={() => setPedir({ motivo: "", confirmacao: "" })} style={{ background: "transparent", border: `1px solid ${C.danger || "#ef4444"}`, color: C.danger || "#ef4444", borderRadius: 6, padding: "7px 14px", cursor: "pointer", fontFamily: "inherit", fontSize: 13 }}>🗑 Pedir exclusão da conta da empresa</button>
+        <div style={{ fontSize: 11.5, color: C.muted, marginTop: 6 }}>Só o administrador. Há 15 dias para desistir; depois todos os dados da empresa são apagados (exceto o que a lei obriga a guardar). Antes, exporte o que precisar.</div></div>
+      : <div style={{ display: "grid", gap: 8 }}>
+        <textarea value={pedir.motivo} onChange={(e) => setPedir({ ...pedir, motivo: e.target.value })} placeholder="Motivo (opcional) — ajuda a gente a melhorar" rows={2} style={{ ...s.input, width: "100%", resize: "vertical" }} />
+        <input value={pedir.confirmacao} onChange={(e) => setPedir({ ...pedir, confirmacao: e.target.value })} placeholder="Digite o nome da empresa para confirmar" style={{ ...s.input, width: "100%" }} />
+        {msg && <div style={{ color: C.danger || "#ef4444", fontSize: 12.5 }}>⚠ {msg}</div>}
+        <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
+          <button type="button" onClick={() => { setPedir(null); setMsg(null); }} style={{ ...s.btn(false), cursor: "pointer" }}>Voltar</button>
+          <button type="button" disabled={env || !pedir.confirmacao.trim()} onClick={enviar} style={{ background: C.danger || "#ef4444", border: "none", color: "#fff", borderRadius: 6, padding: "8px 14px", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>{env ? "Enviando…" : "Confirmar pedido de exclusão"}</button>
+        </div>
+      </div>}
   </div>;
 }
 

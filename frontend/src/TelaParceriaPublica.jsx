@@ -11,7 +11,7 @@ const lbl = { fontSize: 12, color: K.sub, margin: "10px 0 4px", display: "block"
 
 export default function TelaParceriaPublica() {
   const token = new URLSearchParams(String(window.location.hash || "").split("?")[1] || "").get("t") || "";
-  const [d, setD] = useState(null); const [erro, setErro] = useState(null); const [f, setF] = useState({ nome: "", email: "", senha: "", senha2: "", telefone: "" });
+  const [d, setD] = useState(null); const [erro, setErro] = useState(null); const [f, setF] = useState({ nome: "", email: "", senha: "", senha2: "", telefone: "", aceite_termos: false });
   const [msg, setMsg] = useState(null); const [ocupado, setOcupado] = useState(false); const [feito, setFeito] = useState(null);
   useEffect(() => {
     fetch(`${API}/parceria-convite/${token}`).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || `Erro ${r.status}`); setD(j); setF((x) => ({ ...x, email: j.email || "" })); })
@@ -20,6 +20,7 @@ export default function TelaParceriaPublica() {
   const criar = async () => {
     setMsg(null);
     if (!f.nome.trim()) return setMsg("Informe o seu nome."); if (f.senha.length < 6) return setMsg("A senha deve ter ao menos 6 caracteres."); if (f.senha !== f.senha2) return setMsg("As senhas não conferem.");
+    if (!f.aceite_termos) return setMsg("Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.");
     setOcupado(true);
     try { const r = await fetch(`${API}/parceria-convite/${token}/conta`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || `Erro ${r.status}`); setFeito(j); }
     catch (e) { setMsg(e.message === "Failed to fetch" ? "Sem internet — tente de novo." : e.message); } finally { setOcupado(false); }
@@ -46,6 +47,10 @@ export default function TelaParceriaPublica() {
         <label style={lbl}>Telefone</label><input style={inp} inputMode="tel" value={f.telefone} onChange={(e) => setF({ ...f, telefone: e.target.value })} />
         <label style={lbl}>Senha (mín. 6)</label><input style={inp} type="password" value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} />
         <label style={lbl}>Repita a senha</label><input style={inp} type="password" value={f.senha2} onChange={(e) => setF({ ...f, senha2: e.target.value })} />
+        <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13.5, lineHeight: 1.5, marginTop: 14, cursor: "pointer" }}>
+          <input type="checkbox" checked={f.aceite_termos} onChange={(e) => setF({ ...f, aceite_termos: e.target.checked })} style={{ width: 20, height: 20, marginTop: 1, flexShrink: 0 }} />
+          <span>Li e aceito os <a href="#termos" target="_blank" rel="noopener" style={{ color: K.azul }}>Termos de Uso</a> e a <a href="#privacidade" target="_blank" rel="noopener" style={{ color: K.azul }}>Política de Privacidade</a>, inclusive em nome da empresa.</span>
+        </label>
         {msg && <div style={{ color: K.ver, fontSize: 13.5, marginTop: 10 }}>{msg}</div>}
         <button type="button" disabled={ocupado} onClick={criar} style={btn(K.verde)}>{ocupado ? "Criando…" : "Criar conta e aceitar"}</button>
         <div style={{ textAlign: "center", fontSize: 12.5, color: K.sub, marginTop: 10 }}>Já tem conta? <a href="#login" style={{ color: K.azul }}>Entrar</a></div>

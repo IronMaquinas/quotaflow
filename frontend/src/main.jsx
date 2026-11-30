@@ -23,6 +23,7 @@ import TelaNpsPublica from "./TelaNpsPublica"; // N1
 import TelaATPublica from "./TelaATPublica"; // etapa 16c — 📲 link do motorista
 import TelaReservaPublica from "./TelaReservaPublica"; // etapa T2 — 🔗 link da reserva (turismo)
 import TelaParceriaPublica from "./TelaParceriaPublica"; // etapa T4 — 🤝 convite da agência para a empresa de ônibus
+import TelaLegal from "./TelaLegal"; // etapa L1 — ⚖ termos e privacidade (público)
 
 console.log('🚀 main.jsx executando');
 
@@ -91,6 +92,10 @@ function Router() {
   // Etapa T4: convite da agência para a empresa de ônibus (#parceria?t=...) — público, token, sem valores.
   if (currentPage.startsWith("parceria?") || currentPage.startsWith("/parceria?")) {
     return <TelaParceriaPublica />;
+  }
+  // Etapa L1: Termos de Uso e Política de Privacidade — públicos, sem login.
+  if (["termos", "/termos", "privacidade", "/privacidade"].includes(currentPage)) {
+    return <TelaLegal doc={currentPage.replace("/", "")} />;
   }
 
   // N1: ⭐ link do cliente para a pesquisa de satisfação (#nps?t=...) — público, token.
