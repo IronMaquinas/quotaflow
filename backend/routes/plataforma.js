@@ -98,6 +98,10 @@ router.post('/campanhas', responder((req) => FUN.consoleSalvarCampanha(supabase,
 router.put('/campanhas/:id', responder((req) => FUN.consoleSalvarCampanha(supabase, req.params.id, req.body || {}, quemConsole(req))));
 router.post('/fundadores/:tenantId/decidir', responder((req) => FUN.consoleDecidir(supabase, req.params.tenantId, { aprovar: req.body?.aprovar === true, motivo: req.body?.motivo }, quemConsole(req))));
 router.put('/empresas/:tenantId/max-usuarios', responder((req) => FUN.consoleTeto(supabase, req.params.tenantId, req.body?.max_usuarios)));
+// Q42: 🌐 página inicial — contato e campanha em destaque
+const SITE = require('../services/site');
+router.get('/site', responder(() => SITE.consoleLer(supabase)));
+router.put('/site', responder((req) => SITE.consoleSalvar(supabase, req.body || {}, quemConsole(req))));
 router.get('/visao-geral', responder(() => C.visaoGeral()));
 router.get('/pendentes', responder(() => C.pendentes()));
 router.get('/transportadoras', responder(() => C.listarTransportadoras()));

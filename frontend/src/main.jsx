@@ -24,19 +24,20 @@ import TelaATPublica from "./TelaATPublica"; // etapa 16c — 📲 link do motor
 import TelaReservaPublica from "./TelaReservaPublica"; // etapa T2 — 🔗 link da reserva (turismo)
 import TelaParceriaPublica from "./TelaParceriaPublica"; // etapa T4 — 🤝 convite da agência para a empresa de ônibus
 import TelaLegal from "./TelaLegal"; // etapa L1 — ⚖ termos e privacidade (público)
+import TelaInicio from "./TelaInicio"; // Q42 — 🌐 página inicial (landing)
 
 console.log('🚀 main.jsx executando');
 
 function Router() {
   const { isLogado, loading, loginWithData } = useAuth();
   const [currentPage, setCurrentPage] = useState(() => {
-    const hash = window.location.hash.slice(1) || "login";
+    const hash = window.location.hash.slice(1) || "inicio";
     return hash;
   });
 
   useEffect(() => {
     const handleHashChange = () => {
-      const hash = window.location.hash.slice(1) || "login";
+      const hash = window.location.hash.slice(1) || "inicio";
       setCurrentPage(hash);
     };
     window.addEventListener("hashchange", handleHashChange);
@@ -141,6 +142,12 @@ function Router() {
         Carregando...
       </div>
     );
+  }
+
+  // Q42: 🌐 raiz do site → página inicial (quem já está logado vai direto ao sistema; #inicio sempre mostra a página)
+  if (currentPage === "inicio") {
+    if (isLogado && !window.location.hash) { window.location.hash = "#dashboard"; return <div style={{ background: "#0a0e14", minHeight: "100vh" }} />; }
+    return <TelaInicio />;
   }
 
   if (currentPage === "signup" || currentPage.startsWith("signup?")) { // Q41: #signup?promo=CODIGO

@@ -18,10 +18,11 @@ import CustoIa from "./CustoIa"; // B5.0
 import ItensMestre from "./ItensMestre"; // Q13
 import EditorLegal from "./EditorLegal"; // L2: ⚖ termos e privacidade
 import FundadoresPlataforma from "./FundadoresPlataforma"; // Q41: 🎁 campanha de fundadores
+import SitePlataforma from "./SitePlataforma"; // Q42: 🌐 página inicial
 import { PlanosPlataforma, ModulosEmpresa, AssinaturaEmpresa, PainelFinanceiro } from "./ModulosPlataforma"; // 18j · 18v · 18x
 
 const GRUPOS = [ // 14e.1
-  ["GERAL", ["visao"]],
+  ["GERAL", ["visao", "site"]], // Q42
   ["CADASTROS", ["aprovacoes", "transportadoras", "fornecedores", "itens_mestre"]], // Q13
   ["PLANOS", ["financeiro", "planos", "fundadores"]], // 18j · 18x · Q41
   ["COMPLIANCE", ["cnpjs", "legal"]], // L2
@@ -417,6 +418,7 @@ export default function ConsolePlataforma() {
     : 0;
   const abas = [
     { id: "visao", t: "📊 Visão geral" },
+    { id: "site", t: "🌐 Página inicial" }, // Q42
     { id: "aprovacoes", t: `✅ Aprovações${qtdPendentes ? ` (${qtdPendentes})` : ""}` },
     { id: "transportadoras", t: "🚚 Transportadoras" },
     { id: "fornecedores", t: "🔧 Fornecedores" },
@@ -489,6 +491,7 @@ export default function ConsolePlataforma() {
         {aba === "inspecoes" && <BibliotecaInspecoes token={token} chamar={chamar} C={C} input={input} label={label} card={card} btn={btn} tag={tag} onAviso={setAviso} />}
         {aba === "legal" && <EditorLegal token={token} chamar={chamar} C={C} input={input} label={label} card={card} btn={btn} onAviso={setAviso} />}{/* L2 */}
         {aba === "fundadores" && <FundadoresPlataforma token={token} chamar={chamar} C={C} input={input} label={label} card={card} btn={btn} onAviso={setAviso} />}{/* Q41 */}
+        {aba === "site" && <SitePlataforma token={token} chamar={chamar} C={C} input={input} label={label} card={card} btn={btn} onAviso={setAviso} />}{/* Q42 */}
         {aba === "cnpjs" && <CnpjsPlataforma token={token} chamar={chamar} C={C} input={input} label={label} card={card} btn={btn} tag={tag} onAviso={setAviso} />}
         {aba === "contratos" && <BibliotecaContratos token={token} chamar={chamar} C={C} input={input} label={label} card={card} btn={btn} tag={tag} onAviso={setAviso} />}
       </div>

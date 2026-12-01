@@ -186,6 +186,10 @@ app.use('/api/bid-link', require('./routes/bidLink')); // etapa 15b — link do 
 app.use('/api/at-link', require('./routes/atLink')); // etapa 16c — link do motorista para a AT (público, token)
 app.use('/api/reserva-link', require('./routes/reservaLink')); // T2 — 🔗 link de cadastro da reserva de turismo (público, token)
 app.use('/api/parceria-convite', require('./routes/parceriaConvite')); // T4 — 🤝 convite da agência para a empresa de ônibus (público, token)
+app.get('/api/site', async (req, res) => { // Q42: 🌐 página inicial (público)
+  try { res.json(await require('./services/site').publico(require('./db').supabase)); }
+  catch (e) { console.error('⚠️ /api/site:', e.message); res.json({ whatsapp: null, email: null, campanha: null }); }
+});
 app.get('/api/campanha/:codigo', async (req, res) => { // Q41: 🎁 convite de fundadores (público — tela de cadastro)
   try { const r = await require('./services/fundadores').publica(require('./db').supabase, req.params.codigo); if (r.erro) return res.status(r.status || 400).json({ erro: r.erro }); res.json(r); }
   catch (e) { console.error('⚠️ /api/campanha:', e.message); res.status(500).json({ erro: 'Não foi possível consultar o convite agora.' }); }

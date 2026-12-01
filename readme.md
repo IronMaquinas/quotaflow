@@ -24,6 +24,7 @@
 14. [Armadilhas Conhecidas do Backend](#️-armadilhas-conhecidas-do-backend)
 15. [Processo de Entrega e Verificação](#-processo-de-entrega-e-verificação)
 16. [Roadmap / Decisões em Aberto](#️-roadmap--decisões-em-aberto)
+17. [Roteiro de teste — Turismo](#-roteiro-de-teste--turismo)
 
 ---
 
@@ -468,6 +469,7 @@ Ver seção 5 para o fluxo completo.
 - **144 (Q39)** — ⚖ `aceites_termos` (quem, versão, quando, IP, navegador), `pedidos_exclusao` (15 dias para desistir), `tenants.termos_versao/termos_aceito_em` e `fornecedores.termos_versao/termos_aceito_em`. Idempotente.
 - **145 (Q40)** — ⚖ `documentos_legais` (versão, status rascunho/publicado, dados, termos, privacidade, nota, quem/quando publicou). Idempotente.
 - **146 (Q41)** — 🎁 `plataforma_campanhas` (código, nome, descontos, meses, vagas, teto de usuários, data final, ativa) e `tenants.campanha_id/campanha_status/campanha_em/campanha_decidido_em/campanha_obs/max_usuarios`. Idempotente.
+- **147 (Q42)** — 🌐 `plataforma_config` (chave → valor jsonb; chave `site`: WhatsApp, e-mail e campanha em destaque da página inicial). Idempotente.
 - **058 (16e.3)** — `tenants (+) base_endereco` (📍 pátio / base da frota — onde o conjunto é liberado; pode ser diferente do endereço fiscal). Idempotente.
 - **057 (16e)** — `execucoes (+) fluxo` (etapas da viagem em ordem: marcações e inspeções, com status, hora, GPS, inspeção feita e liberação do gestor) e `inspecoes (+) execucao_id, etapa_id` (a inspeção feita no fluxo aponta para a AT). Idempotente.
 - **056 (16c)** — `execucoes.status (+) 'rascunho'` (cavalo pode ficar vazio no rascunho), `execucoes (+) token, link_visto_em` (📲 link do motorista) e `liberacao_docs` (CNH/CRLV vencido na data da viagem liberado pelo gestor). Idempotente.
@@ -1069,6 +1071,14 @@ npm run dev
     - **Tempo real por espera longa:** a tela pergunta "tem algo depois da última mensagem?" e o servidor segura a resposta até chegar mensagem nova (aviso em memória, na hora) ou ~25 s — então pergunta de novo. A mensagem do outro lado aparece **sozinha, em menos de 1 s**, sem recarregar, sem consultar o banco a cada poucos segundos e sem chave do banco no navegador. (Com mais de um servidor rodando, a mensagem de outro servidor chega na próxima volta, ≤ 25 s.) Sem conexão, tenta de novo em 5 s.
     - **✓ lida** para quem mandou; contador de não lidas zera ao abrir. Enter envia, Shift+Enter quebra a linha. Demanda **encerrada**: conversa só para consulta (409 ao escrever). Acesso conferido nos dois lados (a empresa só vê as conversas das demandas dela; o fornecedor, só as dele).
     - Rotas: `GET/POST /api/spot/demandas/:id/interesses/:iid/mensagens` (comprador) e `GET/POST /api/spot/fornecedor/interesses/:iid/mensagens` (fornecedor) — o GET aceita `?desde=<id>&esperar=1`. Arquivos: `services/chatSpot.js`, `components/spot/ChatSpot.jsx`.
+  - **Q42 (01/12):** 🌐 **Página inicial (landing)** na raiz do site (e em `#inicio`); quem já está logado vai direto ao sistema, e o login continua em `#login`. A página tem:
+    - abertura "A IA sozinha sabe muito. Mas não conhece gestão de verdade.", com o painel do que o sistema avisa sozinho;
+    - a estrada da evolução (manual → sistema convencional → sistema com IA → IA com experiência);
+    - o que o sistema faz, em 6 áreas e "muito mais";
+    - a experiência por trás da IA (foto em `frontend/public/site/marcony.jpg` e bio);
+    - a faixa de fundadores, que só aparece com campanha aberta e leva ao `#signup?promo=`;
+    - contato por WhatsApp e e-mail, e o rodapé com termos e privacidade.
+    Funciona no celular. O nome da marca fica numa constante só (`MARCA` em `TelaInicio.jsx`). Console → GERAL → **🌐 Página inicial**: WhatsApp, e-mail e campanha em destaque (padrão: a mais recente com vagas); `GET /api/site` é público. **Correção:** a 1ª publicação dos termos no mesmo dia do texto-modelo (`2026-12-01`) repetia a versão e não pedia novo aceite; agora vira `.2`. Testes `tq7` e `tq32` deixaram de depender da data de hoje. README ganhou o **🧪 Roteiro de teste — Turismo**. Migration 147. Teste `tq34` (fluxo 42); `node todos.js` roda os 32 blocos.
   - **Q41 (30/11):** 🎁 **Campanha de fundadores** (Console → PLANOS → 🎁 Fundadores): campanha com código do link `#signup?promo=CODIGO`, desconto do 1º período (padrão 75% por 12 meses, contados da **1ª cobrança** = início da assinatura ativa), desconto depois (50% **para sempre**, enquanto a assinatura estiver ativa), vagas, data final e teto de usuários. O cadastro pelo link mostra a oferta e as vagas restantes e **segura a vaga** ("aguardando você"); a plataforma recebe e-mail e **aprova** (vira fundadora, e-mail de boas-vindas) ou **recusa** (segue sem desconto e libera a vaga). Link lotado, vencido ou inválido não derruba o cadastro (conta criada normal, com aviso). O desconto entra **sozinho** na assinatura ao ativar e muda de 75% para 50% na data certa (rotina diária das 9h; e-mail ao contato da empresa); o Console não consegue zerar o desconto de quem é fundadora. **Cancelou a assinatura → encerrado: perde o desconto, mesmo se voltar.** ⭐ Meu plano mostra o selo 🎁 e as datas. **Teto de usuários** por empresa (`tenants.max_usuarios`, ajustável no Console; vazio = sem teto): criar ou reativar usuário acima do teto → 409 "fale com a gente para ampliar"; colaborador do app e locatário não contam. Rotas `GET /api/campanha/:codigo` (público), `/api/plataforma/fundadores`, `/campanhas`, `/fundadores/:id/decidir`, `/empresas/:id/max-usuarios`. Migration 146. Teste `tq33` (fluxo 41); `node todos.js` roda os 31 blocos.
   - **Q40 (30/11):** ⚖ **Termos e Privacidade editáveis no Console** (⚖ Termos e privacidade, grupo COMPLIANCE): dados da empresa (marca, razão social, CNPJ, cidade, e-mail do encarregado, foro, hospedagem) entram no texto pelos `{{marcadores}}`; seções editáveis (título, texto, ↑↓✕, ＋ Seção), 👁 prévia, 💾 rascunho, 🚀 publicar (bloqueado com campo vazio/"[preencher]"; versão = data, `.2` se repetir no dia) e histórico. A versão publicada vira a vigente em `#termos`/`#privacidade` (`GET /api/legal`, público) e pede novo aceite aos admins — sem deploy. `TERMOS_VERSAO` só vale até a 1ª publicação. Migration 145. Teste `tq32` (fluxo 40).
   - **Q39 (30/11):** ⚖ **Termos de Uso, Política de Privacidade (LGPD) e exclusão da conta.** Páginas públicas `#termos` e `#privacidade` (celular e impressão A4), texto em `frontend/src/legal/textosLegais.js` com a marca e os dados da empresa num lugar só (campos "[preencher]": razão social, CNPJ, cidade, e-mail do encarregado, foro, região dos servidores) — rascunho para revisão de advogado. **Aceite obrigatório** no cadastro da empresa, do fornecedor e do parceiro de ônibus, gravado com versão, data, IP e navegador (`aceites_termos`). Versão nova (`TERMOS_VERSAO`) → o admin/gestor aceita pela empresa no próximo acesso (os demais não são incomodados). ⭐ Meu plano → ⚖ Privacidade e conta: versão aceita e **pedido de exclusão** (só o admin, digitando o nome da empresa; 15 dias para desistir; aviso por e-mail ao ADMIN_EMAIL). Links no rodapé do login. Migration 144. Teste `tq32` (fluxo 40); `node todos.js` roda os 30 blocos.
@@ -1554,6 +1564,72 @@ Lições da etapa 1 (10/2026), que originaram o ritual:
 - **Arquivo novo não aparece no `git diff`** — lembrar do `git add` (ex.: `services/fornecedoresVisiveis.js`).
 - **zsh (Mac):** em `node -e`, usar aspas simples por fora (`!` em aspas duplas dispara o histórico); em `grep --include`, usar `--include='*.js'`; `git diff` longo abre o paginador (`q` sai; `git --no-pager diff` evita).
 - **Migrations:** testar em Postgres local antes (idempotência, CHECK, FK, CASCADE) e rodar dentro de `BEGIN; ... COMMIT;`.
+
+---
+
+## 🧪 Roteiro de teste — Turismo
+
+Para quem vai testar o módulo 🚌 Viagens e embarque. Leva cerca de 1 hora. Use **dois aparelhos**: o computador (agência) e um celular (guia/motorista). Anote cada problema com: passo, o que esperava, o que aconteceu e um print.
+
+**Preparação (Console da Plataforma)**
+- Empresa de teste com o segmento "🧳 Agência de turismo" ou "🚌 Turismo com frota própria" e o módulo Viagens e embarque ligado. Para o passo 4, ligar também o módulo premium "Leitura de documentos".
+- Uma segunda empresa (ou só um e-mail que você acessa) para fazer o papel da **empresa de ônibus parceira**, com um CNPJ válido diferente.
+
+**1. Mapas de poltronas**
+- Abra 🚌 Viagens e embarque → Mapas. Use um modelo pronto (ex.: convencional 2+2 46) e crie um mapa próprio no editor (corredor, porta, banheiro, 2º piso).
+- ✔ Esperado: o mapa salva, renumera sem pular poltrona e aparece para escolher na viagem.
+
+**2. Viagem e ônibus**
+- Crie uma viagem com 2 ônibus: um da frota (se houver) e um de terceiro. Preencha destino, saída, retorno, pontos de embarque e roteiro.
+- ✔ Esperado: nº VIA-AAAA-NNN, cada ônibus com sua cópia do mapa e as pendências da viagem listadas.
+
+**3. Reservas no mapa**
+- Faça uma reserva individual, uma de família com menor vinculado a um adulto e uma de grupo com "N juntos".
+- Troque duas poltronas arrastando, bloqueie uma e deixe um passageiro sem poltrona.
+- Importe uma planilha colada do Excel com 10 passageiros, incluindo uma linha com poltrona já ocupada.
+- ✔ Esperado: a importação inteira é recusada e avisa a linha da poltrona ocupada. Corrigindo, entra tudo. "⚠ falta dado" aparece em quem está sem documento, nascimento ou telefone.
+
+**4. Link da reserva e CNH (no celular)**
+- Na reserva, toque em 🔗 Copiar/WhatsApp e abra o link no celular, sem login.
+- Preencha documento, órgão emissor, nascimento, emergência e saúde. Mande a foto do crachá e toque em Enviar.
+- Teste 📎 Ler CNH com a CNH digital (PDF) e com a foto de uma CNH física.
+- ✔ Esperado:
+  - o link não mostra valores;
+  - a empresa recebe um único aviso;
+  - a CNH preenche nome, CPF e nascimento e recorta o rosto;
+  - depois da saída da viagem, o link fica só leitura.
+
+**5. Crachás e lista**
+- Imprima 🪪 Crachás em 4 e em 10 por folha, por ônibus e "só os que faltam". Imprima também a 🖨 Lista de passageiros.
+- ✔ Esperado: A4 correto, sem cortar nada, e o QR legível pela câmera do celular. Teste também com a lista vazia.
+
+**6. Empresa de ônibus parceira**
+- No card do ônibus de terceiro: 🤝 Convidar (CNPJ + e-mail). Abra o e-mail, crie a conta gratuita e aceite os termos.
+- Como parceira: veja só o seu ônibus e preencha placa, RENAVAM, motoristas, licença, registro ANTT, NF, CRLV e CNH.
+- ✔ Esperado: a parceira não vê valores, pagamentos, outros ônibus nem dados de saúde. CRLV ou CNH vencidos na data da saída viram pendência na agência.
+
+**7. Relação de passageiros da ANTT**
+- 📄 Relação ANTT, tanto da agência quanto da parceira.
+- ✔ Esperado:
+  - uma folha A4 por ônibus;
+  - cabeçalho com autorizatária, contratante, licença, NF, veículo, motoristas e embarques;
+  - linhas em branco para inclusões (20%);
+  - pendências destacadas na tela, mas não no papel;
+  - sem ônibus, a relação avisa e não abre folha vazia.
+
+**8. Modo Embarque (no celular do guia)**
+- Aba 🚦 Embarque → ➡ Ida. Por ponto: marque ✔ embarcou, ✖ ausente (com motivo) e ↔ mudança de ponto, e use ↺ desfazer.
+- 📷 Ler crachá: leia o QR certo, um de outro ônibus e um de outra viagem.
+- Repita em ⬅ Volta, com os desembarques.
+- ✔ Esperado:
+  - os contadores por ponto batem;
+  - outro ônibus ou outra viagem é recusado, com aviso;
+  - o histórico mostra quem marcou, quando e se foi por QR ou pela lista;
+  - o computador da agência atualiza sozinho em até 20 s.
+
+**9. Fechamento**
+- Conclua a viagem e confirme que o acesso da parceira se encerra 3 dias depois do retorno; em "remover", encerra na hora.
+- No celular, confira se as telas da viagem cabem sem rolagem lateral, se os botões dão para tocar e se a barra inferior não cobre os rodapés.
 
 ---
 

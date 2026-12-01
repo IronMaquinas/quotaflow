@@ -102,7 +102,9 @@ async function consolePublicar(sb, quem) {
   const falta = CAMPOS.filter((k) => !String(r.dados?.[k] || '').trim() || /\[.*preencher.*\]/i.test(String(r.dados[k])));
   if (falta.length) return { status: 409, erro: `Preencha os dados da empresa antes de publicar: ${falta.join(', ')}.` };
   const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
-  let versao = hoje; let n = 2; const usadas = new Set(todos.map((d) => d.versao).filter(Boolean)); while (usadas.has(versao)) versao = `${hoje}.${n++}`;
+  // Q42: a versão publicada nunca repete a do texto-modelo (quem aceitou o modelo precisa aceitar o texto publicado)
+  let versao = hoje; let n = 2; const usadas = new Set([...todos.map((d) => d.versao).filter(Boolean), VERSAO]);
+  while (usadas.has(versao)) versao = `${hoje}.${n++}`;
   const d = (await q(sb.from('documentos_legais').update({ status: 'publicado', versao, publicado_em: new Date().toISOString(), publicado_por: quem || null }).eq('id', r.id).select()))[0];
   limparCache(); return { ok: true, versao: d.versao };
 }
