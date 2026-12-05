@@ -60,7 +60,7 @@ export default function TelaResetSenha({ onVoltar }) {
 
   if (validando) {
     return (
-    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: "'DM Sans','Segoe UI',sans-serif" }}>
         <div style={{ ...s.card, width: 400, padding: 32, textAlign: 'center', color: C.muted }}>
           Validando link...
         </div>
@@ -75,7 +75,7 @@ export default function TelaResetSenha({ onVoltar }) {
       invalido: '❌ Link inválido.',
     };
     return (
-    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: "'DM Sans','Segoe UI',sans-serif" }}>
         <div style={{ ...s.card, width: 400, padding: 32 }}>
           <div style={{ fontSize: 16, color: C.text, marginBottom: 12 }}>
             {msgs[motivo] || 'Não foi possível abrir este link.'}
@@ -91,7 +91,7 @@ export default function TelaResetSenha({ onVoltar }) {
 
   if (ok) {
     return (
-    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: "'DM Sans','Segoe UI',sans-serif" }}>
         <div style={{ ...s.card, width: 400, padding: 32 }}>
           <div style={{ fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 12 }}>
             ✅ Senha redefinida!
@@ -109,7 +109,7 @@ export default function TelaResetSenha({ onVoltar }) {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: "'DM Sans','Segoe UI',sans-serif" }}>
       <div style={{ ...s.card, width: 400, padding: 32 }}>
         <div style={{ fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 8 }}>
           🔒 Nova senha

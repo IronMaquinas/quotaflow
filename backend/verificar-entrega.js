@@ -64,7 +64,7 @@ const ESPERADO = {
   'front:TelaFornecedor.jsx': 'cb70173788614d0ef549c8dfcee9c988', // etapa Q43
   'front:TelaPainelFornecedor.jsx': 'e9742a3e808ba27df5d5f29a393b8da6', // etapa 10c
   'front:TelaAceitarConvite.jsx': '5e9e9889c3ae88cdeb96e73f5e207163', // etapa Q43
-  'front:main.jsx': 'e7a6aeead1268774488c26f0feddb3b1', // etapa Q42
+  'front:main.jsx': 'fc0e6bdda991f9aea23667bad56932fc', // etapa Q44
   'front:TelaConfiguracoes.jsx': '11c5ec872bedfc93be4af057e7c8d417', // etapa Q22
   'services/acessoSpot.js': '6ecce4d16d6b123c6ce93c1223b32f01', // etapa 10c (novo)
   'services/receitaCnpj.js': 'fd39f11302512f75ca6b0114feb9d382', // etapa Q43
@@ -578,132 +578,15 @@ const ESPERADO = {
   'services/site.js': '133868b9a1b7e868ecdfae6de07760ba', // etapa Q42 (novo)
   'front:TelaInicio.jsx': '672947280dda4a8755be75dc4d4b5255', // etapa Q43
   'front:SitePlataforma.jsx': '88c7cdc788759ea28d446499e94d201e', // etapa Q42 (novo)
+  'front:TelaEsqueciSenha.jsx': '8d40dd31ab06259fb0b2eb7cec1aa566', // etapa Q44
+  'front:TelaResetSenha.jsx': '8031c4788df392b5d6c14f568dbb5e33', // etapa Q44
 };
 
-// Antes de copiar a etapa Q43 — base: Q42 (64b38de)
+// Antes de copiar a etapa Q44 — base: Q43 (94a7efb)
 const ANTES = {
-  'services/CotacaoService.js': '621ed27ff62b0ef7a99b634ef9a22474',
-  'routes/cotacoes.js': 'd8035bf960ee30b4886c9f7b1bdc5dd0',
-  'routes/auth.js': 'a30f67d1f6ed162568c686eff6fc2fb3',
-  'services/convitesFornecedor.js': 'e3d3837cb171b57e7d5200d9971df968',
-  'routes/fornecedor.js': 'cefb4f205cf1daa2711af51e3bdde224',
-  'routes/recomendacoes.js': '05628793a30bc9cc5905c137c90fdb9c',
-  'services/recomendacoesEmail.js': '7bc5475ccffb4fd2fcec53be78e64123',
-  'server.js': 'bec72fa771442bb97d5fa4c9e6296348',
-  'front:TelaMeusDadosFornecedor.jsx': '1e8cc8a63de4debf1530042e511732f9',
-  'front:TelaFornecedor.jsx': 'aad0c16df9e56fcf0b2ee29df7058e46',
-  'front:TelaAceitarConvite.jsx': '8aefac39a8a1f4f94c17d2d26f8d53c0',
-  'services/receitaCnpj.js': 'b0e2a678127403d5608723c21ec61b78',
-  'services/cadastroPublico.js': '6dc36060141f47cf37df03798049e75c',
-  'front:App.jsx': '72bffe6885f9edec2191d30772752d5a',
-  'front:TelaLogin.jsx': 'b6b60ce5976377d8148e0ec315a1e961',
-  'front:TelaSignup.jsx': 'fb0ef28852e27f4da3e3bb970cd58573',
-  'front:AvisoPlanoTenant.jsx': '2a75bbac9eaae456cc5d1b81d1dfbff8',
-  'services/emailConfirmacao.js': 'e36296d648d6f76f6412d7de0e10c4d8',
-  'front:TelaConfirmarEmail.jsx': 'dbf759fd98f257a436cfe47874c72d9f',
-  'services/plataformaConsole.js': 'ea535c4fe4731b0b51d08da1534dc460',
-  'routes/pessoas.js': '4be33c41f6ce1c8da2756a04c1fd7512',
-  'front:TelaPessoas.jsx': '55c2c42a4726625de241323c8606be81',
-  'services/avisosVencimento.js': 'a69d5d654cd507e51b0d7a7b042cf3f7',
-  'services/epi.js': '9b0dccea86e23c7d5f3af1132159f0ee',
-  'front:TelaEpi.jsx': 'f9a0279f2d8916f32549f4a3f7108438',
-  'front:gerarFichaEpi.js': '1926fe16c45ad648ef986f6bbb97a824',
-  'services/treinamentos.js': '8c8271f49f9c6ddf07241a1b216bd2bd',
-  'front:TelaTreinamentos.jsx': 'ed7ded082f140cff32ad828d2f076f10',
-  'front:gerarListaPresenca.js': '35770dafbe33aca8992c169d93745e9e',
-  'front:BibliotecaTreinamentos.jsx': 'bc7bf51426be20050569f0beab486d19',
-  'front:EditorConteudoTreinamento.jsx': 'a770330072bfc50fcf5f5e8ab5485d51',
-  'middleware/tenantMiddleware.js': 'e44c7d7fb2b446987015758eafc4480a',
-  'front:TelaProvaPublica.jsx': '49710bac997c6660ce0b1ce7b8da18f9',
-  'front:gerarCertificado.js': 'afd7fd6e2453bfab32f19fc6a9a7a7aa',
-  'services/competencias.js': 'fa5dfb050d6c1db23d83d66b8ec6b864',
-  'services/dossie.js': '8a5e4ad471918ee797b3017bcea4ab1c',
-  'front:gerarDossie.js': 'ca9fc0279c634d1581d628715b86aefd',
-  'services/multas.js': '93a0367bbbdc004bb59250915ceeebfd',
-  'front:gerarTermoDesconto.js': '5847f394eae27eef19c87b6371be1f2e',
-  'front:gerarMedidaDisciplinar.js': 'eeb53a7e0b81696bcbf3bda8b22242a6',
-  'services/autuacoes.js': '75e6f2a339a906db707a238406bd571d',
-  'services/inspecoes.js': '3a0b0f74f10f39e6b2d2acf0831b6aca',
-  'migrations/040_inspecoes.sql': '0ac35a83c9621397570d1be855727cc9',
-  'front:TelaInspecoes.jsx': '97e971c93aa8ec090611bb6cea29d8c3',
-  'front:EditorModeloInspecao.jsx': '00fc0578bd4bcba1221b7ced983727dd',
-  'front:Esquemas.jsx': 'f68e56580c3ed088c902109fcb016b9c',
-  'front:BibliotecaInspecoes.jsx': '104cdfc0dca69548cd4d7ab86152a5cb',
-  'front:gerarRelatorioInspecao.js': '0b12351755d3be30a0297c48a6ea8c9f',
-  'front:TelaInspecaoPublica.jsx': '41f4af3384a6db56d3d13dcb0081f6d3',
-  'services/contratosLocacao.js': '4a6c7ab47747010b7a460c6ec94f114c',
-  'front:TelaContratos.jsx': '2220f5f344fd9dd17899458849038916',
-  'routes/usuarios.js': 'd2a2516b33c91760d075b7853359de16',
-  'front:gerarPdfNC.js': 'fe4db00132dc6c626027e234e1f5f366',
-  'services/contratoModelos.js': '8f287d3d16191638e69854407dc77281',
-  'migrations/046_modelos_contrato.sql': '0b06982d731ce6038a679a7cc7e21785',
-  'front:ModelosContrato.jsx': '2259720a8062d1be1d40a966fcc6ba43',
-  'front:gerarContrato.js': 'f76ee198463184debe5ca205c71f0b6b',
-  'front:DadosEmpresa.jsx': 'ece10925cc152c6b1d529d86d1e14857',
-  'services/perfilEmpresa.js': 'e6456e14ecf22336dddc3d437ced0164',
-  'services/monitorCnpj.js': 'ab130da71f1eae5ec0959cd2fd079d59',
-  'front:TelaMonitorarRespostas.jsx': '5d3a2c665c60d3bc8d2460a855dbc8d4',
-  'front:TelaMonitorCnpj.jsx': '7d9525d956277c38774adf199a1cf76e',
-  'migrations/051_comercial_bid.sql': '65c3c268119eadac6a0ecda34b72197c',
-  'services/bids.js': 'edb8d962c560305d4b5e50b15e937802',
-  'front:ModelosBid.jsx': 'fce825c9584b3ff4a2a1040d575de24c',
-  'front:TelaComercial.jsx': '7a11feb187d663f1f516fe91c81485d6',
-  'front:gerarBid.js': '22e048e4f81d260222995d4607127c72',
-  'services/bidsCliente.js': '03be410d23096844c1566658ccca1178',
-  'services/pedidosVenda.js': '240f11069539b8c8f9d8d7d9b4a75c99',
-  'front:gerarAT.js': 'd05187877f31e92708abba3c7f338ce3',
-  'front:TelaATPublica.jsx': 'e57dbf5ecc29c1cf4bef50d17f2ccbcb',
-  'services/calendarioComercial.js': 'e774e648d01c8fa01792605c8113cb4c',
-  'migrations/061_prospeccao_oportunidades.sql': '528a098239312cff4b7b389d4325b2f3',
-  'front:marcaFoto.js': '61fc663e418ff25ac21fd67a04915f5f',
-  'front:ModalNaoConformidade.jsx': '46eb86deecf378b2390b9812aa90367f',
-  'services/medicoes.js': '410f04e32d3274a0ae5a52421451310e',
-  'front:gerarRelatorioViagem.js': 'd028915abe837d37b94a4082f12d0acd',
-  'front:gerarRelatorioUtilizacao.js': '5b0a4286653da51ac7dff27328610083',
-  'services/tarefasFiscais.js': '0b040d5b1414d3fc1dc4714a6cd5d196',
-  'front:gerarRelatorioTarefas.js': '9713bfcc065f60aba6bb72fd9d82f31f',
-  'services/ocorrencias.js': '54c863b3b837727c850bf1a6720b47e2',
-  'front:gerarDossieOcorrencia.js': '971cc44cce9e61fd856940907f7c7fce',
-  'front:BemVindo.jsx': 'ffca185c2e33160374fff885c6144d91',
-  'front:MeuPlano.jsx': '67b10374e0a06151f63dec345efa00a3',
-  'services/notificacoes.js': '56689ef4358170ad6764b1cc8d975328',
-  'services/assinaturas.js': '9c565e2b090ac5a322ba45d1ea09c56c',
-  'front:gerarFichaCte.js': '82698d98c06a303fe9be9cd02c20cdc3',
-  'front:gerarComprovantePatio.js': 'edfdd771ff4fded95319e93132e5b200',
-  'front:ConfirmarExclusao.jsx': '5dc91681d6fcb9724a17f1c75170c31b',
-  'front:ImagemZoom.jsx': '0a87d5d9acc85d2193cc347bf9798c8a',
-  'services/analistaMensal.js': 'bb0afd09ee639a6886cb7eb89fb74a5a',
-  'front:DocumentosGestao.jsx': '6774d171464b6daea01753160349131d',
-  'services/modelosGestao/iso9001.js': 'eb414c0f411066ca8d505223104ac0b0',
-  'front:gerarDocumentoGestao.js': '3db29ead876a2957ec4e4dff7c32aaba',
-  'front:AgingDocumentos.jsx': 'c5b665e6e676fb3d3ba6ec8af695bbaf',
-  'services/valorGerado.js': '6fc00d7d8b4fe2a1bbbfe09a37a8961a',
-  'front:PainelValorGerado.jsx': 'c2a982a4d57f469c86df05ee83a58b19',
-  'services/beta.js': 'a6260eb283e7c06d05337c055bdc390a',
-  'front:Beta.jsx': '9cbc6caf216a5216a143390dc85aae92',
-  'services/betaVoz.js': '400436f1c9579c2deafa020cab0044b8',
-  'front:vozBeta.js': '4589f325a39cc608216bf9cc1e26bdb2',
-  'front:ModoConversa.jsx': '155fb3020ff448d08044381b583dc28c',
-  'services/nps.js': 'd1125ad345a50a161d1f942c73b2209f',
-  'front:TelaNpsPublica.jsx': 'cc4c6f850504b2b3aecb15427f228567',
-  'front:TelaNps.jsx': '61891713e8e40fb18c952589f272d48c',
-  'front:ModelosNps.jsx': '14740a23d700474ab912e32128a2fa17',
-  'services/fotoCartao.js': 'eb4d781ff11048af1ff5084a600121bf',
-  'front:TelaFotoCartao.jsx': 'c74b29895258c63e73be06b8d4726541',
-  'front:CameraCartao.jsx': '2817ea0fcc46fc27896352c3486e5012',
-  'front:cartaoFoto.js': '972266f2ba42ec4877d571b4b074f2eb',
-  'front:relatorioFotoCartao.js': '3e0b0b45f02c46811130d79e733809ce',
-  'routes/fornecedorNC.js': '6e0cb03670ef02220b30c056bd4a9303',
-  'front:ModalCarregarTemplate.jsx': 'aebe0cac374a3f6393246687fe383a42',
-  'services/turismoEmbarque.js': '4eeb8a2f5141c4b7d1c465cec1c1c0bb',
-  'services/turismoParceria.js': '688e90b2549322ece68dada829fdb5c7',
-  'front:TelaParceriaPublica.jsx': '82a517297239654d2ad4219ed056c45f',
-  'front:ParceriaOnibus.jsx': '5c03105a6b3d5f0b34cf8337241899f0',
-  'front:BarraCelular.jsx': '4a5db57c977f2d0dc2a763f45b2dbf8a',
-  'front:InstalarApp.jsx': 'b716de0c89ec66b169956fbec88a7b19',
-  'front:TelaLegal.jsx': 'c7747872f6b041f0024450e5be6c7af1',
-  'front:textosLegais.js': 'e7ecba8abd1085f3eda665df608ecd8d',
-  'front:TelaInicio.jsx': '9728d8e62dff4a1dfc087efb7fe2b38e',
+  'front:main.jsx': 'e7a6aeead1268774488c26f0feddb3b1',
+  'front:TelaEsqueciSenha.jsx': '84c63d642188120d734a78bd53c52278',
+  'front:TelaResetSenha.jsx': 'e44f705764bde8d9f451a7c22dab5226',
 };
 
 const RAIZ = process.cwd();
@@ -741,7 +624,7 @@ const LISTA = modoAntes ? ANTES : ESPERADO;
 let falhas = 0;
 console.log(modoAntes
   ? '\nANTES de copiar — os arquivos atuais são a base usada nesta etapa?\n'
-  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q43)\n');
+  : '\nConferindo arquivos entregues (etapas 1, 3, 4, 6 a Q44)\n');
 
 for (const [chave, esperado] of Object.entries(LISTA)) {
   const { abs, rotulo, erro } = localizar(chave);

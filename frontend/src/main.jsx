@@ -177,7 +177,7 @@ function Router() {
     window.location.hash = "#dashboard";
   };
 
-  return <TelaLogin onLogin={handleLogin} />;
+  return <TelaLogin onLogin={handleLogin} onNavegarPara={(rota) => { window.location.hash = `#/${rota}`; }} />; // Q44: "Esqueci minha senha" não fazia nada aqui
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(

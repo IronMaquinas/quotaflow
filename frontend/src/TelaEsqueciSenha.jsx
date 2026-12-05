@@ -26,7 +26,7 @@ export default function TelaEsqueciSenha({ onVoltar }) {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+    <div style={{ minHeight: '100vh', background: C.bg, color: C.text, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, fontFamily: "'DM Sans','Segoe UI',sans-serif" }}>
       <div style={{ ...s.card, width: 400, maxWidth: '100%', padding: 32 }}>
         <div style={{ fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 8 }}>
           🔒 Esqueci minha senha
