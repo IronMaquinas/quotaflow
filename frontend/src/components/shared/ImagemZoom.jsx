@@ -1,4 +1,4 @@
-// components/shared/ImagemZoom.jsx — etapa 18ze: 🔍 imagem com ZOOM no "ver foto" (padrão do QuotaFlow)
+// components/shared/ImagemZoom.jsx — etapa 18ze: 🔍 imagem com ZOOM no "ver foto" (padrão do Witanis)
 //   Computador: rodinha do mouse (aproxima no ponto do cursor) · duplo clique alterna 1× ↔ 2,5× · arrastar com zoom.
 //   Celular: pinça com dois dedos · duplo toque alterna · arrastar com um dedo quando há zoom.
 //   Botões − / 100% / + no canto. Clique na foto nunca fecha; clique no fundo, fora da foto, fecha o visualizador

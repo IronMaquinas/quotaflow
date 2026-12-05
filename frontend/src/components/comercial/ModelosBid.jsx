@@ -1,5 +1,5 @@
 // components/comercial/ModelosBid.jsx — etapa 15a
-// 📈 Comercial → 🧩 Modelos de BID: importar da biblioteca do QuotaFlow (cópia da empresa), ✨ versão nova, criar, editar, desativar.
+// 📈 Comercial → 🧩 Modelos de BID: importar da biblioteca do Witanis (cópia da empresa), ✨ versão nova, criar, editar, desativar.
 // Modelo = título do documento + rótulo do grupo ("Trecho") + validade + SEÇÕES de texto (antes/depois da precificação)
 //          + COLUNAS do item (texto, número com unidade, sim/não/N/A, data) + CONDIÇÕES comerciais (texto, R$, número; com valor padrão).
 import { useState, useEffect } from "react";
@@ -89,13 +89,13 @@ export default function ModelosBid({ C, s, onErro, onOk }) {
     <div>
       <div style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>O modelo define os textos, as colunas da tabela de preços e as condições comerciais do BID. O fluxo de aprovação do cliente (15b) é o mesmo para qualquer modelo.</div>
       <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-        <button type="button" onClick={async () => { try { setBib((await apiService.get("/comercial/modelos/biblioteca")).modelos || []); } catch (e) { onErro(e.message); } }} style={bt(C.accent)}>📚 Importar da biblioteca QuotaFlow</button>
+        <button type="button" onClick={async () => { try { setBib((await apiService.get("/comercial/modelos/biblioteca")).modelos || []); } catch (e) { onErro(e.message); } }} style={bt(C.accent)}>📚 Importar da biblioteca Witanis</button>
         <button type="button" onClick={() => setForm({})} style={bt(C.accent, false)}>＋ Criar do zero</button>
       </div>
       <div style={{ ...s.card, overflow: "hidden" }}>
         {d.modelos.map((m, k) => (
           <div key={m.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 14px", borderBottom: k < d.modelos.length - 1 ? `1px solid ${C.border}` : "none", flexWrap: "wrap" }}>
-            <div style={{ flex: "2 1 260px" }}><div style={{ fontWeight: 600, fontSize: 13 }}>{m.nome} {m.origem_id != null && <span style={s.tag(C.accent)}>📚 QuotaFlow</span>}</div>
+            <div style={{ flex: "2 1 260px" }}><div style={{ fontWeight: 600, fontSize: 13 }}>{m.nome} {m.origem_id != null && <span style={s.tag(C.accent)}>📚 Witanis</span>}</div>
               <div style={{ fontSize: 11, color: C.muted }}>{(m.secoes || []).length} seção(ões) · {(m.colunas || []).length} coluna(s) · {(m.condicoes || []).length} condição(ões) · validade {m.validade_dias} dias</div></div>
             {m.versao_nova && <button type="button" onClick={() => setConfirmar(m)} style={bt(C.saving || "#a78bfa")}>✨ Versão nova</button>}
             <button type="button" onClick={() => setForm(m)} style={bt(C.accent, false)}>Editar</button>

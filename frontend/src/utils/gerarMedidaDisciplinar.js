@@ -22,7 +22,7 @@ export function gerarHtmlMedida({ empresa = {}, colaborador = {}, medida: m = {}
              <div style="font-size:10.5px;color:#444;text-align:center">Em caso de recusa em assinar, a ciência é presenciada por duas testemunhas:</div>
              <div style="display:flex;gap:16mm"><div class="linha" style="margin-top:0;width:70mm">Testemunha 1 — nome, CPF e assinatura</div><div class="linha" style="margin-top:0;width:70mm">Testemunha 2 — nome, CPF e assinatura</div></div>
            </div>`
-        : m.ciencia === "papel" ? `<p><b>Ciência colhida no papel</b> em ${dataHora(m.ciencia_em)} — o documento assinado está anexado no QuotaFlow (${esc(m.arquivo_nome || "anexo")}).</p>`
+        : m.ciencia === "papel" ? `<p><b>Ciência colhida no papel</b> em ${dataHora(m.ciencia_em)} — o documento assinado está anexado no Witanis (${esc(m.arquivo_nome || "anexo")}).</p>`
         : `<p><i>Orientação verbal, registrada sem assinatura.</i></p>`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(TITULO[m.tipo])} — ${esc(colaborador.nome)}</title><style>
   body { margin: 0; background: #f2f2f2; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; font-size: 12px; line-height: 1.55; }
@@ -52,7 +52,7 @@ export function gerarHtmlMedida({ empresa = {}, colaborador = {}, medida: m = {}
     <div class="termo">${esc(m.texto)}</div>
     ${ass}
     <div class="linha">${esc(m.aplicado_por_nome || "Responsável")} — pela empresa</div>
-    <div class="hash">Assinaturas coletadas na tela do QuotaFlow. Integridade (SHA-256): ${m.ciencia_hash ? `colaborador: ${esc(m.ciencia_hash)}` : ""} ${(m.testemunhas || []).map((t) => `· ${esc(t.nome)}${t.cpf ? ` (${esc(fmtCPF(t.cpf))})` : ""}: ${esc(t.hash)}`).join(" ")}</div>
+    <div class="hash">Assinaturas coletadas na tela do Witanis. Integridade (SHA-256): ${m.ciencia_hash ? `colaborador: ${esc(m.ciencia_hash)}` : ""} ${(m.testemunhas || []).map((t) => `· ${esc(t.nome)}${t.cpf ? ` (${esc(fmtCPF(t.cpf))})` : ""}: ${esc(t.hash)}`).join(" ")}</div>
     <div class="nao-imprimir" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-size:13px">🖨 Imprimir / Salvar em PDF</button></div>
   </div></body></html>`;
 }

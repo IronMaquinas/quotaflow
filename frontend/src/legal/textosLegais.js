@@ -5,11 +5,11 @@
 export const VERSAO_MODELO = "2026-12-01";
 
 export const DADOS_MODELO = {
-  marca: "QuotaFlow",
+  marca: "Witanis",
   razao_social: "[RAZÃO SOCIAL — preencher]",
   cnpj: "[CNPJ — preencher]",
   cidade_uf: "[Cidade/UF — preencher]",
-  email_privacidade: "[e-mail do encarregado — preencher]",
+  email_privacidade: "marcony@witanis.com",
   foro: "[Comarca — preencher]",
   hospedagem: "[região dos servidores — preencher: ex. São Paulo/Brasil ou Estados Unidos]",
 };

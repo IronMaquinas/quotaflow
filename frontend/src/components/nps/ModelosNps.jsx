@@ -1,5 +1,5 @@
 // components/nps/ModelosNps.jsx — etapa N1.1: ⚙ modelos da pesquisa de satisfação
-//   "Padrão QuotaFlow" vem pronto (não edita; duplica). Modelo da empresa: nome, descrição, pontos 👍/👎 (liga/desliga + itens),
+//   "Padrão Witanis" vem pronto (não edita; duplica). Modelo da empresa: nome, descrição, pontos 👍/👎 (liga/desliga + itens),
 //   até 8 perguntas extras (estrelas 1–5, sim/não, múltipla escolha, texto; obrigatória). A pergunta 0–10 é fixa em todos.
 //   ★ Padrão = usado nas pesquisas automáticas (pedido concluído). Pesquisas enviadas guardam a cópia — editar não muda as já enviadas.
 import { useEffect, useState } from "react";

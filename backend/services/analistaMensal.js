@@ -88,7 +88,7 @@ async function montar(supabase, tenantId, ym, { comIA = true, refazer = false } 
     ${parecer}
     ${d.falhas.length ? `<div style="margin:16px 0 6px;font-weight:700">🔧 Itens que mais falham (12 meses)</div>${d.falhas.slice(0, 5).map((f) => `<div style="padding:2px 0"><b>${f.vezes}×</b> ${escH(f.rotulo)} <span style="color:#666;font-size:12px">— ${escH(f.equipamentos.join(', '))}${f.corrigidas ? ` · <span style="color:#15803d">✓ ${f.corrigidas} corrigida${f.corrigidas > 1 ? 's' : ''}</span>` : ''}</span></div>`).join('')}` : ''}
     <p style="margin:22px 0"><a href="${frontendURL()}" style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:700">Abrir 🔍 Inspeções → 🧠 Analista</a></p>
-    <div style="font-size:11px;color:#888">E-mail mensal automático do QuotaFlow (dia 1, 7h) para os gestores.</div></div>`;
+    <div style="font-size:11px;color:#888">E-mail mensal automático do Witanis (dia 1, 7h) para os gestores.</div></div>`;
   return { assunto: `🧠 Rotina de inspeção — ${dados.mes}: ${pctTxt(mes.pct)} de cumprimento${d.liberacao.pendentes.length ? ` · ${d.liberacao.pendentes.length} sem liberação` : ''}`, html, dados, ia: { usada: !!ia.texto, motivo: ia.motivo || null, guardado: !!ia.guardado, gerado_em: ia.gerado_em || null, geracoes: geracoes + (ia.texto && !ia.guardado ? 1 : 0), limite: LIMITE_PARECER(), no_limite: limite } }; // 18zn: sem o nome do provedor/modelo (propriedade do Marcony)
 }
 

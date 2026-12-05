@@ -39,7 +39,7 @@ export default function TelaConfirmarEmail() {
         <div style={{ textAlign: "center", marginBottom: 22 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 5, height: 30, background: "#f87171", borderRadius: 2 }} />
-            <span style={{ fontSize: 22, fontWeight: 700, color: C.text }}>QuotaFlow</span>
+            <span style={{ fontSize: 22, fontWeight: 700, color: C.text }}>Witanis</span>
           </div>
         </div>
         <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, padding: "28px 26px", textAlign: "center" }}>

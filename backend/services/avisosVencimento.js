@@ -79,7 +79,7 @@ function montarEmail(nome, docs, extras = []) {
       </tr>${linhas}
     </table>` : ''}
     ${AP.secoesHtml(extras)}
-    ${portal ? `<p style="margin-top:16px"><a href="${esc(portal)}" style="background:#14b8a6;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Abrir o QuotaFlow</a></p>` : ''}
+    ${portal ? `<p style="margin-top:16px"><a href="${esc(portal)}" style="background:#14b8a6;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Abrir o Witanis</a></p>` : ''}
     <p style="font-size:12px;color:#6b7280;margin-top:16px">Documentos: 📁 Documentos → Renovar. EPI: 👷 Pessoas → 🦺 EPI → Gestão de funcionários / Estoque. Você recebe este aviso por ser admin/gestor ou responsável pelo documento.</p>
   </div>`;
 }

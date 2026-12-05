@@ -25,12 +25,12 @@ function SpotBloqueado({ onNavegar, emAnalise }) {
         <div style={{ fontSize: 15, fontWeight: 700, color: C.text, marginBottom: 8 }}>Exclusivo para fornecedores verificados</div>
         <div style={{ fontSize: 13, color: C.textSub, lineHeight: 1.6, marginBottom: 14 }}>
           O Canal Spot reúne demandas urgentes de peças de transportadoras de todo o Brasil, com o contato direto dos compradores.
-          Por segurança de todos, só empresas <b style={{ color: C.text }}>verificadas pela plataforma QuotaFlow</b> têm acesso.
+          Por segurança de todos, só empresas <b style={{ color: C.text }}>verificadas pela plataforma Witanis</b> têm acesso.
         </div>
         <div style={{ fontSize: 12, color: C.text, fontWeight: 600, marginBottom: 6 }}>Quando sua empresa é verificada, ela:</div>
         <ul style={{ fontSize: 13, color: C.textSub, lineHeight: 1.5, margin: '0 0 16px', paddingLeft: 20 }}>
           {item('vê e responde as demandas spot de todas as transportadoras;')}
-          {item('passa a aparecer para todos os clientes do QuotaFlow nas cotações;')}
+          {item('passa a aparecer para todos os clientes do Witanis nas cotações;')}
           {item('ganha o selo 🏅 Verificado.')}
         </ul>
         <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.6, padding: '12px 14px', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8 }}>
@@ -156,7 +156,7 @@ export default function TelaFornecedor() {
           {/* Logo */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, paddingBottom: 12, borderBottom: `1px solid ${C.border}` }}>
             <div style={{ width: 4, height: 22, background: '#f87171', borderRadius: 2 }} />
-            <span style={{ fontSize: 16, fontWeight: 700, color: C.text, letterSpacing: '0.02em' }}>QuotaFlow</span>
+            <span style={{ fontSize: 16, fontWeight: 700, color: C.text, letterSpacing: '0.02em' }}>Witanis</span>
           </div>
 
           {/* Menu do Fornecedor */}

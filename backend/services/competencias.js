@@ -58,7 +58,7 @@ const SUGESTOES = [
   'Dirige veículo articulado (carreta)', 'Dirige bitrem / rodotrem', 'Opera tacógrafo e rastreador', 'Leitura de NF-e, CT-e e MDF-e',
   'Atendimento ao cliente na entrega', 'Conhece as rotas e regiões atendidas', 'Kit e ficha de emergência (produtos perigosos)',
   'Opera empilhadeira', 'Opera munck / guindauto', 'Primeiros socorros', 'Manutenção preventiva básica do veículo',
-  'Diagnóstico mecânico / elétrico', 'Solda', 'Controle de estoque e inventário', 'Uso do sistema (QuotaFlow / TMS)', 'Liderança de equipe',
+  'Diagnóstico mecânico / elétrico', 'Solda', 'Controle de estoque e inventário', 'Uso do sistema (Witanis / TMS)', 'Liderança de equipe',
 ];
 
 /** Lista da função: [{ codigo, nome, reavaliar_meses }] */

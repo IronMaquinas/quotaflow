@@ -193,7 +193,7 @@ async function abrir(supabase, tenantId, quem, contratoId, inicio) {
   const agora = new Date().toISOString();
   const { data, error } = await supabase.from('locacao_medicoes').insert([{ tenant_id: tenantId, contrato_id: c.id, inicio: x.inicio, fim: x.fim, status: 'aberta', itens, obs: null, informativo: null,
     preenchido_por: null, preenchido_em: null, enviado_por: null, enviado_em: null, aprovado_por: null, aprovado_em: null, devolvido_motivo: null,
-    historico: [evento('gerada', quem?.usuarioNome || 'QuotaFlow')], criado_em: agora, atualizado_em: agora }]).select();
+    historico: [evento('gerada', quem?.usuarioNome || 'Witanis')], criado_em: agora, atualizado_em: agora }]).select();
   if (error) { if (/locacao_medicoes_uk|duplicate/.test(error.message)) return { medicao: (await q(supabase.from('locacao_medicoes').select('*').eq('tenant_id', tenantId).eq('contrato_id', c.id))).find((m) => m.inicio === x.inicio) }; if (sem062(error)) return ERRO_062; throw new Error(error.message); }
   return { medicao: data[0] };
 }
@@ -216,7 +216,7 @@ async function sincronizar(supabase, tenantId, m, c = null) {
   const hInf = (n, v) => (v && v.horas_informadas != null ? (() => { const x = comHoras(n, v.horas_informadas); return { ...x, valor: x.valor_recomendado }; })() : n); // 18zf
   if (!m.preenchido_em) itens = novos.map((n) => { const v = (m.itens || []).find((i) => String(i.locacao_id) === String(n.locacao_id)); return v ? { ...hInf(n, v), obs: v.obs } : n; });
   else itens = novos.map((n) => { const v = (m.itens || []).find((i) => String(i.locacao_id) === String(n.locacao_id)); return v ? { ...hInf(n, v), valor: v.valor, obs: v.obs, comentario_cliente: v.comentario_cliente } : { ...n, novo: true }; });
-  const r = await mudar(supabase, tenantId, m, { itens }, evento('atualizada com o contrato', 'QuotaFlow'));
+  const r = await mudar(supabase, tenantId, m, { itens }, evento('atualizada com o contrato', 'Witanis'));
   return r.medicao;
 }
 /** ↻ recalcular: refaz os itens (equipamentos/valores do contrato mudaram) — só em preparação ou contestada; mantém observações */
@@ -314,7 +314,7 @@ async function acaoEmpresa(supabase, tenantId, quem, medicaoId, acao, body = {})
 }
 /** 📏 relatórios da empresa: GERA sozinho a medição do ciclo corrente (e dos anteriores sem medição) dos contratos ativos
  *  e lista o que precisa de ação: em preparação (prontas para revisar e enviar), contestadas, aguardando o cliente */
-async function pendencias(supabase, tenantId, quem = { usuarioNome: 'QuotaFlow' }) {
+async function pendencias(supabase, tenantId, quem = { usuarioNome: 'Witanis' }) {
   let cs, ms; try { [cs, ms] = await Promise.all([q(supabase.from('locacao_contratos').select('*').eq('tenant_id', tenantId)), q(supabase.from('locacao_medicoes').select('*').eq('tenant_id', tenantId))]); }
   catch (e) { if (sem062(e)) return ERRO_062; throw e; }
   const hoje = hojeBR(); const out = [];
@@ -424,7 +424,7 @@ async function avisarCliente(supabase, tenantId, c, m) {
   const emp = await empresaNome(supabase, tenantId); const rot = cicloDe(c.medicao_dia_inicio, m.inicio).rotulo; const tot = resumo(m).total_cobrar;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#111"><p>Olá! A medição do contrato <b>${escH(c.numero)}</b> de <b>${escH(rot)}</b> (${dBR(m.inicio)} a ${dBR(m.fim)}) está pronta para a sua aprovação.</p>
     <p>Total: <b>${brl(tot)}</b>${c.medicao_vencimento_dia ? ` · vencimento dia ${String(c.medicao_vencimento_dia).padStart(2, '0')}` : ''}</p><p>Confira, aprove ou comente o que não estiver de acordo.</p>
-    ${portal() ? `<p><a href="${portal()}/#medicoes" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Abrir a medição no QuotaFlow</a></p>` : ''}<p style="color:#666;font-size:12px">${escH(emp)} — enviado pelo QuotaFlow.</p></div>`;
+    ${portal() ? `<p><a href="${portal()}/#medicoes" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Abrir a medição no Witanis</a></p>` : ''}<p style="color:#666;font-size:12px">${escH(emp)} — enviado pelo Witanis.</p></div>`;
   let n = 0; for (const u of para) { try { await mandarEmail(u.email, `📏 Medição ${rot} do contrato ${c.numero} — aguardando a sua aprovação`, html); n++; } catch (e) { console.error('❌ [medição] e-mail:', e.message || e); } }
   return n;
 }
@@ -466,7 +466,7 @@ async function avisosDiarios(supabase, { hoje = hojeBR(), enviar = null } = {}) 
       if (!itens.length) continue;
       const nMed = itens.filter((i) => i.tipo === 'medicao').length; const nIns = itens.length - nMed;
       const assunto = `${nMed ? `📏 Medição do contrato ${c.numero} aguardando aprovação` : ''}${nMed && nIns ? ' e ' : ''}${nIns ? `🔍 ${nIns} inspeção(ões) atrasada(s)` : ''} — ${emp}`;
-      const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#111"><p>Olá! Pendências do contrato <b>${escH(c.numero)}</b> com <b>${escH(emp)}</b>:</p><ul>${itens.map((i) => `<li>${i.linha}</li>`).join('')}</ul>${portal() ? `<p><a href="${portal()}/#${nMed ? 'medicoes' : 'contratos'}" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Abrir no QuotaFlow</a></p>` : ''}<p style="color:#666;font-size:12px">Aviso automático do QuotaFlow.</p></div>`;
+      const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#111"><p>Olá! Pendências do contrato <b>${escH(c.numero)}</b> com <b>${escH(emp)}</b>:</p><ul>${itens.map((i) => `<li>${i.linha}</li>`).join('')}</ul>${portal() ? `<p><a href="${portal()}/#${nMed ? 'medicoes' : 'contratos'}" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Abrir no Witanis</a></p>` : ''}<p style="color:#666;font-size:12px">Aviso automático do Witanis.</p></div>`;
       let ok = 0;
       for (const u of para) { try { await mandar(u.email, assunto, html); ok++; r.emails++; } catch (e) { r.falhas++; console.error('❌ [medição] e-mail:', e.message || e); } }
       if (ok) { await supabase.from('avisos_enviados').upsert(itens.map((i) => ({ tenant_id: tenantId, chave: i.chave, marco: i.marco, destinatarios: ok })), { onConflict: 'tenant_id,chave,marco', ignoreDuplicates: true }); r.medicao += nMed; r.inspecao += nIns; }
@@ -484,7 +484,7 @@ async function avisosDiarios(supabase, { hoje = hojeBR(), enviar = null } = {}) 
 //   Só ciclos que terminam a partir do dia em que o envio automático foi ligado (medicao_auto_desde).
 const somaDias = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const dataAuto = (c, fim) => somaDias(fim, Number.isInteger(Number(c.medicao_auto_dias)) ? Number(c.medicao_auto_dias) : 1);
-const QUEM_AUTO = { usuarioNome: 'QuotaFlow (envio automático)' };
+const QUEM_AUTO = { usuarioNome: 'Witanis (envio automático)' };
 // 18zc.4: DIA ÚTIL = segunda a sexta, fora os feriados cadastrados da empresa (tenant_feriados — os mesmos da frota e do fiscal).
 //   Lembretes de rotina só saem em dia útil — aviso no fim de semana/feriado o funcionário perde.
 async function feriadosDe(supabase, tenantId) { return new Set((await q(supabase.from('tenant_feriados').select('*').eq('tenant_id', tenantId)).catch(() => [])).map((f) => String(f.data || '').slice(0, 10)).filter(Boolean)); }
@@ -499,7 +499,7 @@ async function resumoPorEmail(supabase, tenantId, c, m) {
   const linhas = (m.itens || []).map((i) => `<tr><td style="padding:4px 8px;border-bottom:1px solid #eee"><b>${escH(i.tag || '')}</b> ${escH(i.nome || '')}</td><td style="padding:4px 8px;border-bottom:1px solid #eee;text-align:right">${brl(i.valor)}</td></tr>`).join('');
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#111"><p>Olá! Segue a medição do contrato <b>${escH(c.numero)}</b> de <b>${escH(rot)}</b> (${dBR(m.inicio)} a ${dBR(m.fim)}).</p>
     <table style="border-collapse:collapse;font-size:13px">${linhas}<tr><td style="padding:6px 8px"><b>Total</b></td><td style="padding:6px 8px;text-align:right"><b>${brl(tot)}</b></td></tr></table>
-    ${c.medicao_vencimento_dia ? `<p>Vencimento: dia ${String(c.medicao_vencimento_dia).padStart(2, '0')}.</p>` : ''}<p style="color:#666;font-size:12px">${escH(emp)} — enviado pelo QuotaFlow.</p></div>`;
+    ${c.medicao_vencimento_dia ? `<p>Vencimento: dia ${String(c.medicao_vencimento_dia).padStart(2, '0')}.</p>` : ''}<p style="color:#666;font-size:12px">${escH(emp)} — enviado pelo Witanis.</p></div>`;
   try { await mandarEmail(para, `📏 Medição ${rot} do contrato ${c.numero} — ${emp}`, html); return 1; } catch (e) { console.error('❌ [medição auto] e-mail:', e.message || e); return 0; }
 }
 async function envioAutomatico(supabase, { hoje = hojeBR() } = {}) {
@@ -550,7 +550,7 @@ async function avisarAceite(supabase, tenantId, c, { so = null } = {}) {
   if (!para.length) return 0;
   const emp = await empresaNome(supabase, tenantId); const tipo = c.tipo === 'armazenagem' ? 'armazenagem' : 'locação';
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#111"><p>Olá! O contrato de ${tipo} <b>${escH(c.numero)}</b> com <b>${escH(emp)}</b>${c.emitido_versao > 1 ? ` (versão ${c.emitido_versao})` : ''} foi emitido e está aguardando o seu aceite.</p>
-    <p>Entre no QuotaFlow, leia o contrato e assine na tela.</p>${portal() ? `<p><a href="${portal()}/" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Abrir o contrato no QuotaFlow</a></p>` : ''}<p style="color:#666;font-size:12px">${escH(emp)} — enviado pelo QuotaFlow.</p></div>`;
+    <p>Entre no Witanis, leia o contrato e assine na tela.</p>${portal() ? `<p><a href="${portal()}/" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Abrir o contrato no Witanis</a></p>` : ''}<p style="color:#666;font-size:12px">${escH(emp)} — enviado pelo Witanis.</p></div>`;
   let n = 0; for (const u of para) { try { await mandarEmail(u.email, `📄 Contrato ${c.numero} aguardando o seu aceite — ${emp}`, html); n++; } catch (e) { console.error('❌ [contrato] e-mail de aceite:', e.message || e); } }
   return n;
 }

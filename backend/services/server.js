@@ -256,7 +256,7 @@ if (process.env.CRON_INTERNO === '1') {
 // Inicializar banco de dados e depois iniciar servidor
 initializeDB().then(() => {
   app.listen(PORT, () => {
-    console.log(`✅ QuotaFlow backend rodando na porta ${PORT}`);
+    console.log(`✅ Witanis backend rodando na porta ${PORT}`);
     console.log(`   Ambiente: ${process.env.NODE_ENV || "development"}`);
   });
 }).catch(err => {

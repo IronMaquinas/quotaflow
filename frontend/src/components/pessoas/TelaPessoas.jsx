@@ -2,7 +2,7 @@
 // components/pessoas/TelaPessoas.jsx — etapa 12c · 12d.0
 // Módulo "👷 Pessoas": abas Documentos (pessoa, equipamento e empresa, com vencimento e
 // arquivo anexo) · Colaboradores (com ficha: exigidos pela função × o que tem) ·
-// Funções (descritivo do cargo + documentos exigidos; importar da biblioteca do QuotaFlow) ·
+// Funções (descritivo do cargo + documentos exigidos; importar da biblioteca do Witanis) ·
 // 🦺 EPI (12d.1 — TelaEpi.jsx; kit de EPI na função) · 🎓 Treinamentos (12e.1 — TelaTreinamentos.jsx).
 // Confirmações sempre no modal do app (nunca window.confirm/alert).
 import { useState, useEffect, useMemo, useRef } from "react";
@@ -556,7 +556,7 @@ export default function TelaPessoas({ C, s, equipamentos = [], abaInicial, onAba
             {funcoes.length > 0 && <input value={buscaFuncao} onChange={(e) => setBuscaFuncao(e.target.value)} placeholder="🔍 Buscar função, atividade ou documento…" style={{ ...s.input, maxWidth: 360, padding: "7px 10px", fontSize: 12, marginBottom: 12 }} />}
             {funcoes.length > 0 && !funcoes.some((f) => casaFuncao(f, buscaFuncao)) && <div style={{ ...s.card, padding: 20, textAlign: "center", color: C.textSub, marginBottom: 10 }}>Nenhuma função com “{buscaFuncao}”. {editar && "Tente 📚 Importar da biblioteca."}</div>}
             {funcoes.length === 0 ? (
-              <div style={{ ...s.card, padding: 28, textAlign: "center", color: C.textSub }}>Nenhuma função ainda. Comece importando da biblioteca do QuotaFlow (motorista, mecânico, eletricista…) e adapte à sua empresa.</div>
+              <div style={{ ...s.card, padding: 28, textAlign: "center", color: C.textSub }}>Nenhuma função ainda. Comece importando da biblioteca do Witanis (motorista, mecânico, eletricista…) e adapte à sua empresa.</div>
             ) : (
               <div style={{ display: "grid", gap: 10 }}>
                 {funcoes.filter((f) => casaFuncao(f, buscaFuncao)).map((f) => (
@@ -696,7 +696,7 @@ export default function TelaPessoas({ C, s, equipamentos = [], abaInicial, onAba
 
       {/* ─── modal biblioteca ─── */}
       {biblio && modal(<>
-        <div style={{ fontSize: 17, fontWeight: 700 }}>📚 Biblioteca de funções do QuotaFlow</div>
+        <div style={{ fontSize: 17, fontWeight: 700 }}>📚 Biblioteca de funções do Witanis</div>
         <div style={{ fontSize: 12, color: C.textSub, margin: "4px 0 14px" }}>Importar faz uma cópia para a sua empresa — depois é só adaptar à sua realidade.</div>
         {biblio.modelos.length > 0 && <input value={buscaBiblio} onChange={(e) => setBuscaBiblio(e.target.value)} autoFocus placeholder="🔍 Buscar por função, atividade ou documento (ex.: motorista, freio, MOPP)…" style={{ ...s.input, padding: "8px 10px", fontSize: 13, marginBottom: 10 }} />}
         {biblio.modelos.length === 0 && <div style={{ color: C.muted, fontSize: 13 }}>Nenhum modelo disponível.</div>}

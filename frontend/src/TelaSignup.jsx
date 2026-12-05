@@ -253,7 +253,7 @@ export default function TelaSignup() {
   return (
     <Moldura largura={620}>
       <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 4 }}>Criar conta</div>
-      <div style={{ fontSize: 13, color: C.muted, marginBottom: 18 }}>Escolha como sua empresa vai usar o QuotaFlow.</div>
+      <div style={{ fontSize: 13, color: C.muted, marginBottom: 18 }}>Escolha como sua empresa vai usar o Witanis.</div>
       {convite && <CaixaConvite c={convite} fornecedor={tipo === "fornecedor"} />}{/* Q41 */}
 
       {/* Tipo de conta */}
@@ -398,7 +398,7 @@ function Moldura({ children, largura = 440 }) {
         <div style={{ textAlign: "center", marginBottom: 22 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 5, height: 30, background: "#f87171", borderRadius: 2 }} />
-            <span style={{ fontSize: 22, fontWeight: 700, color: C.text }}>QuotaFlow</span>
+            <span style={{ fontSize: 22, fontWeight: 700, color: C.text }}>Witanis</span>
           </div>
         </div>
         <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, padding: "26px 24px" }}>

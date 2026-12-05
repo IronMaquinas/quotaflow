@@ -1,6 +1,6 @@
 // components/inspecoes/EditorModeloInspecao.jsx — etapa 14a
 // Editor do modelo de inspeção — usado pela empresa (🔍 Inspeções → Modelos) e pelo Console (biblioteca).
-// Vistas (frente, lateral, painel…) com o esquema do QuotaFlow ou a foto/desenho do próprio equipamento.
+// Vistas (frente, lateral, painel…) com o esquema do Witanis ou a foto/desenho do próprio equipamento.
 // Clique no desenho para criar um ponto; clique no ponto para editar. "📍 Mover" e clique no desenho reposiciona.
 import { useState } from "react";
 import { FundoVista, NOMES_ESQUEMA } from "./Esquemas";

@@ -73,7 +73,7 @@ async function avisarPlataforma({ publico, nome, cnpj, resumo, email, alertas })
     : '<div style="color:#16a34a;">Nenhum alerta automático.</div>';
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;color:#0f172a;">
-    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">QUOTAFLOW · CADASTRO NOVO AGUARDANDO APROVAÇÃO</div>
+    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">WITANIS · CADASTRO NOVO AGUARDANDO APROVAÇÃO</div>
     <h2 style="margin:6px 0 12px;font-size:19px;">${tipo}: ${esc(nome)}</h2>
     <table style="font-size:13px;color:#334155;line-height:1.6;">
       <tr><td style="padding-right:12px;color:#64748b;">CNPJ</td><td>${esc(cnpj)}</td></tr>
@@ -88,7 +88,7 @@ async function avisarPlataforma({ publico, nome, cnpj, resumo, email, alertas })
     <div style="margin-top:14px;font-size:13px;color:#334155;">👉 Aprove ou recuse no <b>Console da Plataforma → ✅ Aprovações</b>${urlConsole() ? ` (<a href="${esc(urlConsole())}">abrir</a>)` : ''}.</div>
   </div>`;
   try {
-    await enviarEmailFornecedor(para, `[QuotaFlow] ${tipo} novo aguardando aprovação: ${nome}`, html);
+    await enviarEmailFornecedor(para, `[Witanis] ${tipo} novo aguardando aprovação: ${nome}`, html);
   } catch (err) {
     console.error('⚠️ aviso de cadastro à plataforma não enviado:', err.message);
   }
@@ -106,14 +106,14 @@ async function cadastrarTransportadora({ cnpj, empresaNome, nome, email, senhaHa
   // E-mail já é usuário de algum cliente
   const jaUsuario = (await DB.selectOne('usuarios', { email: emailNorm }))
     || (String(email).trim() !== emailNorm ? await DB.selectOne('usuarios', { email: String(email).trim() }) : null);
-  if (jaUsuario) return { status: 409, erro: 'Este e-mail já tem conta no QuotaFlow. Entre com ele ou use "Esqueci minha senha".' };
+  if (jaUsuario) return { status: 409, erro: 'Este e-mail já tem conta no Witanis. Entre com ele ou use "Esqueci minha senha".' };
 
   const cnpjLimpo = soDigitos(cnpj);
   // CNPJ já é cliente
   if (cnpjLimpo.length === 14) {
     const tenants = (await DB.select('tenants', {})) || [];
     if (tenants.some((t) => soDigitos(t.cnpj) === cnpjLimpo)) {
-      return { status: 409, erro: 'Esta empresa já tem conta no QuotaFlow. Peça ao gestor da sua empresa para cadastrar você em Usuários.' };
+      return { status: 409, erro: 'Esta empresa já tem conta no Witanis. Peça ao gestor da sua empresa para cadastrar você em Usuários.' };
     }
   }
 
@@ -216,7 +216,7 @@ async function cadastrarFornecedor({ cnpj, nome, email, senhaHash, empresa }) {
       return {
         status: 409,
         motivo: 'cnpj_ja_cadastrado',
-        erro: 'Esta empresa já tem cadastro no portal QuotaFlow. Entre com o login dela (ou use "Esqueci minha senha"). Se ninguém da empresa tem acesso, fale com o suporte.',
+        erro: 'Esta empresa já tem cadastro no portal Witanis. Entre com o login dela (ou use "Esqueci minha senha"). Se ninguém da empresa tem acesso, fale com o suporte.',
       };
     }
   }

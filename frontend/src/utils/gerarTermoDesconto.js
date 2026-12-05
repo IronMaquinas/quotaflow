@@ -35,7 +35,7 @@ export function gerarHtmlTermo({ empresa = {}, colaborador = {}, multa: m = {}, 
     </div>
     <div class="termo">${esc(m.aceite_texto)}</div>
     <div class="ass"><img src="${m.aceite_png}" alt="assinatura"/><div>${esc(colaborador.nome)} — assinado na tela em ${dataHora(m.aceite_em)}</div></div>
-    <div class="hash">Assinatura coletada na tela do QuotaFlow. Integridade (SHA-256): ${esc(m.aceite_hash)}</div>
+    <div class="hash">Assinatura coletada na tela do Witanis. Integridade (SHA-256): ${esc(m.aceite_hash)}</div>
     <div class="nao-imprimir" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-size:13px">🖨 Imprimir / Salvar em PDF</button></div>
   </div></body></html>`;
 }

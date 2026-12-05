@@ -377,10 +377,10 @@ router.post('/:ncId/mensagem', fornecedorMiddleware, async (req, res) => {
           <blockquote style="border-left:3px solid #3b82f6;padding-left:12px;color:#555;">
             ${descricao.trim()}
           </blockquote>
-          <p>Abra o QuotaFlow → Não Conformidades para ver a thread completa:</p>
-          <p><a href="${baseUrl}/#dashboard">Abrir QuotaFlow</a></p>
+          <p>Abra o Witanis → Não Conformidades para ver a thread completa:</p>
+          <p><a href="${baseUrl}/#dashboard">Abrir Witanis</a></p>
           <hr/>
-          <p><small>Mensagem automática do QuotaFlow.</small></p>
+          <p><small>Mensagem automática do Witanis.</small></p>
         `;
         await enviarEmailCotacao(comprador.email, `NC ${nc.numero_nc} — resposta do fornecedor`, corpo);
       }

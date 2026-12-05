@@ -140,7 +140,7 @@ const dataDoTrecho = (g, ats) => {
   return a ? new Date(new Date(a).getTime() - 3 * 3600000).toISOString().slice(0, 10) : null;
 };
 
-async function sincronizar(supabase, tenantId, { pvId = null, quem = { nome: 'QuotaFlow' } } = {}) {
+async function sincronizar(supabase, tenantId, { pvId = null, quem = { nome: 'Witanis' } } = {}) {
   const tarefas = await q(supabase.from('tarefas').select('*').eq('tenant_id', tenantId).eq('origem', 'fiscal')).catch(() => null);
   if (tarefas == null) return { ok: false };
   // migration 066? (sem a coluna checklist não cria nada)
@@ -600,9 +600,9 @@ async function destinatariosFiscais(supabase, tenantId, { fiscal = true } = {}) 
   const ok = us.filter((u) => [u.perfil, ...ups.filter((p) => String(p.usuario_id) === String(u.id)).map((p) => p.perfil_codigo)].some((p) => alvo.includes(p)));
   return [...new Set(ok.map((u) => String(u.email || '').toLowerCase()).filter((e) => EMAIL_OK.test(e)))];
 }
-async function enviarAviso(supabase, tenantId, assunto, corpo, botao = 'Abrir o QuotaFlow') {
+async function enviarAviso(supabase, tenantId, assunto, corpo, botao = 'Abrir o Witanis') {
   const emp = (await q(supabase.from('tenants').select('*').eq('id', tenantId)).catch(() => []))[0] || {};
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#111;font-size:14px;line-height:1.55"><div style="font-weight:700;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px">${escH(emp.nome_fantasia || emp.razao_social || emp.nome || 'QuotaFlow')}</div>${corpo}<p style="margin:20px 0"><a href="${frontendURL()}" style="background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:700">${escH(botao)}</a></p><p style="font-size:11px;color:#666">Aviso automático do QuotaFlow.</p></div>`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#111;font-size:14px;line-height:1.55"><div style="font-weight:700;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px">${escH(emp.nome_fantasia || emp.razao_social || emp.nome || 'Witanis')}</div>${corpo}<p style="margin:20px 0"><a href="${frontendURL()}" style="background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:700">${escH(botao)}</a></p><p style="font-size:11px;color:#666">Aviso automático do Witanis.</p></div>`;
   const paras = await destinatariosFiscais(supabase, tenantId); let n = 0;
   for (const para of paras) { try { await enviarEmail(para, assunto, html); n++; } catch (e) { console.error('⚠️ [fiscal] e-mail não enviado:', para, e?.message || e); } }
   return n;
@@ -622,9 +622,9 @@ async function alertarSaida(supabase, ex, etapa, faltam) {
       `<p style="font-size:15px"><b>⚠️ ${escH(ex.numero)} saiu da base sem ${escH(faltam.join(' e '))}.</b></p>
        <p>${escH(etapa.rotulo || 'Saída da base')} marcada ${etapa.feita_em ? `em ${escH(new Date(etapa.feita_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }))}` : 'agora'} por ${escH(etapa.por || ex.motorista_nome || 'motorista')}.</p>
        <p>Motorista: <b>${escH(ex.motorista_nome || '—')}</b> · Conjunto: <b>${escH(placas || '—')}</b> · ${escH(ex.cliente_nome || '')} · ${escH(ex.origem || '')} → ${escH(ex.destino || '')}</p>
-       <p>A viagem <b>não foi travada</b> (o alerta é informativo). Anexe o documento na AT ou na tarefa fiscal do trecho — o motorista recebe pelo link.</p>`, 'Abrir a AT no QuotaFlow → 🚚 Programação');
+       <p>A viagem <b>não foi travada</b> (o alerta é informativo). Anexe o documento na AT ou na tarefa fiscal do trecho — o motorista recebe pelo link.</p>`, 'Abrir a AT no Witanis → 🚚 Programação');
     const ts = await q(supabase.from('tarefas').select('*').eq('tenant_id', tenantId).eq('origem', 'fiscal').eq('origem_ref', `${ex.pv_id}:${ex.grupo_id}`)).catch(() => []);
-    for (const t of ts) await supabase.from('tarefas').update({ historico: [...jsonArr(t.historico), entrada({ nome: 'QuotaFlow' }, 'editada', { texto: `⚠️ ${ex.numero} saiu da base sem ${faltam.join(' e ')} — gestor avisado` })] }).eq('id', t.id).eq('tenant_id', tenantId);
+    for (const t of ts) await supabase.from('tarefas').update({ historico: [...jsonArr(t.historico), entrada({ nome: 'Witanis' }, 'editada', { texto: `⚠️ ${ex.numero} saiu da base sem ${faltam.join(' e ')} — gestor avisado` })] }).eq('id', t.id).eq('tenant_id', tenantId);
   } catch (e) { console.error('⚠️ [fiscal] alerta de saída:', e?.message || e); }
 }
 
@@ -642,9 +642,9 @@ async function avisosPrazoVencido(supabase, { hoje = hojeBR() } = {}) {
     const n = await enviarAviso(supabase, tenantId, `⏰ ${l.length} tarefa(s) fiscal(is) com prazo vencido`,
       `<p style="font-size:15px"><b>⏰ ${l.length} tarefa(s) fiscal(is) passaram do prazo</b> sem todos os documentos.</p>
        <table style="border-collapse:collapse;font-size:13px;width:100%"><tr style="text-align:left;color:#555"><th style="padding:4px 8px">Tarefa</th><th style="padding:4px 8px">Pedido · trecho</th><th style="padding:4px 8px">Prazo</th><th style="padding:4px 8px">Falta</th></tr>${linhas}</table>
-       <p>Providencie antes da saída do caminhão — no ✅ Plano, ambiente 🚚 Transporte.</p>`, 'Abrir o ✅ Plano no QuotaFlow');
+       <p>Providencie antes da saída do caminhão — no ✅ Plano, ambiente 🚚 Transporte.</p>`, 'Abrir o ✅ Plano no Witanis');
     const agora = new Date().toISOString();
-    for (const t of l) await supabase.from('tarefas').update({ checklist: { ...t.checklist, aviso_vencido_em: agora }, historico: [...jsonArr(t.historico), entrada({ nome: 'QuotaFlow' }, 'editada', { texto: `⏰ Prazo vencido — e-mail enviado a ${n} pessoa(s) (gestor/fiscal)` })] }).eq('id', t.id).eq('tenant_id', t.tenant_id);
+    for (const t of l) await supabase.from('tarefas').update({ checklist: { ...t.checklist, aviso_vencido_em: agora }, historico: [...jsonArr(t.historico), entrada({ nome: 'Witanis' }, 'editada', { texto: `⏰ Prazo vencido — e-mail enviado a ${n} pessoa(s) (gestor/fiscal)` })] }).eq('id', t.id).eq('tenant_id', t.tenant_id);
     empresas++; tarefas += l.length;
   }
   return { empresas, tarefas };

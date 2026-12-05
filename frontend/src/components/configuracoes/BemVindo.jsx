@@ -1,4 +1,4 @@
-// components/configuracoes/BemVindo.jsx — etapa 18i/18j: 👋 Bem-vindo ao QuotaFlow (roteiro das configurações mínimas)
+// components/configuracoes/BemVindo.jsx — etapa 18i/18j: 👋 Bem-vindo ao Witanis (roteiro das configurações mínimas)
 //   18j: os passos vêm dos MÓDULOS do plano da empresa (⭐ Meu plano) — sem pergunta de "tipo de negócio".
 //   Cada passo é conferido pelos dados (✓ sozinho), com o porquê e o botão para a tela certa; "não se aplica" dispensa os recomendados.
 //   modo "cartao": tela inicial (minimizável, some quando completo) · modo "pagina": ⚙️ Configurações → 👋 Roteiro inicial.
@@ -35,7 +35,7 @@ export default function BemVindo({ C, s, modo = "cartao", podeEditar = true, onA
   const proximo = d.passos.find((p) => !p.ok && !p.dispensado && p.obrigatorio) || d.passos.find((p) => !p.ok && !p.dispensado);
   return <div style={{ ...s.card, padding: "16px 18px", marginBottom: 24, textAlign: "left", border: modo === "cartao" ? `1px solid ${C.accent}55` : undefined }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-      <div style={{ fontSize: 16, fontWeight: 700, flex: 1 }}>👋 Bem-vindo ao QuotaFlow</div>
+      <div style={{ fontSize: 16, fontWeight: 700, flex: 1 }}>👋 Bem-vindo ao Witanis</div>
       {modo === "pagina" && <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: C.textSub }}>Mostrar no Início <Toggle C={C} ligado={!oculto} onChange={() => ocultar(!oculto)} rotulo="Mostrar a configuração inicial no Início" /></span>}
       {modo === "cartao" && <button type="button" onClick={() => ocultar(true)} className="qf-clicavel" style={{ background: "none", border: "none", color: C.muted, fontSize: 12, cursor: "pointer" }}>não mostrar no Início</button>}
       {modo === "cartao" && <button type="button" onClick={() => { setMini(true); gravar(true); }} className="qf-clicavel" style={{ background: "none", border: "none", color: C.muted, fontSize: 12, cursor: "pointer" }}>minimizar</button>}

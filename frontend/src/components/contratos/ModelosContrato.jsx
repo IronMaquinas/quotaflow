@@ -1,6 +1,6 @@
 // components/contratos/ModelosContrato.jsx — etapa 14d
 //   EditorModeloContrato — nome, descrição e o texto com os campos automáticos (clique no campo para inserir onde está o cursor)
-//   AbaModelos           — 📑 Contratos → 📄 Modelos: importar da biblioteca do QuotaFlow, criar, editar, ✨ versão nova, desativar
+//   AbaModelos           — 📑 Contratos → 📄 Modelos: importar da biblioteca do Witanis, criar, editar, ✨ versão nova, desativar
 //   DocumentoContrato    — no contrato: modelo + condições comerciais + valor mensal por equipamento → 👁 prévia / 📄 emitir
 //                          (texto congelado com hash, versão) → aceite do locatário
 import { useState, useEffect, useRef } from "react";
@@ -79,7 +79,7 @@ export function AbaModelos({ C, s, editar, onErro, onOk }) {
     <div>
       <div style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>Texto padrão do seu contrato com campos automáticos (cliente, obra, datas, equipamentos, condições). No contrato você só escolhe o modelo e preenche as condições comerciais.</div>
       {editar && <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-        <button type="button" onClick={async () => { try { setBib((await apiService.get("/contratos/modelos/biblioteca")).modelos || []); } catch (e) { onErro(e.message); } }} style={bt(C.accent)}>📚 Importar da biblioteca QuotaFlow</button>
+        <button type="button" onClick={async () => { try { setBib((await apiService.get("/contratos/modelos/biblioteca")).modelos || []); } catch (e) { onErro(e.message); } }} style={bt(C.accent)}>📚 Importar da biblioteca Witanis</button>
         <button type="button" onClick={() => setForm({})} style={bt(C.accent, false)}>＋ Criar do zero</button>
       </div>}
       <div style={{ ...s.card, overflow: "hidden" }}>
@@ -97,7 +97,7 @@ export function AbaModelos({ C, s, editar, onErro, onOk }) {
       {form && casca(s, <EditorModeloContrato C={C} s={s} inicial={form} campos={d.campos} salvando={ocupado} onCancelar={() => setForm(null)}
         onSalvar={async (m) => { const ok = await acao(() => (m.id ? apiService.put(`/contratos/modelos/${m.id}`, { nome: m.nome, descricao: m.descricao, corpo: m.corpo }) : apiService.post("/contratos/modelos", { nome: m.nome, descricao: m.descricao, corpo: m.corpo })), "Modelo salvo."); if (ok) setForm(null); }} />, () => {}, 1000)}
       {bib && casca(s, <>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>📚 Modelos de contrato do QuotaFlow</div>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>📚 Modelos de contrato do Witanis</div>
         <div style={{ fontSize: 12, color: C.warn, marginBottom: 12 }}>São pontos de partida — revise com o seu jurídico antes de usar.</div>
         {bib.map((m) => (
           <div key={m.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 0", borderBottom: `1px solid ${C.border}` }}>

@@ -196,7 +196,7 @@ export default function TelaRelatorioNova({
             : "Alguns fornecedores com taxa de resposta abaixo do ideal",
         ],
         oportunidades: [
-          "Benchmark de rede QuotaFlow indica potencial de redução em itens de prateleira",
+          "Benchmark de rede Witanis indica potencial de redução em itens de prateleira",
           "Expansão da base de fornecedores para itens com fonte única reduz risco e cria competição",
           "Automatização do disparo de cotações recorrentes para itens de reposição regular",
         ],
@@ -447,7 +447,7 @@ export default function TelaRelatorioNova({
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 16 }}>
             <div>
-              <div style={{ fontSize: 11, color: C.accent, letterSpacing: "0.12em", marginBottom: 8 }}>QUOTAFLOW · RELATÓRIO EXECUTIVO</div>
+              <div style={{ fontSize: 11, color: C.accent, letterSpacing: "0.12em", marginBottom: 8 }}>WITANIS · RELATÓRIO EXECUTIVO</div>
               <div style={{ fontSize: 26, fontWeight: 700, color: C.text, marginBottom: 4 }}>Suprimentos & Manutenção</div>
               <div style={{ fontSize: 16, color: C.textSub }}>{fmtMes}</div>
             </div>
@@ -1086,7 +1086,7 @@ export default function TelaRelatorioNova({
         })()}
 
         <div style={{ textAlign: "center", padding: "16px 0", fontSize: 11, color: C.muted }}>
-          Relatório gerado automaticamente pelo QuotaFlow · {new Date().toLocaleDateString("pt-BR")} · Confidencial
+          Relatório gerado automaticamente pelo Witanis · {new Date().toLocaleDateString("pt-BR")} · Confidencial
         </div>
       </div>
     </div>

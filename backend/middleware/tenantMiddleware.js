@@ -89,7 +89,7 @@ async function tenantMiddleware(req, res, next) {
     }
 
     if (await tenantRecusado(req.tenantId)) {
-      return res.status(401).json({ erro: "O cadastro da sua empresa não foi aprovado pela plataforma QuotaFlow. Veja o e-mail com o motivo.", cadastro_recusado: true });
+      return res.status(401).json({ erro: "O cadastro da sua empresa não foi aprovado pela plataforma Witanis. Veja o e-mail com o motivo.", cadastro_recusado: true });
     }
     if (req.userId != null && !(await usuarioAtivo(req.userId))) {
       return res.status(401).json({ erro: "Usuário desativado ou removido. Fale com o administrador da sua empresa." });

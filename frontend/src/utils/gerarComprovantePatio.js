@@ -17,7 +17,7 @@ const CSS = `body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;bac
 const topo = (titulo, sub) => { const e = dadosEmpresa(); return `<div class="topo"><div>${logoHtml ? logoHtml() : ""}</div><div style="flex:1"><h1>${esc(titulo)}</h1><div class="sub">${sub}</div></div>
   <div class="emp"><b>${esc(e.razao_social || e.nome || "")}</b>${e.cnpj ? `<br>CNPJ ${esc(e.cnpj)}` : ""}</div></div>`; };
 const pagina = (titulo, corpo) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${CSS}</style></head><body><div class="pagina">${corpo}
-  <div class="rodape">Emitido pelo QuotaFlow em ${new Date().toLocaleString("pt-BR")}.</div></div><script>window.onload=function(){setTimeout(function(){window.print()},500)}</script></body></html>`;
+  <div class="rodape">Emitido pelo Witanis em ${new Date().toLocaleString("pt-BR")}.</div></div><script>window.onload=function(){setTimeout(function(){window.print()},500)}</script></body></html>`;
 const cnpjFmt = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : d.length === 11 ? d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4") : v || ""; };
 const linhas = (pares) => `<table class="k">${pares.filter(([, v]) => v != null && v !== "").map(([r, v, cls]) => `<tr><th>${esc(r)}</th><td class="${cls || ""}">${esc(v)}</td></tr>`).join("")}</table>`;
 function abrir(html) { const w = window.open("", "_blank"); if (!w) throw new Error("O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo."); w.document.open(); w.document.write(html); w.document.close(); }

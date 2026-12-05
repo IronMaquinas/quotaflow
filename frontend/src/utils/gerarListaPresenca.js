@@ -60,7 +60,7 @@ export function gerarHtmlListaPresenca({ empresa = {}, turma = {}, conteudo, nor
       <tbody>${linhas || `<tr><td colspan="6" style="text-align:center;color:#666;padding:14px">Sem participantes.</td></tr>`}</tbody>
     </table>
     <div class="rod"><div class="linha">${esc(turma.instrutor || "Instrutor")} — assinatura</div><div class="linha">Responsável pela empresa</div></div>
-    <div class="hash">Assinaturas coletadas na tela do QuotaFlow. Integridade (SHA-256): ${participantes.filter((p) => p.assinatura_hash).map((p) => `${esc(p.nome)}: ${esc(p.assinatura_hash)}`).join(" · ") || "—"}</div>
+    <div class="hash">Assinaturas coletadas na tela do Witanis. Integridade (SHA-256): ${participantes.filter((p) => p.assinatura_hash).map((p) => `${esc(p.nome)}: ${esc(p.assinatura_hash)}`).join(" · ") || "—"}</div>
     <div class="nao-imprimir" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-size:13px">🖨 Imprimir / Salvar em PDF</button></div>
   </div></body></html>`;
 }

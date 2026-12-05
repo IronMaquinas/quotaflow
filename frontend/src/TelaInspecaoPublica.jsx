@@ -58,7 +58,7 @@ export default function TelaInspecaoPublica() {
   return (
     <div style={{ background: C.bg, minHeight: "100vh", color: C.text, fontFamily: "-apple-system, 'Segoe UI', Roboto, sans-serif" }}>
       <div style={{ maxWidth: 560, margin: "0 auto", padding: "22px 16px 60px" }}>
-        <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 4 }}>QuotaFlow <span style={{ color: C.muted, fontWeight: 400, fontSize: 13 }}>· {info?.empresa?.nome || "inspeção"}</span></div>
+        <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 4 }}>Witanis <span style={{ color: C.muted, fontWeight: 400, fontSize: 13 }}>· {info?.empresa?.nome || "inspeção"}</span></div>
         <div style={{ fontSize: 13, color: C.textSub, marginBottom: 16 }}>🔍 Inspeção de terceiros{info?.modelo_nome ? ` — ${info.modelo_nome}` : ""}{info?.prep?.equipamento ? ` · ${info.prep.equipamento.tag}` : ""}</div>
 
         {feito && <div style={{ ...s.card, padding: 14, marginBottom: 14, borderColor: feito.offline ? C.warn : C.success }}>

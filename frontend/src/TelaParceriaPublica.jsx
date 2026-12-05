@@ -1,6 +1,6 @@
 // TelaParceriaPublica.jsx — etapa T4: 🤝 convite da agência para a empresa de ônibus (#parceria?t=TOKEN) — público, sem login, sem valores
 //   Empresa sem conta: cria a conta "🤝 Parceiro de ônibus" (gratuita) e a viagem já aparece ao entrar.
-//   Empresa com conta: entra no QuotaFlow e aceita em 🚌 Viagens e embarque (o convite aparece pelo CNPJ).
+//   Empresa com conta: entra no Witanis e aceita em 🚌 Viagens e embarque (o convite aparece pelo CNPJ).
 import { useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
@@ -37,9 +37,9 @@ export default function TelaParceriaPublica() {
     <div style={{ fontSize: 13.5, color: K.sub, marginTop: 4 }}>{d.viagem.origem} → {d.viagem.destino} · {d.onibus}</div>
     <div style={{ fontSize: 13.5, marginTop: 4 }}>Saída {dBR(d.viagem.saida_em)}{d.viagem.retorno_em ? ` · Retorno ${dBR(d.viagem.retorno_em)}` : ""}</div>
     <div style={{ fontSize: 13.5, marginTop: 10, lineHeight: 1.5 }}>Empresa convidada: <b>{d.empresa_nome || "—"}</b> · CNPJ {d.cnpj}</div>
-    <div style={{ background: K.fundo, borderRadius: 8, padding: "10px 12px", fontSize: 13, marginTop: 12, lineHeight: 1.5 }}>No QuotaFlow você vê a lista de passageiros do seu ônibus, faz o embarque pelo QR do crachá, imprime a relação de passageiros da ANTT e preenche veículo, motoristas e documentos. <b>Gratuito</b> para a empresa de ônibus.</div>
-    {feito ? <><div style={{ color: K.verde, marginTop: 14, fontSize: 14.5 }}>✔ {feito.mensagem}</div><button type="button" onClick={entrar} style={btn(K.azul)}>Entrar no QuotaFlow</button></>
-      : d.empresa_existe || d.status === "ativo" ? <><div style={{ marginTop: 14, fontSize: 14 }}>{d.status === "ativo" ? "Este convite já foi aceito." : "Sua empresa já tem conta no QuotaFlow."} Entre e abra <b>🚌 Viagens e embarque</b> — o convite está lá para aceitar.</div><button type="button" onClick={entrar} style={btn(K.azul)}>Entrar no QuotaFlow</button></>
+    <div style={{ background: K.fundo, borderRadius: 8, padding: "10px 12px", fontSize: 13, marginTop: 12, lineHeight: 1.5 }}>No Witanis você vê a lista de passageiros do seu ônibus, faz o embarque pelo QR do crachá, imprime a relação de passageiros da ANTT e preenche veículo, motoristas e documentos. <b>Gratuito</b> para a empresa de ônibus.</div>
+    {feito ? <><div style={{ color: K.verde, marginTop: 14, fontSize: 14.5 }}>✔ {feito.mensagem}</div><button type="button" onClick={entrar} style={btn(K.azul)}>Entrar no Witanis</button></>
+      : d.empresa_existe || d.status === "ativo" ? <><div style={{ marginTop: 14, fontSize: 14 }}>{d.status === "ativo" ? "Este convite já foi aceito." : "Sua empresa já tem conta no Witanis."} Entre e abra <b>🚌 Viagens e embarque</b> — o convite está lá para aceitar.</div><button type="button" onClick={entrar} style={btn(K.azul)}>Entrar no Witanis</button></>
       : <>
         <div style={{ fontWeight: 700, marginTop: 16 }}>Criar a conta da empresa</div>
         <label style={lbl}>Seu nome</label><input style={inp} value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} />

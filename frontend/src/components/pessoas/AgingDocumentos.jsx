@@ -47,7 +47,7 @@ export default function AgingDocumentos({ C, s, d, onAbrir, onFechar, onErro }) 
       ${vis.map((x) => `<tr><td>${esc(x.codigo)}</td><td>${esc(x.titulo)}</td><td>${rev(x.revisao)}${x.nunca ? " · nunca revisado" : ""}</td><td>${x.status === "rascunho" ? "Rascunho (nunca aprovado)" : "Vigente"}</td><td>${esc(emissor(x).nome)}${emissor(x).alerta ? `<div class="a">⚠ ${esc(emissor(x).alerta)}</div>` : ""}</td>
         <td>${x.status === "vigente" ? dBR(x.aprovado_em) : "—"}</td><td class="${x.m >= 36 ? "r" : x.m >= 24 ? "a" : ""}">${x.status === "rascunho" ? `cadastrado há ${tempo(x.m)}` : tempo(x.m)}</td>
         <td${x.vencida ? ' class="r"' : ""}>${dBR(x.proxima_revisao)}${x.vencida ? " · vencida" : ""}</td><td>${x.leitura ? `${x.leitura.lidos}/${x.leitura.esperados}` : "—"}</td></tr>`).join("")}</table>
-      <p style="font-size:10.5px;color:#555;margin-top:10px">Informativo: a ISO 9001 não fixa periodicidade de revisão — cabe à organização avaliar se o conteúdo continua adequado. Emitido pelo QuotaFlow.</p></div>
+      <p style="font-size:10.5px;color:#555;margin-top:10px">Informativo: a ISO 9001 não fixa periodicidade de revisão — cabe à organização avaliar se o conteúdo continua adequado. Emitido pelo Witanis.</p></div>
       <script>window.onload=function(){setTimeout(function(){window.print()},400)}</script></body></html>`;
     const w = window.open("", "_blank"); if (!w) { onErro?.("O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo."); return; }
     w.document.open(); w.document.write(html); w.document.close();

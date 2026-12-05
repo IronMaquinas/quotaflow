@@ -1,7 +1,7 @@
 -- 027_epi_catalogo_tamanhos.sql — etapa 12d.1b: catálogo de tipos de EPI (lista do admin + do tenant),
 -- tamanho no item de EPI e tamanhos do colaborador. Idempotente (pode rodar 2×). Rodar depois da 026.
 --
---   epi_tipos        → tenant_id NULL = CATÁLOGO do QuotaFlow (Console da Plataforma; todos os tenants usam).
+--   epi_tipos        → tenant_id NULL = CATÁLOGO do Witanis (Console da Plataforma; todos os tenants usam).
 --                      tenant_id preenchido = tipo próprio da empresa (código p_…). Mesmo código no tenant
 --                      substitui o do catálogo. "grade" diz qual tamanho do colaborador usar na entrega.
 --   epi_itens.tamanho → tamanho daquele item (42, M, G, 9…)

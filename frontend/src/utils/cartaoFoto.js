@@ -67,7 +67,7 @@ export function desenharCartao(ctx, x, y, w, dados = {}) {
   // rodapé automático
   ctx.fillStyle = "#111"; ctx.font = fonte(7.5, 700); ctx.textAlign = "left";
   ctx.fillText(corta(ctx, `👷 ${tecnico || "—"}   🕒 ${quandoBR(quando)}${projeto ? `   📁 ${projeto}` : ""}`, iw), x + P, cy + 9 * u);
-  ctx.font = fonte(7.5); ctx.fillText(corta(ctx, `📍 ${gpsTxt(gps)}${id ? `   ID ${id}` : ""}${etapa ? `   🛠 ${etapa}` : "   · QuotaFlow"}`, iw), x + P, cy + 21 * u);
+  ctx.font = fonte(7.5); ctx.fillText(corta(ctx, `📍 ${gpsTxt(gps)}${id ? `   ID ${id}` : ""}${etapa ? `   🛠 ${etapa}` : "   · Witanis"}`, iw), x + P, cy + 21 * u);
   ctx.restore();
   return h;
 }

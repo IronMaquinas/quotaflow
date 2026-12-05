@@ -16,10 +16,10 @@ router.post("/teste", tenantMiddleware, async (req, res) => {
       return res.status(400).json({ erro: "email_destino é obrigatório" });
     }
 
-    const assunto = "Teste - Quotaflow";
+    const assunto = "Teste - Witanis";
     const corpo = `
       <h1>Teste de Email</h1>
-      <p>Este é um email de teste do Quotaflow.</p>
+      <p>Este é um email de teste do Witanis.</p>
       <p>Se você recebeu este email, o sistema de notificações está funcionando.</p>
     `;
 
@@ -73,7 +73,7 @@ router.post("/cotacao", tenantMiddleware, async (req, res) => {
       <hr style="margin: 20px 0;">
       <p style="font-size: 12px; color: #666;">
         Este é um email automático. Por favor, não responda este email.<br>
-        Sistema Quotaflow - Gestão de Cotações
+        Witanis — gestão com IA e experiência
       </p>
     `;
 
@@ -127,7 +127,7 @@ router.post("/resultado", tenantMiddleware, async (req, res) => {
       <hr style="margin: 20px 0;">
       <p style="font-size: 12px; color: #666;">
         Este é um email automático. Por favor, não responda este email.<br>
-        Sistema Quotaflow - Gestão de Cotações
+        Witanis — gestão com IA e experiência
       </p>
     `;
 

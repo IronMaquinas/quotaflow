@@ -148,7 +148,7 @@ function textoDoEmail({ titulo, nome, tipo, itens, linkDescadastro }) {
     linhas.push('');
   }
   linhas.push('—');
-  linhas.push('Você recebe este e-mail porque sua empresa tem o plano Pro do QuotaFlow.');
+  linhas.push('Você recebe este e-mail porque sua empresa tem o plano Pro do Witanis.');
   linhas.push(`Não quer mais receber recomendações? ${linkDescadastro}`);
   return linhas.join('\n');
 }
@@ -176,7 +176,7 @@ function montarEmail({ fornecedor, itens, tipo }) {
 
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;">
-    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">CANAL SPOT · QUOTAFLOW</div>
+    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">CANAL SPOT · WITANIS</div>
     <h2 style="margin:6px 0 4px;font-size:20px;">${esc(titulo)}</h2>
     <p style="margin:0 0 14px;font-size:14px;color:#475569;">
       Olá, ${esc(nome)}. ${tipo === 'imediato'
@@ -192,7 +192,7 @@ function montarEmail({ fornecedor, itens, tipo }) {
     </div>` : ''}
     <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0 10px;">
     <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin:0;">
-      Você recebe este e-mail porque sua empresa tem o plano Pro do QuotaFlow e cadastrou o perfil de atuação.
+      Você recebe este e-mail porque sua empresa tem o plano Pro do Witanis e cadastrou o perfil de atuação.
       Pedidos de cotação e ordens de compra continuam chegando normalmente.
       <br><a href="${esc(linkDescadastro)}" style="color:#64748b;text-decoration:underline;">Não quero mais receber recomendações por e-mail</a>
     </p>

@@ -56,7 +56,7 @@ export function gerarHtmlDossie(d) {
   const c = d.colaborador || {}, e = d.empresa || {}, f = d.funcao_atual;
   const per = d.periodo?.de ? `${dBR(d.periodo.de)} a ${dBR(d.periodo.ate)}` : `todo o histórico até ${dBR(d.periodo?.ate)}`;
   const tem = (s) => (d.secoes || []).includes(s);
-  const rod = `<div class="rod"><span>Dossiê ${esc(c.nome)} · ${esc(per)}</span><span>Código ${esc(d.codigo)} · QuotaFlow</span></div>`;
+  const rod = `<div class="rod"><span>Dossiê ${esc(c.nome)} · ${esc(per)}</span><span>Código ${esc(d.codigo)} · Witanis</span></div>`;
   let n = 0;
   const sec = (titulo, corpo) => `<div class="sec"><h2>${++n}. ${titulo}</h2>${corpo}${rod}</div>`;
   const partes = [];
@@ -91,7 +91,7 @@ export function gerarHtmlDossie(d) {
     const docs = d.documentos || [];
     partes.push(sec("Documentos", docs.length ? `<table><thead><tr><th>Documento</th><th>Número</th><th>Emissão</th><th>Vencimento</th><th>Situação</th><th>Anexo no sistema</th></tr></thead><tbody>
       ${docs.map((x) => `<tr><td>${esc(x.tipo)}</td><td>${esc(x.numero || "—")}</td><td>${dBR(x.emitido_em)}</td><td>${x.vence_em ? dBR(x.vence_em) : "—"}</td><td class="${x.situacao === "vencido" ? "ruim" : x.situacao === "vence_30" ? "amar" : ""}">${esc(SIT_DOC[x.situacao] || x.situacao)}</td><td>${esc(x.anexo || "—")}</td></tr>`).join("")}
-      </tbody></table><div class="vazio">Os arquivos (PDF/fotos) ficam guardados no QuotaFlow e podem ser apresentados à parte.</div>` : `<div class="vazio">Nenhum documento.</div>`));
+      </tbody></table><div class="vazio">Os arquivos (PDF/fotos) ficam guardados no Witanis e podem ser apresentados à parte.</div>` : `<div class="vazio">Nenhum documento.</div>`));
   }
   // 4. EPI
   if (tem("epi")) {

@@ -1,7 +1,7 @@
 -- 046_modelos_contrato.sql — etapa 14d: modelos de contrato de locação + condições comerciais + emissão e aceite
 -- Idempotente (pode rodar 2×). Rodar no SQL Editor do Supabase, depois da 045.
 --   contrato_modelos               → texto do contrato com campos automáticos ({{cliente.nome}}, {{tabela_equipamentos}}…).
---                                     tenant_id NULL = BIBLIOTECA do QuotaFlow (Console); a empresa importa e adapta.
+--                                     tenant_id NULL = BIBLIOTECA do Witanis (Console); a empresa importa e adapta.
 --   locacao_contratos (+)          → modelo_id, condicoes (jsonb: caução, franquia, hora excedente, reajuste, multa,
 --                                     vencimento, forma de pagamento, foro, condições específicas), emissão (texto congelado
 --                                     + hash) e aceite do locatário (nome, data, assinatura na tela, hash).

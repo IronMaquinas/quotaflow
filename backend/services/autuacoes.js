@@ -106,7 +106,7 @@ async function sincronizarTarefa(supabase, tenantId, a) {
     const titulo = `🏛 Autuação ${a.orgao}${a.auto_numero ? ` nº ${a.auto_numero}` : ''}`.slice(0, 200);
     const detalhe = [`Situação: ${STATUS_NOME[a.status]}.`, p ? `Próximo passo: ${p.nome} até ${p.data.split('-').reverse().join('/')}.` : null, `Infração: ${String(a.descricao).slice(0, 200)}.`,
       a.valor != null ? `Valor: R$ ${Number(a.valor).toFixed(2).replace('.', ',')}.` : null, a.nc_numero ? `NC de causa raiz: ${a.nc_numero}.` : null,
-      'Acompanhe em ⚠️ Não Conformidades → 🏛 Autuações (tarefa criada pelo QuotaFlow).'].filter(Boolean).join(' ');
+      'Acompanhe em ⚠️ Não Conformidades → 🏛 Autuações (tarefa criada pelo Witanis).'].filter(Boolean).join(' ');
     const final = FINAIS.includes(a.status);
     if (a.tarefa_id) {
       await supabase.from('tarefas').update(final ? { status: a.status === 'cancelada' ? 'cancelada' : 'concluida', detalhe } : { titulo, detalhe, prazo: p?.data || null, responsavel: a.responsavel_nome || null }).eq('id', a.tarefa_id).eq('tenant_id', tenantId);

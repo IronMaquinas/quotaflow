@@ -13,7 +13,7 @@ export default function MeuPlano({ C, s }) {
   if (erro) return <div style={{ padding: 24, color: C.danger }}>{erro}</div>;
   if (!d) return <div style={{ padding: 24, color: C.muted }}>Carregando…</div>;
   const contatar = (m) => {
-    const assunto = encodeURIComponent(`Quero conhecer o módulo ${m ? m.nome : "QuotaFlow"}`);
+    const assunto = encodeURIComponent(`Quero conhecer o módulo ${m ? m.nome : "Witanis"}`);
     if (d.contato) window.location.href = `mailto:${d.contato}?subject=${assunto}`;
   };
   const ativosN = d.areas.reduce((n, a) => n + a.modulos.filter((m) => m.ativo).length, 0);
@@ -23,8 +23,8 @@ export default function MeuPlano({ C, s }) {
       <div style={{ fontSize: 22, fontWeight: 700 }}>⭐ {d.plano_nome}</div>
       <div style={{ fontSize: 13, color: C.textSub }}>{ativosN} módulo(s) ativo(s)</div>
     </div>
-    <div style={{ fontSize: 13, color: C.textSub, marginBottom: 18, maxWidth: 720 }}>O QuotaFlow é montado por módulos: você usa só o que precisa e liga outros quando quiser. Os marcados com 🔒 estão em outros planos{ass?.planos?.length ? " — veja os planos disponíveis abaixo" : " — disponíveis para contratar"}.
-      {d.contato ? <> Fale com a gente em <a href={`mailto:${d.contato}`} style={{ color: C.accent }}>{d.contato}</a>.</> : " Fale com o seu consultor QuotaFlow."}</div>
+    <div style={{ fontSize: 13, color: C.textSub, marginBottom: 18, maxWidth: 720 }}>O Witanis é montado por módulos: você usa só o que precisa e liga outros quando quiser. Os marcados com 🔒 estão em outros planos{ass?.planos?.length ? " — veja os planos disponíveis abaixo" : " — disponíveis para contratar"}.
+      {d.contato ? <> Fale com a gente em <a href={`mailto:${d.contato}`} style={{ color: C.accent }}>{d.contato}</a>.</> : " Fale com o seu consultor Witanis."}</div>
     {ass && <Assinatura C={C} s={s} d={ass} contato={d.contato} onPedido={carregarAss} />}{/* 18w */}
     <div style={{ fontSize: 15, fontWeight: 700, margin: "18px 0 10px" }}>🧩 Módulos do seu plano</div>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(290px,1fr))", gap: 12 }}>
@@ -102,7 +102,7 @@ function Assinatura({ C, s, d, contato, onPedido }) {
   const [mod, setMod] = useState("mensal"); const [conf, setConf] = useState(null); const [obs, setObs] = useState(""); const [env, setEnv] = useState(false); const [msg, setMsg] = useState(null);
   const a = d.assinatura; const pend = d.pedido_pendente;
   const temAnualMensal = d.planos.some((p) => p.preco_anual_mensal != null); const temPrepago = d.planos.some((p) => p.preco_anual != null);
-  const pedir = async () => { setEnv(true); setMsg(null); try { await apiService.post("/configuracoes/assinatura/pedido", conf.personalizado ? { personalizado: true, obs } : { plano_id: conf.id, modalidade: mod, obs }); setConf(null); setObs(""); setMsg("✅ Pedido enviado! A equipe QuotaFlow confirma e você recebe um e-mail."); onPedido?.(); } catch (e) { setMsg(`⚠ ${e.message}`); } finally { setEnv(false); } };
+  const pedir = async () => { setEnv(true); setMsg(null); try { await apiService.post("/configuracoes/assinatura/pedido", conf.personalizado ? { personalizado: true, obs } : { plano_id: conf.id, modalidade: mod, obs }); setConf(null); setObs(""); setMsg("✅ Pedido enviado! A equipe Witanis confirma e você recebe um e-mail."); onPedido?.(); } catch (e) { setMsg(`⚠ ${e.message}`); } finally { setEnv(false); } };
   const linha = (rot, val) => <div style={{ minWidth: 140 }}><div style={{ fontSize: 11, color: C.muted, letterSpacing: "0.05em" }}>{rot}</div><div style={{ fontSize: 14, fontWeight: 600 }}>{val}</div></div>;
   return <>
     <div style={{ ...s.card, padding: 16, marginBottom: 14 }}>
@@ -113,7 +113,7 @@ function Assinatura({ C, s, d, contato, onPedido }) {
         {linha("PLANO", a.plano_nome || "—")}{linha("MODALIDADE", MOD_CURTO[a.modalidade] || a.modalidade)}
         {linha(a.modalidade === "anual_prepago" ? "VALOR (ANO)" : "VALOR (MÊS)", <>{din(a.valor_liquido ?? a.valor, a.moeda)}{a.desconto_pct ? <span style={{ fontSize: 11.5, color: C.success || "#22c55e" }}> · {a.desconto_pct}% off</span> : null}</>)}
         {linha("PRÓXIMA COBRANÇA", dt(a.proxima_cobranca))}{linha("COMPROMISSO ATÉ", a.modalidade === "mensal" ? "sem fidelidade" : dt(a.fim_compromisso))}
-      </div> : <div style={{ fontSize: 13, color: C.textSub }}>{d.situacao === "teste" ? "Você está no teste grátis com todos os módulos. Escolha um plano abaixo para continuar depois do teste." : "Plano combinado com a equipe QuotaFlow."}</div>}
+      </div> : <div style={{ fontSize: 13, color: C.textSub }}>{d.situacao === "teste" ? "Você está no teste grátis com todos os módulos. Escolha um plano abaixo para continuar depois do teste." : "Plano combinado com a equipe Witanis."}</div>}
       {d.fundador && <SeloFundador C={C} f={d.fundador} />}{/* Q41 */}
       {d.max_usuarios != null && <div style={{ marginTop: 8, fontSize: 12.5, color: C.textSub }}>👥 Seu plano permite até <b>{d.max_usuarios}</b> usuário(s) ativo(s) (colaboradores do app não contam). Precisa de mais? Fale com a gente.</div>}
       {pend && <div style={{ marginTop: 10, fontSize: 13, color: C.warning || "#f59e0b" }}>⏳ Pedido em análise: <b>{pend.plano_nome}</b> · {MOD_CURTO[pend.modalidade] || pend.modalidade} · {pend.valor != null ? din(pend.valor, pend.moeda) : "a combinar"} — pedido por {pend.pedido_por || "—"} em {dt(pend.em)}.</div>}
@@ -146,7 +146,7 @@ function Assinatura({ C, s, d, contato, onPedido }) {
       <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Confirmar pedido" style={{ ...s.card, width: 440, maxWidth: "100%", padding: 20 }}>
         <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>{conf.personalizado ? "🤝 Plano personalizado" : `${a ? "Mudar para" : "Contratar"} ${conf.nome}`}</div>
         {!conf.personalizado && <div style={{ fontSize: 13.5, marginBottom: 6 }}>{MOD_CURTO[mod]} · <b>{din(conf.valor, conf.moeda)}{mod === "anual_prepago" ? "/ano" : "/mês"}</b></div>}
-        <div style={{ fontSize: 12.5, color: C.textSub, marginBottom: 10, lineHeight: 1.5 }}>A equipe QuotaFlow confirma o pedido e você recebe um e-mail. {conf.personalizado ? "Conte o que precisa:" : "Os módulos do plano entram no menu assim que confirmado."}{a && !conf.personalizado ? " Ajustes de valor no meio do mês combinamos com você." : ""}</div>
+        <div style={{ fontSize: 12.5, color: C.textSub, marginBottom: 10, lineHeight: 1.5 }}>A equipe Witanis confirma o pedido e você recebe um e-mail. {conf.personalizado ? "Conte o que precisa:" : "Os módulos do plano entram no menu assim que confirmado."}{a && !conf.personalizado ? " Ajustes de valor no meio do mês combinamos com você." : ""}</div>
         <textarea value={obs} onChange={(e) => setObs(e.target.value)} rows={3} placeholder={conf.personalizado ? "ex.: 40 veículos, módulos de transporte e fiscal…" : "Observação (opcional)"} style={{ ...s.input, width: "100%", resize: "vertical", fontFamily: "inherit", marginBottom: 12 }} />
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}><button type="button" disabled={env} onClick={() => setConf(null)} style={{ ...s.btn(false), padding: "8px 16px" }}>Cancelar</button>
           <button type="button" disabled={env || (conf.personalizado && !obs.trim())} onClick={pedir} style={{ ...s.btn(true), padding: "8px 16px" }}>{env ? "Enviando…" : "Enviar pedido"}</button></div>

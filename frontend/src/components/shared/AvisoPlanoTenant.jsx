@@ -61,7 +61,7 @@ export default function AvisoPlanoTenant() {
     mensagens.push(<span key="a">⏳ Sua empresa está em análise. O Canal Spot é liberado após a aprovação; o restante do sistema já está disponível.</span>);
   }
   if (recusado) {
-    mensagens.push(<span key="r">⚠️ O cadastro da sua empresa não foi aprovado para o Canal Spot. Fale com a equipe QuotaFlow.</span>);
+    mensagens.push(<span key="r">⚠️ O cadastro da sua empresa não foi aprovado para o Canal Spot. Fale com a equipe Witanis.</span>);
   }
   if (emailPendente) {
     mensagens.push(

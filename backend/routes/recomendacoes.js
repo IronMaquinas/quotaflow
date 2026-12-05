@@ -65,7 +65,7 @@ function pagina(titulo, texto) {
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${titulo}</title></head>
 <body style="font-family:Arial,Helvetica,sans-serif;background:#f8fafc;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px;">
 <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:28px;max-width:440px;text-align:center;">
-<div style="font-size:12px;color:#64748b;letter-spacing:.08em;">QUOTAFLOW</div>
+<div style="font-size:12px;color:#64748b;letter-spacing:.08em;">WITANIS</div>
 <h1 style="font-size:20px;margin:8px 0 10px;">${titulo}</h1>
 <p style="font-size:14px;color:#475569;line-height:1.5;margin:0;">${texto}</p>
 </div></body></html>`;

@@ -138,7 +138,7 @@ async function avaliarEmail(supabase, agora = Date.now()) {
     else {
       const horas = Math.floor((agora - Date.parse(n.criado_em)) / 3600000);
       const html = `<p>Olá${p.nome ? `, ${p.nome}` : ''}!</p><p><b>${n.titulo}</b>${n.texto ? ` — ${n.texto}` : ''}</p><p>Está sem resposta há ${horas} h${(n.quantidade || 1) > 1 ? ` (${n.quantidade} mensagens)` : ''}.</p>`
-        + (base ? `<p><a href="${base}">Abrir o QuotaFlow</a> e responder pelo 🔔.</p>` : '<p>Abra o QuotaFlow e responda pelo 🔔.</p>') + '<p style="color:#888;font-size:12px">Você recebe este e-mail só quando a conversa fica 4 h sem ler — um por conversa.</p>';
+        + (base ? `<p><a href="${base}">Abrir o Witanis</a> e responder pelo 🔔.</p>` : '<p>Abra o Witanis e responda pelo 🔔.</p>') + '<p style="color:#888;font-size:12px">Você recebe este e-mail só quando a conversa fica 4 h sem ler — um por conversa.</p>';
       try { await enviarEmail(p.email, `⏳ ${n.titulo}`, html); } catch (e) { st = 'falhou'; console.error('⚠️ [notificacoes] e-mail:', e.message); }
     }
     await supabase.from('notificacoes').update({ email_em: new Date(agora).toISOString(), email_status: st }).eq('id', n.id);

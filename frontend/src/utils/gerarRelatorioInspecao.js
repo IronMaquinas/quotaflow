@@ -78,7 +78,7 @@ export function gerarHtmlInspecao({ inspecao: i, fotos = {}, imagens = {}, empre
     ${os ? `<h2>Ordens de serviço</h2><ul>${os}</ul>` : ""}
     ${liberacao ? `<h2>Liberação do equipamento</h2><div>Liberado por <b>${esc(liberacao.liberado_por_nome)}</b> em ${dataHora(liberacao.criado_em)} — ${esc(liberacao.motivo_liberacao)}</div>` : ""}
     <div class="ass">${i.assinatura_png ? `<img src="${i.assinatura_png}" alt="assinatura"/>` : ""}<div>${esc(i.executor_nome)} — assinado na tela em ${dataHora(i.concluida_em)}</div></div>
-    <div class="hash">Inspeção registrada no QuotaFlow${i.origem === "link" ? " (link de terceiros)" : ""}. Integridade (SHA-256): ${esc(i.hash)}</div>
+    <div class="hash">Inspeção registrada no Witanis${i.origem === "link" ? " (link de terceiros)" : ""}. Integridade (SHA-256): ${esc(i.hash)}</div>
     <div class="nao-imprimir" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-size:13px">🖨 Imprimir / Salvar em PDF</button></div>
   </div></body></html>`;
 }

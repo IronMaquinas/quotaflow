@@ -226,7 +226,7 @@ function somenteLeituraNoFimDoTeste(supabaseFn) {
       cache.set(String(tid), c);
     }
     if (c.acabou) return res.status(409).json({ erro: 'Seu teste grátis terminou — o sistema está só para consulta. Escolha um plano em ⭐ Meu plano.', somente_leitura: true });
-    if (c.parada) return res.status(409).json({ erro: `A assinatura da empresa está ${c.parada} — o sistema está só para consulta. Veja ⭐ Meu plano ou fale com a equipe QuotaFlow.`, somente_leitura: true });
+    if (c.parada) return res.status(409).json({ erro: `A assinatura da empresa está ${c.parada} — o sistema está só para consulta. Veja ⭐ Meu plano ou fale com a equipe Witanis.`, somente_leitura: true });
     return next();
   };
 }
@@ -243,7 +243,7 @@ async function avisarFimDoTeste(supabase, agora = Date.now()) {
     const N = require('./notificacoes');
     await N.avisarPerfis(supabase, t.id, ['gestor'], { tipo: 'teste_acabando', chave: 'teste:fim', titulo: `🎁 Seu teste grátis termina em ${dias <= 1 ? '1 dia' : `${dias} dias`} (${ate})`, texto: 'Depois disso o sistema fica só para consulta. Escolha um plano em ⭐ Meu plano.', link: { tela: 'meu_plano' } }).catch(() => {});
     // contato da empresa (quem contratou) — é aviso do contrato, não de rotina
-    const para = t.email_admin || t.email; if (para) await enviarEmail(para, `🎁 Seu teste grátis do QuotaFlow termina em ${ate}`, `<p>Olá!</p><p>O teste grátis da <b>${t.nome || 'sua empresa'}</b> termina em <b>${ate}</b>.</p><p>Depois disso o sistema continua aberto <b>só para consulta</b> — seus dados ficam guardados. Para seguir usando normalmente, escolha um plano em ⭐ Meu plano ou responda este e-mail.</p>`).catch((e) => console.error('⚠️ [assinaturas] e-mail do teste:', e.message));
+    const para = t.email_admin || t.email; if (para) await enviarEmail(para, `🎁 Seu teste grátis do Witanis termina em ${ate}`, `<p>Olá!</p><p>O teste grátis da <b>${t.nome || 'sua empresa'}</b> termina em <b>${ate}</b>.</p><p>Depois disso o sistema continua aberto <b>só para consulta</b> — seus dados ficam guardados. Para seguir usando normalmente, escolha um plano em ⭐ Meu plano ou responda este e-mail.</p>`).catch((e) => console.error('⚠️ [assinaturas] e-mail do teste:', e.message));
     await supabase.from('tenants').update({ teste_aviso_em: new Date(agora).toISOString() }).eq('id', t.id); res.avisados++;
   }
   return res;
@@ -261,12 +261,12 @@ async function rotinaInadimplencia(supabase) {
       const r = await salvar(supabase, a.tenant_id, { situacao: 'suspensa' }, `automático — ${PRAZO_INADIMPLENCIA} dias inadimplente`);
       if (r.erro) continue; res.suspensas++;
       await N.avisarPerfis(supabase, t.id, ['gestor'], { tipo: 'assinatura_suspensa', chave: `assinatura:suspensa:${quando}`, titulo: '⏸ Assinatura suspensa — sistema só para consulta', texto: 'O pagamento ficou pendente por 30 dias. Seus dados estão guardados; regularize para voltar a usar normalmente.', link: { tela: 'meu_plano' } }).catch(() => {});
-      if (para) await enviarEmail(para, '⏸ Assinatura do QuotaFlow suspensa', `<p>Olá!</p><p>O pagamento da assinatura da <b>${t.nome || 'sua empresa'}</b> ficou pendente por ${PRAZO_INADIMPLENCIA} dias e o acesso foi suspenso: o sistema continua aberto <b>só para consulta</b> e todos os dados estão guardados.</p><p>Para voltar a usar normalmente, regularize o pagamento ou responda este e-mail.</p>`).catch(() => {});
+      if (para) await enviarEmail(para, '⏸ Assinatura do Witanis suspensa', `<p>Olá!</p><p>O pagamento da assinatura da <b>${t.nome || 'sua empresa'}</b> ficou pendente por ${PRAZO_INADIMPLENCIA} dias e o acesso foi suspenso: o sistema continua aberto <b>só para consulta</b> e todos os dados estão guardados.</p><p>Para voltar a usar normalmente, regularize o pagamento ou responda este e-mail.</p>`).catch(() => {});
       try { await avisarPlataforma(`⏸ ${t.nome || 'Empresa'} suspensa automaticamente`, `<p><b>${t.nome || ''}</b> estava inadimplente desde ${data10(a.inadimplente_desde)} e foi suspensa hoje (só leitura). Reative no Console → 💰 Financeiro / Planos.</p>`); } catch { /* aviso é extra */ }
     } else if (Math.ceil((Date.parse(`${quando}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / DIA) === 7) {
       res.avisadas++;
       await N.avisarPerfis(supabase, t.id, ['gestor'], { tipo: 'assinatura_inadimplente', chave: `assinatura:aviso7:${quando}`, titulo: `⚠️ Pagamento pendente — o acesso fica só para consulta em ${dataBR}`, texto: 'Regularize o pagamento para não ter o sistema suspenso.', link: { tela: 'meu_plano' } }).catch(() => {});
-      if (para) await enviarEmail(para, `⚠️ Pagamento pendente — QuotaFlow fica só para consulta em ${dataBR}`, `<p>Olá!</p><p>A assinatura da <b>${t.nome || 'sua empresa'}</b> está com pagamento pendente. Se não for regularizada, em <b>${dataBR}</b> o sistema fica <b>só para consulta</b> (os dados continuam guardados).</p><p>Já pagou? Responda este e-mail que a gente confere.</p>`).catch(() => {});
+      if (para) await enviarEmail(para, `⚠️ Pagamento pendente — Witanis fica só para consulta em ${dataBR}`, `<p>Olá!</p><p>A assinatura da <b>${t.nome || 'sua empresa'}</b> está com pagamento pendente. Se não for regularizada, em <b>${dataBR}</b> o sistema fica <b>só para consulta</b> (os dados continuam guardados).</p><p>Já pagou? Responda este e-mail que a gente confere.</p>`).catch(() => {});
     }
   }
   return res;

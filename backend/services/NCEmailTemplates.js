@@ -71,7 +71,7 @@ function corpoParaComprador({ nc, ov, fornecedor, tenant, itemNome, sku, acao, m
     <p><strong>${esc(fornecedor?.nome || '—')}</strong> ${esc(acao)}.</p>
     ${blocoDadosNC({ nc, ov, fornecedor, tenant, itemNome, sku })}
     ${motivo ? `<p style="margin-top:12px"><strong>💬 Observação do fornecedor:</strong></p><blockquote style="border-left:3px solid #3b82f6;padding-left:12px;color:#374151">${esc(motivo)}</blockquote>` : ''}
-    <p style="margin-top:16px"><a href="${linkApp}" style="background:#3b82f6;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block">Abrir QuotaFlow</a></p>
+    <p style="margin-top:16px"><a href="${linkApp}" style="background:#3b82f6;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block">Abrir Witanis</a></p>
   `;
 }
 

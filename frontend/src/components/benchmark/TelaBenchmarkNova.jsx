@@ -56,7 +56,7 @@ export default function TelaBenchmarkNova({ chamados, participaBench, setPartici
         <div>
           <div style={{ fontSize: 11, color: C.muted, letterSpacing: "0.1em", marginBottom: 4 }}>BENCHMARK COLABORATIVO</div>
           <div style={{ fontSize: 22, fontWeight: 700, color: C.text }}>Índice de Preços de Mercado</div>
-          <div style={{ fontSize: 13, color: C.muted, marginTop: 4 }}>Preços medianos anonimizados da rede QuotaFlow · Mínimo 5 empresas por item</div>
+          <div style={{ fontSize: 13, color: C.muted, marginTop: 4 }}>Preços medianos anonimizados da rede Witanis · Mínimo 5 empresas por item</div>
         </div>
         <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, padding: "14px 18px", display: "flex", alignItems: "center", gap: 14, flexShrink: 0 }}>
           <div>
@@ -168,7 +168,7 @@ export default function TelaBenchmarkNova({ chamados, participaBench, setPartici
       )}
 
       {/* Índice completo da rede */}
-      <div style={{ fontSize: 11, color: C.muted, letterSpacing: "0.1em", marginBottom: 12 }}>ÍNDICE DE PREÇOS DA REDE QUOTAFLOW</div>
+      <div style={{ fontSize: 11, color: C.muted, letterSpacing: "0.1em", marginBottom: 12 }}>ÍNDICE DE PREÇOS DA REDE WITANIS</div>
 
       <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
         {["todos", "prateleira", "encomenda", "importado"].map(t => (
@@ -237,7 +237,7 @@ export default function TelaBenchmarkNova({ chamados, participaBench, setPartici
         return (
           <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 10, padding: "16px 20px", marginTop: 16 }}>
             <div style={{ fontSize: 11, color: C.muted, letterSpacing: "0.1em", marginBottom: 10 }}>⏳ AGUARDANDO DADOS DA REDE</div>
-            <div style={{ fontSize: 12, color: C.muted, marginBottom: 12 }}>Estes itens ainda não têm amostras suficientes de outras empresas (mínimo 5). Quanto mais clientes usarem o QuotaFlow, mais itens terão referência de mercado.</div>
+            <div style={{ fontSize: 12, color: C.muted, marginBottom: 12 }}>Estes itens ainda não têm amostras suficientes de outras empresas (mínimo 5). Quanto mais clientes usarem o Witanis, mais itens terão referência de mercado.</div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {semBench.map(c => (
                 <span key={c.id} style={{ fontSize: 10, background: `${C.muted}22`, border: `1px solid ${C.muted}44`, borderRadius: 4, padding: "2px 8px", color: C.muted, letterSpacing: "0.06em", fontWeight: 600, whiteSpace: "nowrap" }}>{c.codigo} · {c.peca}</span>

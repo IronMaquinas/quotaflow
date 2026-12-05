@@ -1,4 +1,4 @@
-// components/shared/InstalarApp.jsx — etapa M4: 📲 instalar o QuotaFlow como app (PWA), sem loja
+// components/shared/InstalarApp.jsx — etapa M4: 📲 instalar o Witanis como app (PWA), sem loja
 //   Android/Chrome: o navegador oferece a instalação (beforeinstallprompt) → botão "Instalar".
 //   iPhone/iPad (Safari): não tem botão — mostramos o passo a passo (Compartilhar ⬆ → Adicionar à Tela de Início).
 //   Já instalado (abre em tela cheia) → não aparece. "Agora não" some por 14 dias (só neste aparelho).
@@ -34,7 +34,7 @@ export default function InstalarApp({ C, forcar = false, onFechar }) {
   return <div role="dialog" aria-label="Instalar o app" style={{ position: "fixed", left: 8, right: 8, bottom: `calc(${ALTURA_BARRA + 8}px + env(safe-area-inset-bottom))`, zIndex: forcar ? 1100 : 140, background: C.surface, border: `1px solid ${C.accent}`, borderRadius: 12, padding: "12px 14px", boxShadow: "0 10px 30px #000a", color: C.text, display: "grid", gap: 8 }}>
     <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
       <img src="/icones/icone-192.png" alt="" style={{ width: 40, height: 40, borderRadius: 9 }} />
-      <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14.5 }}>📲 Instale o QuotaFlow no celular</b>
+      <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 14.5 }}>📲 Instale o Witanis no celular</b>
         <div style={{ fontSize: 12.5, color: C.textSub }}>Abre em tela cheia, com ícone na tela inicial — como um app.</div></div>
       <button type="button" onClick={fechar} aria-label="Fechar" style={{ background: "none", border: "none", color: C.muted, fontSize: 20, cursor: "pointer", alignSelf: "flex-start" }}>✕</button>
     </div>

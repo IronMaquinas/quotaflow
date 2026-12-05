@@ -76,7 +76,7 @@ export default function BarraCelular({ C, navItems, tela, navegar, usuario, perf
     {menu && <div onClick={() => { setMenu(false); setEditar(false); }} style={{ position: "fixed", inset: 0, zIndex: 950, background: "#000a" }}>
       <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Menu" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "min(86vw, 340px)", background: C.surface, borderRight: `1px solid ${C.border}`, display: "flex", flexDirection: "column", boxShadow: "8px 0 30px #0008" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "14px 14px 12px", borderBottom: `1px solid ${C.border}` }}>
-          <div style={{ width: 4, height: 22, background: "#f87171", borderRadius: 2 }} /><span style={{ fontSize: 16, fontWeight: 700, flex: 1 }}>QuotaFlow</span>
+          <div style={{ width: 4, height: 22, background: "#f87171", borderRadius: 2 }} /><span style={{ fontSize: 16, fontWeight: 700, flex: 1 }}>Witanis</span>
           <button type="button" onClick={() => setMenu(false)} aria-label="Fechar" style={{ background: "none", border: "none", color: C.muted, fontSize: 22, cursor: "pointer", padding: "0 4px" }}>✕</button>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 14px 0" }}>

@@ -437,7 +437,7 @@ const perfil = PERFIS[usuario.perfil] || {
   if (perfisLogado.length > 0 && perfisLogado.every((p) => p === "locatario")) return (
     <div style={{ background: C.bg, height: "100vh", display: "flex", flexDirection: "column", color: C.text, fontFamily: "-apple-system, 'Segoe UI', Roboto, sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: `1px solid ${C.border}` }}>
-        <div style={{ fontWeight: 800, fontSize: 16, flex: 1 }}>QuotaFlow <span style={{ color: C.muted, fontWeight: 400, fontSize: 13 }}>· 📑 Meus contratos</span></div>
+        <div style={{ fontWeight: 800, fontSize: 16, flex: 1 }}>Witanis <span style={{ color: C.muted, fontWeight: 400, fontSize: 13 }}>· 📑 Meus contratos</span></div>
         <button onClick={() => setMeuPerfilAberto(true)} title="Meu perfil e senha" style={{ background: "transparent", border: "none", fontSize: 12, color: C.textSub, cursor: "pointer", fontFamily: "inherit" }}>👤 {usuario.nome}</button>
         <button onClick={logout} style={{ background: "transparent", border: `1px solid ${C.border}`, borderRadius: 6, padding: "6px 12px", color: C.muted, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Sair</button>
       </div>
@@ -449,7 +449,7 @@ const perfil = PERFIS[usuario.perfil] || {
   if (perfisLogado.length > 0 && perfisLogado.every((p) => p === "colaborador")) return (
     <div style={{ background: C.bg, height: "100vh", display: "flex", flexDirection: "column", color: C.text, fontFamily: "-apple-system, 'Segoe UI', Roboto, sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: `1px solid ${C.border}` }}>
-        <div style={{ fontWeight: 800, fontSize: 16, flex: 1 }}>QuotaFlow</div>
+        <div style={{ fontWeight: 800, fontSize: 16, flex: 1 }}>Witanis</div>
         <div style={{ fontSize: 12, color: C.textSub }}>{usuario.nome}</div>
         <button onClick={logout} style={{ background: "transparent", border: `1px solid ${C.border}`, borderRadius: 6, padding: "6px 12px", color: C.muted, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Sair</button>
       </div>
@@ -554,7 +554,7 @@ const perfil = PERFIS[usuario.perfil] || {
           {/* Logo */}
           <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:16,paddingBottom:12,borderBottom:`1px solid ${C.border}`}}>
             <div style={{width:4,height:22,background:"#f87171",borderRadius:2}}/>
-            <span style={{fontSize:16,fontWeight:700,color:C.text,letterSpacing:"0.02em"}}>QuotaFlow</span>
+            <span style={{fontSize:16,fontWeight:700,color:C.text,letterSpacing:"0.02em"}}>Witanis</span>
           </div>
 
           {/* Navegação */}
@@ -655,7 +655,7 @@ const perfil = PERFIS[usuario.perfil] || {
       <div className="qf-conteudo" style={{flex:1,minWidth:0,overflow:"hidden",display:"flex",flexDirection:"column",...(celular?{marginBottom:`calc(${ALTURA_BARRA}px + env(safe-area-inset-bottom))`,position:"relative",zIndex:130}:{})}}>{/* M2: no celular fica ACIMA da barra (sem cobri-la) — assim qualquer janela aberta cobre a barra */}        
         {celular && <div style={{ height: 48, flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "0 56px 0 12px", borderBottom: `1px solid ${C.border}`, background: C.surface }}>{/* M2: cabeçalho do celular — nome da tela + espaço do 🔔 */}
           <div style={{ width: 4, height: 20, background: "#f87171", borderRadius: 2, flexShrink: 0 }} />
-          <span style={{ fontWeight: 700, fontSize: 15.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(navItems.find((n) => n.id === tela)?.l || "QuotaFlow").replace(/\s*\(\d+\)$/, "")}</span>
+          <span style={{ fontWeight: 700, fontSize: 15.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(navItems.find((n) => n.id === tela)?.l || "Witanis").replace(/\s*\(\d+\)$/, "")}</span>
         </div>}
         <AvisoPlanoTenant />
         {usuario?.id && temAcesso("valor_gerado") && <Beta C={C} s={s} podeAbrir={temAcesso} />}{/* B1 · B1.9: 👋 Beta — só gestor/admin enquanto valida (para liberar a todos: temAcesso("home") + routes/beta.js) */}
@@ -1861,7 +1861,7 @@ Solicitamos cotação para o item abaixo:
   Urgência:     ${urgCfg[modalEmail.chamado.urgencia]?.l}
 
 Para enviar sua proposta, acesse:
-👉 https://quotaflow.app/r/${modalEmail.fornecedor.token}
+👉 https://witanis.com/r/${modalEmail.fornecedor.token}
 
 Aguardamos retorno em até 24 horas.
 
@@ -1992,7 +1992,7 @@ function TelaBenchmark({ chamados, participaBench, setParticipaBench }) {
         <div>
           <div style={{ fontSize:11, color:C.muted, letterSpacing:"0.1em", marginBottom:4 }}>BENCHMARK COLABORATIVO</div>
           <div style={{ fontSize:22, fontWeight:700, color:C.text }}>Índice de Preços de Mercado</div>
-          <div style={{ fontSize:13, color:C.muted, marginTop:4 }}>Preços medianos anonimizados da rede QuotaFlow · Mínimo 5 empresas por item</div>
+          <div style={{ fontSize:13, color:C.muted, marginTop:4 }}>Preços medianos anonimizados da rede Witanis · Mínimo 5 empresas por item</div>
         </div>
         {/* Opt-in toggle */}
         <div style={{ ...s.card, padding:"14px 18px", display:"flex", alignItems:"center", gap:14, flexShrink:0 }}>
@@ -2110,7 +2110,7 @@ function TelaBenchmark({ chamados, participaBench, setParticipaBench }) {
       )}
 
       {/* Índice completo da rede */}
-      <div style={{ fontSize:11, color:C.muted, letterSpacing:"0.1em", marginBottom:12 }}>ÍNDICE DE PREÇOS DA REDE QUOTAFLOW</div>
+      <div style={{ fontSize:11, color:C.muted, letterSpacing:"0.1em", marginBottom:12 }}>ÍNDICE DE PREÇOS DA REDE WITANIS</div>
 
       {/* Filtros */}
       <div style={{ display:"flex", gap:10, marginBottom:14, flexWrap:"wrap" }}>
@@ -2183,7 +2183,7 @@ function TelaBenchmark({ chamados, participaBench, setParticipaBench }) {
         return (
           <div style={{ ...s.card, padding:"16px 20px", marginTop:16, border:`1px solid ${C.border}` }}>
             <div style={{ fontSize:11, color:C.muted, letterSpacing:"0.1em", marginBottom:10 }}>⏳ AGUARDANDO DADOS DA REDE</div>
-            <div style={{ fontSize:12, color:C.muted, marginBottom:12 }}>Estes itens ainda não têm amostras suficientes de outras empresas (mínimo 5). Quanto mais clientes usarem o QuotaFlow, mais itens terão referência de mercado.</div>
+            <div style={{ fontSize:12, color:C.muted, marginBottom:12 }}>Estes itens ainda não têm amostras suficientes de outras empresas (mínimo 5). Quanto mais clientes usarem o Witanis, mais itens terão referência de mercado.</div>
             <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
               {semBench.map(c => (
                 <span key={c.id} style={{ ...s.tag(C.muted) }}>{c.codigo} · {c.peca}</span>

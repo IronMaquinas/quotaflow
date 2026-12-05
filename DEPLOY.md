@@ -1,4 +1,4 @@
-# 🚀 GUIA DE DEPLOY — QUOTAFLOW
+# 🚀 GUIA DE DEPLOY — WITANIS
 ## Do zero ao ar em produção (passo a passo para iniciantes)
 
 ---
@@ -48,7 +48,7 @@ Abra o `.env` no VS Code e preencha:
 
 ```
 PORT=3001
-JWT_SECRET=coloque_qualquer_frase_longa_aqui_ex_QuotaFlow2026xK9mP2qR7vL
+JWT_SECRET=coloque_qualquer_frase_longa_aqui_ex_Witanis2026xK9mP2qR7vL
 RESEND_API_KEY=re_xxxx   ← você vai buscar isso no Passo 2
 EMAIL_FROM=cotacoes@suaempresa.com.br
 FRONTEND_URL=http://localhost:5173
@@ -70,7 +70,7 @@ Terminal 1 (backend):
 cd backend
 npm run dev
 ```
-Deve aparecer: ✅ QuotaFlow backend rodando na porta 3001
+Deve aparecer: ✅ Witanis backend rodando na porta 3001
 
 Terminal 2 (frontend):
 ```bash
@@ -127,7 +127,7 @@ No terminal, dentro da pasta raiz `quotaflow`:
 ```bash
 git init
 git add .
-git commit -m "QuotaFlow v1.0 — primeiro commit"
+git commit -m "Witanis v1.0 — primeiro commit"
 git branch -M main
 git remote add origin https://github.com/SEU_USUARIO/quotaflow.git
 git push -u origin main

@@ -18,7 +18,7 @@ export default function ParceriaOnibus({ C, s, o, onMudou }) {
       const r = await apiService.post(`/turismo/onibus/${o.id}/parceria`, form);
       setForm(null); onMudou();
       if (r.aviso) avisar(`⚠ ${r.aviso}\n\n${r.link}`, { titulo: "Convite criado" });
-      else avisar(r.empresa_existe ? "🤝 Convite enviado. A empresa já usa o QuotaFlow — o convite também aparece na tela de Viagens dela." : "🤝 Convite enviado por e-mail. A empresa cria a conta gratuita pelo link e já cai nesta viagem.");
+      else avisar(r.empresa_existe ? "🤝 Convite enviado. A empresa já usa o Witanis — o convite também aparece na tela de Viagens dela." : "🤝 Convite enviado por e-mail. A empresa cria a conta gratuita pelo link e já cai nesta viagem.");
     } catch (e) { avisar(`⚠ ${erroDe(e)}`); } finally { setEnv(false); }
   };
   const remover = async () => {

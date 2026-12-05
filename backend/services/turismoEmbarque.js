@@ -70,7 +70,7 @@ async function marcar(sb, tenantId, quem, viagemId, b = {}, { onibus_ids = null 
   let p;
   if (b.qr != null) {
     const tk = String(b.qr).trim().replace(/^QF:/i, '');
-    if (!/^[A-Za-z0-9_-]{8,80}$/.test(tk)) return { status: 400, erro: 'QR não é de um crachá do QuotaFlow.' };
+    if (!/^[A-Za-z0-9_-]{8,80}$/.test(tk)) return { status: 400, erro: 'QR não é de um crachá do Witanis.' };
     p = ps.find((x) => x.qr_token === tk);
     if (p && onibus_ids && !onibus_ids.map(String).includes(String(p.onibus_id))) return { status: 404, erro: 'Crachá não é do seu ônibus.' };
     if (!p && onibus_ids) return { status: 404, erro: 'Crachá não encontrado nesta viagem.' };

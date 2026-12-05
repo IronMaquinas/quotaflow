@@ -127,7 +127,7 @@ function textoTarefa(m) {
   const titulo = `🚦 Multa ${m.auto_numero || ''} — ${m.veiculo || 'veículo'}${m.colaborador_nome ? ` (${m.colaborador_nome})` : ''}`.replace(/\s+/g, ' ').slice(0, 200);
   const detalhe = [`Situação: ${STATUS_NOME[m.status]}.`, p ? `Próximo passo: ${p.nome} até ${p.data.split('-').reverse().join('/')}.` : null,
     m.infracao_descricao ? `Infração: ${m.infracao_descricao}.` : null, m.valor != null ? `Valor: R$ ${Number(m.valor).toFixed(2).replace('.', ',')}.` : null,
-    'Acompanhe em Pessoas → 🚦 Multas (tarefa criada pelo QuotaFlow).'].filter(Boolean).join(' ');
+    'Acompanhe em Pessoas → 🚦 Multas (tarefa criada pelo Witanis).'].filter(Boolean).join(' ');
   return { titulo, detalhe, prazo: p?.data || null };
 }
 /** Cria/atualiza a tarefa do Plano. Falha aqui não derruba a multa (só avisa no log). */

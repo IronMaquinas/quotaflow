@@ -452,7 +452,7 @@ export default function ModalCarregarTemplate({
                   fontSize: 11,
                   color: C.text,
                 }}>
-                  🌎 <strong>Modelo do Banco QuotaFlow</strong>
+                  🌎 <strong>Modelo do Banco Witanis</strong>
                   <div style={{ color: C.muted, marginTop: 4, fontSize: 10 }}>
                     Os materiais virão sem vínculo com seu catálogo — você pode
                     associar cada um ao item correto depois de carregar a OS.

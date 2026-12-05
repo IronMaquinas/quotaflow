@@ -64,7 +64,7 @@ async function atualizarOnde(tabela, valores, filtros) {
 function moldura(titulo, corpo) {
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;">
-    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">QUOTAFLOW</div>
+    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">WITANIS</div>
     <h2 style="margin:6px 0 12px;font-size:20px;">${titulo}</h2>
     ${corpo}
   </div>`;
@@ -87,7 +87,7 @@ function emailTenantAprovado(tenant) {
   const dias = tenant.plano === 'teste' && tenant.teste_ate
     ? Math.max(0, Math.ceil((new Date(tenant.teste_ate).getTime() - Date.now()) / DIA)) : null;
   return {
-    assunto: `${tenant.nome}: cadastro aprovado no QuotaFlow`,
+    assunto: `${tenant.nome}: cadastro aprovado no Witanis`,
     html: moldura('Cadastro aprovado ✅', `
       ${p(`O cadastro da <b>${esc(tenant.nome)}</b> foi aprovado pela nossa equipe.`)}
       ${p('O <b>Canal Spot</b> está liberado: publique demandas urgentes de peças e receba propostas de fornecedores verificados de todo o Brasil.')}
@@ -98,7 +98,7 @@ function emailTenantAprovado(tenant) {
 
 function emailTenantRecusado(tenant, motivo) {
   return {
-    assunto: `${tenant.nome}: sobre o seu cadastro no QuotaFlow`,
+    assunto: `${tenant.nome}: sobre o seu cadastro no Witanis`,
     html: moldura('Seu cadastro não foi aprovado', `
       ${p(`Analisamos o cadastro da <b>${esc(tenant.nome)}</b> e, por enquanto, não foi possível aprovar o acesso ao Canal Spot.`)}
       ${motivo ? p(`<b>Motivo:</b> ${esc(motivo)}`) : ''}
@@ -108,12 +108,12 @@ function emailTenantRecusado(tenant, motivo) {
 
 function emailFornecedorAprovado(f) {
   return {
-    assunto: `Parabéns! ${f.nome_fantasia || f.nome} agora é fornecedor verificado no QuotaFlow`,
+    assunto: `Parabéns! ${f.nome_fantasia || f.nome} agora é fornecedor verificado no Witanis`,
     html: moldura('Sua empresa foi verificada 🏅', `
-      ${p(`Parabéns! A <b>${esc(f.nome_fantasia || f.nome)}</b> agora é <b>fornecedora verificada</b> da rede QuotaFlow. A partir de agora ela:`)}
+      ${p(`Parabéns! A <b>${esc(f.nome_fantasia || f.nome)}</b> agora é <b>fornecedora verificada</b> da rede Witanis. A partir de agora ela:`)}
       <ul style="font-size:14px;color:#334155;line-height:1.7;margin:0 0 14px;padding-left:20px;">
         <li>vê e responde as <b>demandas spot</b> de transportadoras de todo o Brasil;</li>
-        <li>aparece para <b>todos os clientes</b> do QuotaFlow nas cotações;</li>
+        <li>aparece para <b>todos os clientes</b> do Witanis nas cotações;</li>
         <li>exibe o selo 🏅 de fornecedor verificado.</li>
       </ul>
       ${p('Dica: deixe a sua <b>atuação</b> (segmentos, sistemas, marcas e estados) completa em Meus Dados — é o que faz as demandas certas chegarem até você.')}
@@ -123,7 +123,7 @@ function emailFornecedorAprovado(f) {
 
 function emailFornecedorRecusado(f, motivo) {
   return {
-    assunto: `Sobre o cadastro de ${f.nome_fantasia || f.nome} no QuotaFlow`,
+    assunto: `Sobre o cadastro de ${f.nome_fantasia || f.nome} no Witanis`,
     html: moldura('Seu cadastro não foi aprovado', `
       ${p(`Analisamos o cadastro da <b>${esc(f.nome_fantasia || f.nome)}</b> e, por enquanto, não foi possível aprovar a entrada na rede de fornecedores verificados.`)}
       ${motivo ? p(`<b>Motivo:</b> ${esc(motivo)}`) : ''}

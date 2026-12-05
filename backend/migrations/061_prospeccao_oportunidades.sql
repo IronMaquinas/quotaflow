@@ -37,5 +37,5 @@ END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS comercial_prospeccoes_uk ON public.comercial_prospeccoes (tenant_id, evento_id, ano, (coalesce(cliente_id::text, '*')));
 ALTER TABLE public.tarefas ADD COLUMN IF NOT EXISTS origem text;
 ALTER TABLE public.tarefas ADD COLUMN IF NOT EXISTS origem_ref text;
-DELETE FROM public.bid_atividades WHERE tipo = 'tarefa' AND usuario_nome = 'QuotaFlow · 📅 calendário comercial';
+DELETE FROM public.bid_atividades WHERE tipo = 'tarefa' AND usuario_nome = 'Witanis · 📅 calendário comercial';
 COMMIT;

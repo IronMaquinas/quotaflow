@@ -5,7 +5,7 @@
 // Endereço padrão "EPI" (tipo armazem) criado sozinho por tenant.
 // Kit da função (funcoes.epis) usa CATEGORIAS — a biblioteca vale para todos os tenants.
 //
-// 12d.1b: catálogo de tipos no banco (epi_tipos — tenant_id NULL = catálogo do QuotaFlow, mantido no Console;
+// 12d.1b: catálogo de tipos no banco (epi_tipos — tenant_id NULL = catálogo do Witanis, mantido no Console;
 // o tenant cria os dele). TIPOS_EPI abaixo vira só a reserva enquanto a migration 027 não roda.
 // Tamanho no item (epi_itens.tamanho); "grade" do tipo diz qual tamanho do colaborador usar.
 //
@@ -69,7 +69,7 @@ const GRADES = ['calcado', 'camisa', 'calca', 'luva'];
 const tipoValido = (t, codigos) => (codigos ? codigos.has(String(t)) : CODIGO.test(String(t || '')));
 const slug = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 36);
 
-/** Catálogo do QuotaFlow (tenant_id NULL), ativo, em ordem */
+/** Catálogo do Witanis (tenant_id NULL), ativo, em ordem */
 async function catalogoEpi(supabase) {
   const l = await q(supabase.from('epi_tipos').select('*').is('tenant_id', null));
   return l.filter((t) => t.ativo !== false).sort((a, b) => (a.ordem - b.ordem) || String(a.nome).localeCompare(String(b.nome)));
@@ -114,7 +114,7 @@ async function criarTipoTenant(supabase, tenantId, body) {
   return { tipo: { ...data[0], proprio: true } };
 }
 
-// Console: catálogo do QuotaFlow
+// Console: catálogo do Witanis
 async function criarTipoCatalogo(supabase, body) {
   const { erros, dados } = validarTipo(body || {});
   if (erros.length) return { status: 400, erro: erros[0] };

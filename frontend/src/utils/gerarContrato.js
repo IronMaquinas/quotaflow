@@ -60,7 +60,7 @@ export function gerarHtmlContrato(d) {
       <div><div style="height:40px"></div><div class="linha">Testemunha 1 — nome e CPF</div></div>
       <div><div style="height:40px"></div><div class="linha">Testemunha 2 — nome e CPF</div></div>
     </div>
-    ${d.hash ? `<div class="hash">Contrato emitido no QuotaFlow${d.emitido_por ? ` por ${esc(d.emitido_por)}` : ""}. Integridade do texto (SHA-256): ${esc(d.hash)}${a?.hash ? `<br/>Aceite do locatário (SHA-256): ${esc(a.hash)}` : ""}</div>` : ""}
+    ${d.hash ? `<div class="hash">Contrato emitido no Witanis${d.emitido_por ? ` por ${esc(d.emitido_por)}` : ""}. Integridade do texto (SHA-256): ${esc(d.hash)}${a?.hash ? `<br/>Aceite do locatário (SHA-256): ${esc(a.hash)}` : ""}</div>` : ""}
     <div class="nao-imprimir" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-size:13px">🖨 Imprimir / Salvar em PDF</button></div>
   </div></body></html>`;
 }

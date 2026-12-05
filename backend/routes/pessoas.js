@@ -860,7 +860,7 @@ router.delete('/treinamentos/:id', exigirEditar, responderTR(async (req) => { //
   return { ok: true };
 }));
 
-// 12e.2a: biblioteca do QuotaFlow (importar / atualizar) e horas creditadas
+// 12e.2a: biblioteca do Witanis (importar / atualizar) e horas creditadas
 router.get('/treinamentos/biblioteca', exigirVer, responderTR(async (req) => ({ modelos: await TR.bibliotecaParaTenant(supabase, req.tenantId) })));
 router.post('/treinamentos/importar', exigirEditar, responderTR((req) => TR.importar(supabase, req.tenantId, req.body?.biblioteca_id)));
 router.post('/treinamentos/:id/atualizar', exigirEditar, responderTR((req) => TR.atualizarDaBiblioteca(supabase, req.tenantId, req.params.id)));
@@ -882,7 +882,7 @@ router.post('/treinamentos/turmas/:id/liberar/:colab', exigirVer, responderTR(as
 // 12e.2c: certificado (quem concluiu) e comprovante da avaliação (com gabarito — só admin, gestor, qualidade)
 router.get('/treinamentos/turmas/:id/certificado/:colab', exigirVer, responderTR((req) => PO.certificado(supabase, req.tenantId, req.params.id, req.params.colab, { cpfCompleto: podeEditar(req) })));
 router.get('/treinamentos/turmas/:id/avaliacao/:colab', exigirEditar, responderTR((req) => PO.avaliacao(supabase, req.tenantId, req.params.id, req.params.colab)));
-// 12e.2b: PDF de apoio enviado ao QuotaFlow
+// 12e.2b: PDF de apoio enviado ao Witanis
 router.post('/treinamentos/material', exigirEditar, responderTR((req) => TR.subirMaterial(supabase, `tenant-${req.tenantId}`, { base64: req.body?.base64, nome: req.body?.nome })));
 router.get('/treinamentos/material', exigirVer, responderTR((req) => TR.linkMaterialGestor(supabase, req.query.path, [`tenant-${req.tenantId}/`, 'biblioteca/'])));
 router.post('/treinamentos/turmas/:id/participantes', exigirVer, responderTR(async (req) => TR.adicionarParticipantes(supabase, req.tenantId, await turmaOu404(req), req.body?.colaboradores)));
@@ -1054,7 +1054,7 @@ router.post('/colaboradores/:id/acesso', exigirEditar, async (req, res) => {
         const perfis = await perfisDoUsuario(u);
         if (perfis.some((p) => p !== 'colaborador')) return res.status(409).json({ erro: `${c.nome} já tem um usuário do sistema (${u.email}) — ele já vê "Meus treinamentos" no menu dele.` });
         // Q10: reativar com outro e-mail também precisa ser único no sistema (o login é só e-mail + senha)
-        if (email !== String(u.email || '').toLowerCase() && (await q(supabase.from('usuarios').select('id').eq('email', email))).some((x) => String(x.id) !== String(u.id))) return res.status(409).json({ erro: 'Esse e-mail já é usado por outro usuário do QuotaFlow' });
+        if (email !== String(u.email || '').toLowerCase() && (await q(supabase.from('usuarios').select('id').eq('email', email))).some((x) => String(x.id) !== String(u.id))) return res.status(409).json({ erro: 'Esse e-mail já é usado por outro usuário do Witanis' });
         const { error } = await supabase.from('usuarios').update({ email, senha_hash: bcrypt.hashSync(senha, 10), ativo: 1 }).eq('id', u.id).eq('tenant_id', req.tenantId);
         if (error) throw new Error(error.message);
         return res.json({ ok: true, email, reativado: true, senha_cpf: senhaCPF });
@@ -1062,7 +1062,7 @@ router.post('/colaboradores/:id/acesso', exigirEditar, async (req, res) => {
     }
     // o login procura o e-mail em todas as empresas → tem de ser único no sistema
     const mesmo = await q(supabase.from('usuarios').select('id').eq('email', email));
-    if (mesmo.length) return res.status(409).json({ erro: 'Esse e-mail já é usado por outro usuário do QuotaFlow' });
+    if (mesmo.length) return res.status(409).json({ erro: 'Esse e-mail já é usado por outro usuário do Witanis' });
     const { data, error } = await supabase.from('usuarios').insert([{ tenant_id: req.tenantId, nome: c.nome, email, senha_hash: bcrypt.hashSync(senha, 10), perfil: 'colaborador', ativo: 1 }]).select();
     if (error) throw new Error(error.message);
     const u = data[0];

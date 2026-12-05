@@ -39,12 +39,12 @@ async function salvar(supabase, tenantId, quem, body = {}) {
   if (upd.cnpj !== undefined) {
     const novo = so(upd.cnpj) || null;
     if (so(t.cnpj)) {
-      if (novo !== so(t.cnpj)) return { status: 403, erro: 'O CNPJ não pode ser alterado por aqui. Para trocar, fale com o suporte do QuotaFlow — a alteração é analisada e fica registrada.' };
+      if (novo !== so(t.cnpj)) return { status: 403, erro: 'O CNPJ não pode ser alterado por aqui. Para trocar, fale com o suporte do Witanis — a alteração é analisada e fica registrada.' };
       delete upd.cnpj;
     } else if (novo) {
       if (novo.length !== 14 || !R.cnpjValido(novo)) return { status: 400, erro: 'CNPJ inválido' };
       const outros = await q(supabase.from('tenants').select('id').eq('cnpj', novo));
-      if (outros.some((o) => String(o.id) !== String(tenantId))) return { status: 409, erro: 'Este CNPJ já tem conta no QuotaFlow. Fale com o suporte.' };
+      if (outros.some((o) => String(o.id) !== String(tenantId))) return { status: 409, erro: 'Este CNPJ já tem conta no Witanis. Fale com o suporte.' };
       upd.cnpj = novo;
     } else delete upd.cnpj;
   }

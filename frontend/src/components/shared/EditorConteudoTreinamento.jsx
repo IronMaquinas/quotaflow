@@ -2,10 +2,10 @@
 // Editor do CONTEÚDO (seções com texto, vídeo por link e material de apoio) e da PROVA (múltipla escolha,
 // nota mínima, tentativas) de um treinamento. Usado em dois lugares, com o visual de cada um:
 //   • Pessoas → 🎓 Treinamentos → 📚 Catálogo (treinamento da empresa)
-//   • Console da Plataforma → 🎓 Biblioteca de treinamentos (modelo do QuotaFlow)
+//   • Console da Plataforma → 🎓 Biblioteca de treinamentos (modelo do Witanis)
 // ui = { text, sub, border, accent, danger, success, input (estilo), label (estilo) }
-// Vídeo: link do YouTube ou Vimeo (pode ser "não listado") — o QuotaFlow não hospeda o arquivo.
-// 12e.2b: "📎 Enviar PDF" (fica no bucket privado do QuotaFlow — só quem faz o treinamento abre) e
+// Vídeo: link do YouTube ou Vimeo (pode ser "não listado") — o Witanis não hospeda o arquivo.
+// 12e.2b: "📎 Enviar PDF" (fica no bucket privado do Witanis — só quem faz o treinamento abre) e
 //   "👁 Ver como o colaborador vê" (formatação leve: # título, - lista, **negrito**).
 // onEnviarPdf(base64, nome) → { material_path, material_nome } · onVerPdf(path) → url   (sem eles, o botão não aparece)
 import { useState } from "react";

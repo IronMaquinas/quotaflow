@@ -81,7 +81,7 @@ export function gerarHtmlRelatorioTarefas(lista, { titulo = "Relatório de taref
   ${lista.length ? `<table><thead><tr><th>Nº</th><th>Tarefa</th><th>Tipo</th><th>Responsável</th><th>Aberta</th><th>Prazo</th><th>Concluída</th><th>Situação</th><th class="c">No prazo</th></tr></thead><tbody>${lista.map(linhaTabela).join("")}</tbody></table>` : `<p class="d">Nenhuma tarefa no filtro.</p>`}
   ${auditoria && lista.length ? `<h2>Fichas das tarefas — histórico, evidências e vínculos</h2>${lista.map(fichaAuditoria).join("")}` : ""}
   ${auditoria ? `<div class="ass"><div>Responsável pela gestão</div><div>Auditor</div></div>` : ""}
-  <div class="nota">Gerado pelo QuotaFlow a partir dos registros do ✅ Plano de ação (número TSK imutável; histórico gravado a cada mudança). "No prazo" = concluída até a data do prazo (abertas: prazo ainda não venceu).</div>
+  <div class="nota">Gerado pelo Witanis a partir dos registros do ✅ Plano de ação (número TSK imutável; histórico gravado a cada mudança). "No prazo" = concluída até a data do prazo (abertas: prazo ainda não venceu).</div>
   </div></body></html>`;
 }
 

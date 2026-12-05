@@ -189,7 +189,7 @@ async function geocodificar(texto) {
   const k = t.toLowerCase(); const c = cacheGeo.get(k); if (c && Date.now() - c.em < 864e5) return { resultados: c.r };
   const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=pt-BR&q=${encodeURIComponent(t)}`;
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
-  try { const r = await fetch(url, { headers: { 'User-Agent': 'QuotaFlow/1.0 (localizacao de projetos)' }, signal: ctl.signal }); if (!r.ok) return { status: 502, erro: 'O serviço de mapas não respondeu agora. Cole as coordenadas ou toque no mapa.' };
+  try { const r = await fetch(url, { headers: { 'User-Agent': 'Witanis/1.0 (localizacao de projetos)' }, signal: ctl.signal }); if (!r.ok) return { status: 502, erro: 'O serviço de mapas não respondeu agora. Cole as coordenadas ou toque no mapa.' };
     const j = await r.json(); const res = (Array.isArray(j) ? j : []).map((x) => ({ nome: x.display_name, lat: Number(x.lat), lng: Number(x.lon) })).filter((x) => Number.isFinite(x.lat));
     cacheGeo.set(k, { em: Date.now(), r: res }); if (cacheGeo.size > 500) cacheGeo.delete(cacheGeo.keys().next().value); return { resultados: res }; }
   catch { return { status: 502, erro: 'O serviço de mapas não respondeu agora. Cole as coordenadas ou toque no mapa.' }; } finally { clearTimeout(to); }

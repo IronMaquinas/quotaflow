@@ -1,4 +1,4 @@
-// services/valorGerado.js — etapa 5a: 💰 VALOR GERADO pelo QuotaFlow (só ganhos MEDIDOS — conservador e com origem)
+// services/valorGerado.js — etapa 5a: 💰 VALOR GERADO pelo Witanis (só ganhos MEDIDOS — conservador e com origem)
 //   Regra de ouro (Marcony, 16/11): sem "forçar a barra". O número de destaque só soma o que sai direto dos dados:
 //   • 🛒 Compras: por item comprado (OC), (mediana das OUTRAS propostas do mesmo item − preço pago) × quantidade — só com 2+ propostas.
 //   • ⚡ Spot: (mediana das outras propostas − proposta do vencedor) — só com 2+ propostas com valor.

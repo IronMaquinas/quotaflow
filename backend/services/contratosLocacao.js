@@ -224,7 +224,7 @@ async function criarAcesso(supabase, tenantId, id, body = {}) {
   if (!EMAIL.test(email)) return { status: 400, erro: 'Informe um e-mail válido' };
   let u = (await q(supabase.from('usuarios').select('*').eq('email', email)))[0]; let novo = false;
   if (u) {
-    if (String(u.tenant_id) !== String(tenantId)) return { status: 409, erro: 'Esse e-mail já é usado por outro usuário do QuotaFlow' };
+    if (String(u.tenant_id) !== String(tenantId)) return { status: 409, erro: 'Esse e-mail já é usado por outro usuário do Witanis' };
     if (!soLocatario(await perfisDe(supabase, u))) return { status: 409, erro: `${email} é um usuário da empresa — o acesso de locatário precisa de um e-mail só dele` };
     const upd = { ativo: 1 };
     if (body.senha) { if (String(body.senha).length < 6) return { status: 400, erro: 'Senha com no mínimo 6 caracteres' }; upd.senha_hash = bcrypt.hashSync(String(body.senha), 10); }

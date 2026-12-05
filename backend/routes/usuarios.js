@@ -178,7 +178,7 @@ router.post("/", tenantMiddleware, requerAdmin, async (req, res) => {
     // Q5: o login é só e-mail + senha — o e-mail não pode existir em outra empresa também
     if (await emailOcupado(email)) {
       return res.status(409).json({
-        erro: "Este e-mail já tem acesso ao QuotaFlow (nesta ou em outra empresa). Use outro e-mail."
+        erro: "Este e-mail já tem acesso ao Witanis (nesta ou em outra empresa). Use outro e-mail."
       });
     }
 
@@ -339,7 +339,7 @@ router.put("/:id", tenantMiddleware, async (req, res) => {
     // Verificar email único
     if (email !== undefined && !email) return res.status(400).json({ erro: "Informe o e-mail" });
     if (email && email !== normEmail(usuario.email) && await emailOcupado(email, id)) {
-      return res.status(409).json({ erro: "Este e-mail já tem acesso ao QuotaFlow (nesta ou em outra empresa)" });
+      return res.status(409).json({ erro: "Este e-mail já tem acesso ao Witanis (nesta ou em outra empresa)" });
     }
     if (senha && String(senha).length < 6) return res.status(400).json({ erro: "Senha deve ter mínimo 6 caracteres" }); // Q5
 
@@ -441,7 +441,7 @@ router.patch("/:id", tenantMiddleware, async (req, res) => {
 
     if (email !== undefined && !email) return res.status(400).json({ erro: "Informe o e-mail" });
     if (email && email !== normEmail(usuario.email) && await emailOcupado(email, id)) {
-      return res.status(409).json({ erro: "Este e-mail já tem acesso ao QuotaFlow (nesta ou em outra empresa)" });
+      return res.status(409).json({ erro: "Este e-mail já tem acesso ao Witanis (nesta ou em outra empresa)" });
     }
     if (senha && String(senha).length < 6) return res.status(400).json({ erro: "Senha deve ter mínimo 6 caracteres" }); // Q5
 

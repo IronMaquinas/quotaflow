@@ -36,7 +36,7 @@ export function gerarHtmlAT(d) {
     ${d.observacoes ? `<h2>Observações</h2><p style="white-space:pre-wrap;margin:0">${esc(d.observacoes)}</p>` : ""}
     ${(d.anexos || []).length ? `<h2>Documentos fiscais</h2><p style="margin:0">${d.anexos.map((a) => `${ANEXO[a.tipo] || a.tipo}: ${esc(a.nome)}`).join(" · ")}</p>` : ""}
     <div class="ass"><div>Motorista</div><div>Responsável pela coleta</div><div>Recebedor (nome, data e hora)</div></div>
-    <div style="font-size:9px;color:#777;margin-top:8mm">${esc(d.empresa?.razao_social || d.empresa?.nome)}${d.empresa?.cnpj ? ` · CNPJ ${esc(d.empresa.cnpj)}` : ""}${d.empresa?.telefone ? ` · ${esc(d.empresa.telefone)}` : ""} · emitida no QuotaFlow em ${dataHora(new Date().toISOString())}</div>
+    <div style="font-size:9px;color:#777;margin-top:8mm">${esc(d.empresa?.razao_social || d.empresa?.nome)}${d.empresa?.cnpj ? ` · CNPJ ${esc(d.empresa.cnpj)}` : ""}${d.empresa?.telefone ? ` · ${esc(d.empresa.telefone)}` : ""} · emitida no Witanis em ${dataHora(new Date().toISOString())}</div>
     <div class="nao-imprimir" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-size:13px">🖨 Imprimir / Salvar em PDF</button></div>
   </div></body></html>`;
 }

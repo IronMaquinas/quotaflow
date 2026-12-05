@@ -1,6 +1,6 @@
 // utils/marcaFoto.js — etapa 18c: 📸 MARCA DE RASTREABILIDADE gravada nos pixels da foto
 //   18c.1: tarja ABAIXO da foto (a imagem fica inteira) (não é metadado — vai junto em qualquer cópia, PDF ou print):
-//     linha 1: QuotaFlow · o quê (inspeção/NC/…) · referência (AT, placa/TAG)
+//     linha 1: Witanis · o quê (inspeção/NC/…) · referência (AT, placa/TAG)
 //     linha 2: data e hora da captura · GPS (lat, lng ±m) · quem tirou
 //     linha 3 (se for o caso): ⚠ foto antiga / da galeria — tirada em dd/mm hh:mm (o arquivo é mais antigo que a captura)
 //   anti-anacronismo: compara a data do arquivo (lastModified) com a hora do envio; mais de 10 min de diferença = aviso na faixa.
@@ -14,8 +14,8 @@ export const idCurto = (uid) => { const t = String(uid || "").replace(/[^a-z0-9]
 
 export function linhasMarca({ oque, ref, quem, gps, arquivoEm, agora = Date.now(), id = null } = {}) {
   const ic = id ? `ID ${idCurto(id)}` : null; ref = [ref, ic].filter(Boolean).join(" · ") || null;
-  const curta = ["QuotaFlow", oque, ref].filter(Boolean).join(" · ");
-  const l1 = curta.length <= 70 || !ref ? curta : ["QuotaFlow", oque].filter(Boolean).join(" · "); // 18c.1: referência longa ganha linha própria
+  const curta = ["Witanis", oque, ref].filter(Boolean).join(" · ");
+  const l1 = curta.length <= 70 || !ref ? curta : ["Witanis", oque].filter(Boolean).join(" · "); // 18c.1: referência longa ganha linha própria
   const g = gps && Number.isFinite(Number(gps.lat)) ? `GPS ${Number(gps.lat).toFixed(5)}, ${Number(gps.lng).toFixed(5)}${gps.precisao ? ` ±${Math.round(gps.precisao)} m` : ""}` : "sem GPS";
   const l2 = [dataHoraBR(agora), g, quem].filter(Boolean).join(" · ");
   const linhas = l1 === curta ? [l1, l2] : [l1, String(ref), l2];

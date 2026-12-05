@@ -27,11 +27,11 @@ const esc = (t) => String(t == null ? '' : t)
 function emailDeConfirmacao({ link, nome, tipo, expiraEm }) {
   const ate = new Date(expiraEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   const oQue = tipo === 'usuario'
-    ? 'a conta da sua transportadora no QuotaFlow'
-    : 'o cadastro da sua empresa no portal de fornecedores QuotaFlow';
+    ? 'a conta da sua transportadora no Witanis'
+    : 'o cadastro da sua empresa no portal de fornecedores Witanis';
   const html = `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;">
-    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">QUOTAFLOW</div>
+    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">WITANIS</div>
     <h2 style="margin:6px 0 10px;font-size:20px;">Confirme seu e-mail</h2>
     <p style="font-size:14px;color:#334155;line-height:1.6;">
       Olá${nome ? `, ${esc(nome)}` : ''}! Você criou ${oQue}. Confirme que este e-mail é seu:
@@ -48,7 +48,7 @@ function emailDeConfirmacao({ link, nome, tipo, expiraEm }) {
       O link vale até ${esc(ate)}. Se não foi você que criou esta conta, ignore este e-mail.
     </p>
   </div>`;
-  return { assunto: 'Confirme seu e-mail no QuotaFlow', html };
+  return { assunto: 'Confirme seu e-mail no Witanis', html };
 }
 
 async function enviarConfirmacao({ tipo, loginId, email, nome }) {

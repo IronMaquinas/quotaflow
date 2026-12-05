@@ -2,8 +2,8 @@
 //
 // Inspeções de equipamento (pré-uso e rotina) — decidido com o Marcony (21/10/2026):
 //   • modelo com VISTAS (frente, traseira, laterais, painel, motor, eixos…) — cada vista tem um ESQUEMA genérico do
-//     QuotaFlow (ou uma foto/desenho do cliente) e PONTOS posicionados (x, y em % da imagem); cada ponto: OK / não OK /
-//     N/A (ou número, ou texto), foto (nunca | se não OK | sempre), crítico. Biblioteca do QuotaFlow (Console) → a empresa
+//     Witanis (ou uma foto/desenho do cliente) e PONTOS posicionados (x, y em % da imagem); cada ponto: OK / não OK /
+//     N/A (ou número, ou texto), foto (nunca | se não OK | sempre), crítico. Biblioteca do Witanis (Console) → a empresa
 //     importa e edita (mesmo padrão de funções e treinamentos).
 //   • execução no celular: registro (km/horímetro validados contra a última, local, cliente, GPS opcional) → pontos
 //     (todo ponto nasce "não verificado"; só finaliza com tudo verificado) → assinatura. cliente_uid gerado no aparelho:

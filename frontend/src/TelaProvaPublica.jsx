@@ -1,7 +1,7 @@
 // src/TelaProvaPublica.jsx — etapa 12e.2b
 // Link externo da prova (#prova?t=<token>) — "em último caso", para quem não tem usuário no sistema.
 // A pessoa confirma quem é com CPF + data de nascimento (têm de bater com um participante da turma);
-// a sessão vale 3 h e fica só nesta aba (sessionStorage). Sem login do QuotaFlow.
+// a sessão vale 3 h e fica só nesta aba (sessionStorage). Sem login do Witanis.
 import { useState, useEffect } from "react";
 import AulaEProva, { CORES as C, card, botao } from "./components/pessoas/AreaTreinamentoColaborador";
 
@@ -54,7 +54,7 @@ export default function TelaProvaPublica() {
     <div style={{ background: C.bg, minHeight: "100vh", color: C.text, fontFamily: "-apple-system, 'Segoe UI', Roboto, sans-serif" }}>
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 16px 60px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
-          <div style={{ fontWeight: 800, fontSize: 18, flex: 1 }}>QuotaFlow <span style={{ color: C.muted, fontWeight: 400, fontSize: 13 }}>· {info?.empresa || "treinamento"}</span></div>
+          <div style={{ fontWeight: 800, fontSize: 18, flex: 1 }}>Witanis <span style={{ color: C.muted, fontWeight: 400, fontSize: 13 }}>· {info?.empresa || "treinamento"}</span></div>
           {sessao && <button onClick={sair} style={{ background: "none", border: `1px solid ${C.border}`, color: C.textSub, borderRadius: 6, padding: "5px 10px", cursor: "pointer", fontFamily: "inherit", fontSize: 12 }}>Sair ({String(sessao.nome || "").split(" ")[0]})</button>}
         </div>
         {!info && erro ? <div style={{ ...card, padding: 20, color: C.danger }}>{erro}</div>

@@ -1,11 +1,11 @@
-// backend/services/modelosGestao/iso9001.js — etapa 18zt: 📚 BIBLIOTECA DE MODELOS ISO 9001:2015 do QuotaFlow
-//   Rascunhos redigidos pelo QuotaFlow para REVISÃO do Marcony (auditor líder) antes de virarem produto.
-//   Cada procedimento descreve o fluxo que o PRÓPRIO QuotaFlow executa (a tela citada é onde o registro nasce) — o documento
+// backend/services/modelosGestao/iso9001.js — etapa 18zt: 📚 BIBLIOTECA DE MODELOS ISO 9001:2015 do Witanis
+//   Rascunhos redigidos pelo Witanis para REVISÃO do Marcony (auditor líder) antes de virarem produto.
+//   Cada procedimento descreve o fluxo que o PRÓPRIO Witanis executa (a tela citada é onde o registro nasce) — o documento
 //   e a prática batem, que é o que o auditor procura. Marcadores: {{EMPRESA}} {{CNPJ}} {{CIDADE_UF}} (preenchidos na
 //   importação) e [colchetes] = a empresa completa/ajusta. O modelo entra como RASCUNHO: a empresa revisa e aprova (Rev. 00).
 //   Aviso padrão: o modelo é ponto de partida — não garante certificação.
 
-const AVISO = 'Modelo do QuotaFlow (ISO 9001:2015) — ponto de partida: revise com o responsável pela qualidade antes de aprovar. O uso do modelo não garante certificação.';
+const AVISO = 'Modelo do Witanis (ISO 9001:2015) — ponto de partida: revise com o responsável pela qualidade antes de aprovar. O uso do modelo não garante certificação.';
 
 const M = [];
 const add = (id, codigo, titulo, tipo, norma, area, conteudo) => M.push({ id, codigo, titulo, tipo, norma, area, conteudo: conteudo.trim() });
@@ -43,7 +43,7 @@ Requisitos não aplicáveis e justificativa: [ex.: 8.3 — Projeto e desenvolvim
 Questões internas e externas e partes interessadas (clientes, colaboradores, motoristas agregados, fornecedores, órgãos reguladores — ANTT, DETRAN, DER/DNIT, Receita, ambientais) são analisadas criticamente pela direção [anualmente], registradas em [documento/ata de análise crítica].
 
 4. PROCESSOS DO SGQ E SUA INTERAÇÃO (4.4)
-Processos principais e onde são executados e registrados no QuotaFlow:
+Processos principais e onde são executados e registrados no Witanis:
 - Comercial — propostas, BID e contratos: 📈 Comercial e 📑 Contratos.
 - Programação e execução do transporte — AT (autorização de transporte), link do motorista, etapas da viagem: 🚛 Programação.
 - Locação e medição — contratos de locação, medição mensal e aceite do cliente: 📑 Contratos.
@@ -102,17 +102,17 @@ ISO 9001:2015 — 7.5. Manual da Qualidade (MQ-01).
 - Todos: usar sempre a revisão vigente e confirmar a leitura quando solicitado.
 
 5. DESCRIÇÃO
-5.1 Identificação — todo documento tem código (MQ manual, POL política, PQ procedimento, IT instrução, FO formulário), título, revisão (Rev. 00, 01…), situação, elaborador, aprovador e data, registrados no QuotaFlow (📁 Documentos → 📘 Gestão).
+5.1 Identificação — todo documento tem código (MQ manual, POL política, PQ procedimento, IT instrução, FO formulário), título, revisão (Rev. 00, 01…), situação, elaborador, aprovador e data, registrados no Witanis (📁 Documentos → 📘 Gestão).
 5.2 Elaboração e aprovação — o documento novo é criado como rascunho, revisado e aprovado por [Qualidade/Direção]; ao aprovar passa a "Vigente".
 5.3 Alteração — a alteração é feita por "Nova revisão": a revisão vigente continua valendo até a nova ser aprovada; é obrigatório descrever o que mudou. Aprovada a nova revisão, a anterior passa automaticamente a "Obsoleta" e fica no histórico, identificada como cópia não controlada.
 5.4 Distribuição e acesso — a versão vigente fica disponível no sistema para os perfis autorizados. Cópias impressas são não controladas, salvo quando [identificadas e controladas pela Qualidade].
 5.5 Conscientização — a cada revisão os envolvidos confirmam a leitura ("Li e entendi"); a Qualidade acompanha quem leu.
 5.6 Análise crítica — cada documento tem data de próxima análise crítica [no máximo 2 anos]; vencida a data, o sistema sinaliza.
 5.7 Documentos de origem externa — normas, legislação, manuais de fabricantes: [lista e forma de controle].
-5.8 Registros — os registros gerados pelo QuotaFlow (inspeções, OS, NC, treinamentos, entregas de EPI, AT, movimentação do pátio, medições) ficam protegidos contra alteração indevida, com trilha de quem fez e quando, e são mantidos por [prazo — ex.: 5 anos], com cópia de segurança [do provedor do sistema].
+5.8 Registros — os registros gerados pelo Witanis (inspeções, OS, NC, treinamentos, entregas de EPI, AT, movimentação do pátio, medições) ficam protegidos contra alteração indevida, com trilha de quem fez e quando, e são mantidos por [prazo — ex.: 5 anos], com cópia de segurança [do provedor do sistema].
 
 6. REGISTROS
-Lista de documentos e histórico de revisões (📘 Gestão) · Confirmações de leitura · Registros dos módulos do QuotaFlow.
+Lista de documentos e histórico de revisões (📘 Gestão) · Confirmações de leitura · Registros dos módulos do Witanis.
 `);
 
 // ───────────────────────────────────────────── PQ-02
@@ -132,7 +132,7 @@ ISO 9001:2015 — 10.2 e 8.7. PQ-03 (Saída não conforme). PQ-06 (Fornecedores)
 - Qualidade: analisar a causa, aprovar a ação corretiva, verificar a eficácia e encerrar.
 
 5. DESCRIÇÃO
-5.1 Registro — a NC é aberta no QuotaFlow (⚠️ Não Conformidades), a partir da OS, do recebimento, da inspeção ou manualmente, com descrição, item, quantidade, lote/série, evidências (fotos/PDF) e origem.
+5.1 Registro — a NC é aberta no Witanis (⚠️ Não Conformidades), a partir da OS, do recebimento, da inspeção ou manualmente, com descrição, item, quantidade, lote/série, evidências (fotos/PDF) e origem.
 5.2 Contenção / correção imediata — a NC ativa bloqueia a conclusão da ordem de serviço ligada a ela; o item é tratado conforme PQ-03 (identificação e segregação). [Descrever a contenção física, se houver.]
 5.3 Tratativa com o fornecedor — quando a causa é do fornecedor, ele é notificado pelo sistema e responde no portal (resolver ou contestar). O comprador valida, devolve para nova rodada, aceita a contestação (cancela a NC) ou a rejeita. Se a triagem concluir que não é do fornecedor, a NC é marcada como interna.
 5.4 Análise de causa — a Qualidade registra a causa raiz (5 porquês ou outra técnica) e avalia se NC semelhante existe ou pode ocorrer em outro lugar.
@@ -141,7 +141,7 @@ ISO 9001:2015 — 10.2 e 8.7. PQ-03 (Saída não conforme). PQ-06 (Fornecedores)
 5.7 Encerramento — a NC é resolvida no sistema com a trilha de auditoria completa; o PDF da NC (versão interna ou do fornecedor) é o registro.
 
 6. REGISTROS
-NC no QuotaFlow (com evidências, tratativa, causa raiz e trilha) · PDF da NC · e-mails de notificação.
+NC no Witanis (com evidências, tratativa, causa raiz e trilha) · PDF da NC · e-mails de notificação.
 
 7. INDICADORES
 [NC abertas no mês · tempo médio de encerramento · NC reincidentes · NC por fornecedor.]
@@ -165,7 +165,7 @@ ISO 9001:2015 — 8.7. PQ-02 (NC e ação corretiva). PQ-07 (Inspeção e manute
 
 5. DESCRIÇÃO
 5.1 Material recebido não conforme — registrado como NC no recebimento (📥 Recebimento → NC); o item fica identificado como não conforme e [segregado na área de quarentena — descrever local e identificação física] até a disposição.
-5.2 Equipamento/veículo reprovado — a inspeção com item crítico reprovado ("impede o uso") deixa o equipamento reprovado e trava a etapa da viagem no QuotaFlow; ele só volta a operar após correção (resolução registrada ou OS concluída) ou nova inspeção aprovada.
+5.2 Equipamento/veículo reprovado — a inspeção com item crítico reprovado ("impede o uso") deixa o equipamento reprovado e trava a etapa da viagem no Witanis; ele só volta a operar após correção (resolução registrada ou OS concluída) ou nova inspeção aprovada.
 5.3 Documento vencido — CNH do motorista ou CRLV vencidos na data da viagem travam a AT; a liberação excepcional só por gestor/admin, com justificativa registrada.
 5.4 Disposição — [retrabalho/reparo, devolução ao fornecedor, sucateamento, uso sob concessão com autorização do cliente quando aplicável]. A disposição e quem autorizou ficam registrados na NC ou na OS.
 5.5 Serviço não conforme detectado após a entrega — registrado como NC (origem reclamação/cliente) e tratado conforme PQ-02, com comunicação ao cliente.
@@ -191,7 +191,7 @@ ISO 9001:2015 — 8.5.3. Contrato de armazenagem (CA) e de locação (CL). PQ-02
 - Gestor: comunicar o cliente em caso de perda, dano ou uso inadequado.
 
 5. DESCRIÇÃO
-5.1 Entrada — todo bem é registrado no QuotaFlow (📦 Propriedade do cliente) com cliente, CNPJ, nota fiscal, identificação (série/chassi/placa), área ocupada e fotos na chegada; o comprovante de entrada é emitido.
+5.1 Entrada — todo bem é registrado no Witanis (📦 Propriedade do cliente) com cliente, CNPJ, nota fiscal, identificação (série/chassi/placa), área ocupada e fotos na chegada; o comprovante de entrada é emitido.
 5.2 Guarda — o bem fica na área cadastrada; ocupação e excesso de área contratada são acompanhados pelo sistema; [regras de segurança, acesso e conservação do pátio].
 5.3 Movimentação e saída — toda saída registra quem retirou, documento, placa, nota de saída e, quando a {{EMPRESA}} faz o transporte, a AT vinculada; o comprovante de saída é emitido. A ficha de movimentação é o histórico do bem.
 5.4 Carga em transporte — a AT registra a carga, nº de série e as etapas (coleta, trânsito, entrega) com inspeções de carregamento/trânsito/descarregamento quando aplicáveis.
@@ -276,7 +276,7 @@ ISO 9001:2015 — 7.1.3, 7.1.5, 8.5.1. Manuais dos fabricantes. PQ-03.
 - Gestor: acompanhar o cumprimento da rotina.
 
 5. DESCRIÇÃO
-5.1 Rotina de inspeção — cada equipamento tem rotinas (pré-uso, diária, semanal, mensal) com checklist, responsável (empresa ou locatário) e janela; o QuotaFlow acompanha o cumprimento e avisa atrasos (🔍 Inspeções).
+5.1 Rotina de inspeção — cada equipamento tem rotinas (pré-uso, diária, semanal, mensal) com checklist, responsável (empresa ou locatário) e janela; o Witanis acompanha o cumprimento e avisa atrasos (🔍 Inspeções).
 5.2 Inspeção — feita no celular, com fotos, km/horímetro quando exigidos; item crítico reprovado impede o uso (PQ-03) e pode abrir OS.
 5.3 Manutenção — preventiva por calendário/km/horas e corretiva por OS (🛠️ Ordem de Serviço), com peças e serviços comprados conforme PQ-06.
 5.4 Documentos do equipamento — CRLV, licenças e certificados controlados em 📁 Documentos, com alerta de vencimento; documento vencido trava a AT.

@@ -484,7 +484,7 @@ export function gerarHtmlRelatorioNC({
     <footer class="rodape">
       <div>Gerado por ${esc(usuario?.nome || '—')} · ${fmtDataHora(new Date().toISOString())}</div>
       <div class="aviso-anexos">
-        Documentos anexados (PDFs) disponíveis apenas no QuotaFlow, com autenticação.
+        Documentos anexados (PDFs) disponíveis apenas no Witanis, com autenticação.
       </div>
     </footer>
   `;

@@ -25,7 +25,7 @@ export default function PainelValorGerado({ C, s }) {
         <div style={{ fontSize: 24, fontWeight: 700, flex: 1 }}>💰 Valor gerado</div>
         <select value={ano} onChange={(e) => setAno(e.target.value)} style={{ ...s.input, width: "auto", padding: "6px 10px" }}>{[0, 1, 2].map((i) => String(Number(anoAtual) - i)).map((a) => <option key={a} value={a}>{a}</option>)}</select>
       </div>
-      <div style={{ fontSize: 13, color: C.textSub, marginBottom: 18 }}>O quanto o QuotaFlow já devolveu para a empresa — <b>só ganhos medidos nos seus próprios dados</b>, cada real com a origem para conferir.</div>
+      <div style={{ fontSize: 13, color: C.textSub, marginBottom: 18 }}>O quanto o Witanis já devolveu para a empresa — <b>só ganhos medidos nos seus próprios dados</b>, cada real com a origem para conferir.</div>
       {erro && <div style={{ ...card, color: C.danger }}>{erro}</div>}
       {!d && !erro && <div style={{ ...card, color: C.muted, textAlign: "center", padding: 40 }}>Calculando…</div>}
       {d && <>
@@ -109,7 +109,7 @@ export function SeloValorGerado({ C, s, onAbrir }) {
   return (
     <div onClick={onAbrir} style={{ ...s.card, padding: "12px 16px", marginBottom: 16, cursor: "pointer", display: "flex", alignItems: "center", gap: 12, textAlign: "left", borderColor: "#166534", background: `linear-gradient(135deg, ${C.surface}, #0f2a1f)` }}>
       <span style={{ fontSize: 26 }}>💰</span>
-      <span style={{ flex: 1 }}><b style={{ fontSize: 18, color: "#4ade80" }}>{brl(d.total)}</b> <span style={{ fontSize: 13, color: C.textSub }}>gerados pelo QuotaFlow em {d.ano}</span>
+      <span style={{ flex: 1 }}><b style={{ fontSize: 18, color: "#4ade80" }}>{brl(d.total)}</b> <span style={{ fontSize: 13, color: C.textSub }}>gerados pelo Witanis em {d.ano}</span>
         {d.roi && d.roi.vezes >= 1 && <div style={{ fontSize: 12, color: C.muted }}>a assinatura já se pagou {d.roi.vezes.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}×</div>}</span>
       <span style={{ color: C.accent, fontSize: 12.5 }}>ver ›</span>
     </div>

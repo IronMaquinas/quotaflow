@@ -1,6 +1,6 @@
 // frontend/src/utils/gerarDocumentoGestao.js — etapa 18zu: 📘 documento de gestão em A4 com a IDENTIDADE da empresa
 //   Cabeçalho de controle (logo | título | código · revisão · situação), bloco elaborado/aprovado, "alterações desta revisão",
-//   texto e RODAPÉ em toda página impressa: "Documento controlado eletronicamente no QuotaFlow — cópia impressa não controlada".
+//   texto e RODAPÉ em toda página impressa: "Documento controlado eletronicamente no Witanis — cópia impressa não controlada".
 //   Revisão obsoleta sai com tarja OBSOLETO. O mesmo HTML serve para a tela (👁 Ver) e para 🖨 Imprimir / salvar em PDF.
 import { logoHtml, dadosEmpresa } from "./logoEmpresa";
 import { paginasDoArquivo } from "./paginasArquivo"; // 18zz.13
@@ -15,7 +15,7 @@ function assinaturasHtml(d) {
   const l = d.assinaturas?.lista; if (!l?.length) return "";
   const inval = d.assinatura && d.assinatura.valida === false;
   return `<div class="ass" style="border:1px solid ${inval ? "#b91c1c" : "#cbd5e1"};padding:6px 10px;margin-bottom:14px;font-size:11.5px">${l.map((a) => `<div>✍ <b>${ETAPA_TXT[a.etapa] || a.etapa}:</b> ${esc(a.nome || "—")}${a.funcao ? ` (${esc(a.funcao)})` : ""} — ${dh(a.em)}</div>`).join("")}
-    <div style="color:${inval ? "#b91c1c" : "#555"};margin-top:2px">${inval ? "⚠ O texto foi alterado depois da aprovação — assinatura INVÁLIDA." : `Assinado eletronicamente no QuotaFlow · código de verificação <b>${esc(d.codigo_verificacao || "")}</b>`}</div></div>`;
+    <div style="color:${inval ? "#b91c1c" : "#555"};margin-top:2px">${inval ? "⚠ O texto foi alterado depois da aprovação — assinatura INVÁLIDA." : `Assinado eletronicamente no Witanis · código de verificação <b>${esc(d.codigo_verificacao || "")}</b>`}</div></div>`;
 }
 const SIT = { rascunho: "RASCUNHO — não aprovado", vigente: "Vigente", obsoleto: "OBSOLETO", em_aprovacao: "EM APROVAÇÃO" };
 const cnpjFmt = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : v || ""; };
@@ -40,7 +40,7 @@ ${esc(d.motivo_revisao || d.motivo)}</div>` : ""}
     ${assinaturasHtml(d)}
     ${folha ? `<div class="mot" style="font-size:12.5px"><b>📎 FOLHA DE CONTROLE.</b> O conteúdo deste documento é o arquivo da empresa${folha.nome ? ` «${esc(folha.nome)}»` : ""}${folha.paginas ? ` — ${folha.paginas} página(s) a seguir, reproduzidas como estão` : ""}. Esta folha registra o controle (código, revisão, situação, alterações e aprovações).</div>` : ""}
     <div class="txt">${folha ? "" : d.conteudo ? esc(d.conteudo) : '<span style="color:#666">Sem texto no sistema — veja o arquivo anexo.</span>'}</div>
-    <div class="rod"><span>${esc(d.codigo)} · ${rev(d.revisao)}${obsoleto ? " · OBSOLETO" : ""}</span><span>Documento controlado eletronicamente no QuotaFlow — cópia impressa não controlada</span><span>Impresso em ${new Date().toLocaleDateString("pt-BR")}</span></div></div>`;
+    <div class="rod"><span>${esc(d.codigo)} · ${rev(d.revisao)}${obsoleto ? " · OBSOLETO" : ""}</span><span>Documento controlado eletronicamente no Witanis — cópia impressa não controlada</span><span>Impresso em ${new Date().toLocaleDateString("pt-BR")}</span></div></div>`;
 }
 
 /** abre a janela de impressão (A4, com o rodapé de controle repetido em cada página) */
@@ -50,7 +50,7 @@ export function imprimirDocGestao(d, opc = {}) {
     .rodfix{display:none}@media print{body{background:#fff}.pagina{margin:0;max-width:none;padding:0 0 14mm}@page{size:A4 portrait;margin:14mm 14mm 18mm}
     .rodfix{display:block;position:fixed;bottom:0;left:0;right:0;font:9.5px Arial,sans-serif;color:#666;border-top:1px solid #ccc;padding-top:3px;text-align:center}.dg .rod{display:none}}
   </style></head><body><div class="pagina">${corpoDocGestao(d, opc)}</div>
-  <div class="rodfix">${esc(d.codigo)} · ${rev(d.revisao)} — Documento controlado eletronicamente no QuotaFlow — cópia impressa não controlada — impresso em ${new Date().toLocaleDateString("pt-BR")}</div>
+  <div class="rodfix">${esc(d.codigo)} · ${rev(d.revisao)} — Documento controlado eletronicamente no Witanis — cópia impressa não controlada — impresso em ${new Date().toLocaleDateString("pt-BR")}</div>
   <script>window.onload=function(){setTimeout(function(){window.print()},500)}</script></body></html>`;
   const w = window.open("", "_blank"); if (!w) throw new Error("O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.");
   w.document.open(); w.document.write(html); w.document.close();
@@ -80,7 +80,7 @@ export async function imprimirDocGestaoArquivo(d, arq, opc = {}) {
     .rodfix{display:block;position:fixed;bottom:0;left:0;right:0;font:9.5px Arial,sans-serif;color:#666;border-top:1px solid #ccc;padding-top:3px;text-align:center}.dg .rod{display:none}}
   </style></head><body><div class="pagina">${corpoDocGestao(d, { ...opc, folha: { nome: arq.nome, paginas: r.total } })}</div>${pags}
   ${r.total > r.paginas.length ? `<p style="text-align:center;font:12px Arial">Arquivo com ${r.total} páginas — impressas as ${r.paginas.length} primeiras.</p>` : ""}
-  <div class="rodfix">${esc(d.codigo)} · ${rev(d.revisao)} — Documento controlado eletronicamente no QuotaFlow — cópia impressa não controlada — impresso em ${new Date().toLocaleDateString("pt-BR")}</div>
+  <div class="rodfix">${esc(d.codigo)} · ${rev(d.revisao)} — Documento controlado eletronicamente no Witanis — cópia impressa não controlada — impresso em ${new Date().toLocaleDateString("pt-BR")}</div>
   <script>window.onload=function(){setTimeout(function(){window.print()},600)}</script></body></html>`;
   w.document.open(); w.document.write(html); w.document.close();
 }

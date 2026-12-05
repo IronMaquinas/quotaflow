@@ -70,7 +70,7 @@ export default function TelaFotoCartao({ C, s, embutida = false }) {
         <button type="button" onClick={async () => { const r = await sincronizar(); setMsg(r ? (r.enviadas ? `${r.enviadas} foto(s) enviada(s).` : "⚠ Ainda sem conexão com o servidor.") : ""); }} style={{ ...s.btn(false), cursor: "pointer", padding: "5px 12px" }}>Enviar agora</button>
         <button type="button" onClick={() => copiasNoAparelho(fila.lista || [], setMsg)} style={{ ...s.btn(false), cursor: "pointer", padding: "5px 12px" }}>⬇ Salvar cópias na galeria</button>
         {fila.erros > 0 && <span style={{ color: C.danger, fontSize: 12 }}>{fila.lista?.find((x) => x.status === "erro")?.erro}</span>}</div>}
-      {persist === false && /iPhone|iPad/.test(navigator.userAgent) && <div style={{ ...card, fontSize: 12.5, color: C.textSub }}>💡 No iPhone, para o aparelho nunca apagar fotos ainda não enviadas, adicione o QuotaFlow à <b>Tela de Início</b> (Safari → Compartilhar → Adicionar à Tela de Início) e abra por lá.</div>}
+      {persist === false && /iPhone|iPad/.test(navigator.userAgent) && <div style={{ ...card, fontSize: 12.5, color: C.textSub }}>💡 No iPhone, para o aparelho nunca apagar fotos ainda não enviadas, adicione o Witanis à <b>Tela de Início</b> (Safari → Compartilhar → Adicionar à Tela de Início) e abra por lá.</div>}
 
       {aba === "tirar" && <div style={{ ...card, display: "grid", gap: 12 }}>
         {!M && !erro && <div style={{ color: C.muted }}>Carregando…</div>}

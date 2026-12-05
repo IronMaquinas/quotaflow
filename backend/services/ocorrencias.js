@@ -164,7 +164,7 @@ function htmlAviso(o, emp, ct) {
   const linha = (k, v) => (v ? `<tr><td style="color:#666;padding:2px 10px 2px 0;white-space:nowrap;vertical-align:top">${escH(k)}</td><td style="padding:2px 0">${escH(v)}</td></tr>` : '');
   const mapa = o.gps ? `https://www.google.com/maps?q=${o.gps.lat},${o.gps.lng}` : null;
   const dhBR = (d) => (d ? new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '');
-  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#111;font-size:14px;line-height:1.5"><div style="font-weight:700;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px">${escH(emp.nome_fantasia || emp.razao_social || emp.nome || 'QuotaFlow')}</div>
+  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#111;font-size:14px;line-height:1.5"><div style="font-weight:700;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px">${escH(emp.nome_fantasia || emp.razao_social || emp.nome || 'Witanis')}</div>
 <p style="margin:0 0 6px"><b>${escH(o.numero || '')}</b> — ${escH(TIPOS[o.tipo])} · ${escH(dhBR(o.ocorrido_em))}</p>
 ${o.parado ? '<p style="color:#b91c1c;font-weight:700;margin:0 0 8px">⛔ Informado como PARADO — o comercial decide o que fazer.</p>' : ''}
 <p style="white-space:pre-wrap;background:#f4f4f5;padding:10px;border-radius:6px;margin:8px 0">${escH(o.descricao || '')}</p>
@@ -175,7 +175,7 @@ ${o.origem === 'at' ? linha('AT', c.at?.numero) + linha('Cliente', cli.nome) + l
     + linha('Equipamento', [c.equipamento?.tag, c.equipamento?.nome, c.equipamento?.modelo].filter(Boolean).join(' — ')) + linha('Nº de série', c.equipamento?.serie)
     + linha('Última inspeção', c.ultima_inspecao ? `${c.ultima_inspecao.numero || ''} · ${dhBR(c.ultima_inspecao.em)} · ${c.ultima_inspecao.resultado || ''}` : 'sem inspeção registrada')}
 ${o.local && o.local !== cli.obra ? linha('Local', o.local) : ''}</table>${mapa ? `<div style="margin-top:6px">${btn(mapa, '📍 Ver no mapa', '#475569')}</div>` : ''}
-<p style="margin:20px 0"><a href="${frontendURL()}" style="background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:700">Abrir a ocorrência</a></p><p style="font-size:11px;color:#666">Fotos e boletim de ocorrência ficam na ocorrência e no dossiê. Aviso automático do QuotaFlow.</p></div>`;
+<p style="margin:20px 0"><a href="${frontendURL()}" style="background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:700">Abrir a ocorrência</a></p><p style="font-size:11px;color:#666">Fotos e boletim de ocorrência ficam na ocorrência e no dossiê. Aviso automático do Witanis.</p></div>`;
 }
 async function avisar(supabase, tenantId, o) {
   const emp = (await q(supabase.from('tenants').select('*').eq('id', tenantId)).catch(() => []))[0] || {};
@@ -238,7 +238,7 @@ async function criar(supabase, tenantId, quem, body = {}, { locatarioId = null }
   try {
     const T = require('./tarefas'); const cfg = (await config(supabase, tenantId))[siglaDe(origem)];
     const prazo = new Date(Date.now() + (linha.parado ? 1 : 3) * 86400000).toISOString().slice(0, 10);
-    const t = await T.criar(supabase, tenantId, { id: quem.usuarioId || null, nome: quem.usuarioNome || 'QuotaFlow' }, { _sem_aviso: true, tipo: cfg.tipo_tarefa || 'MT', ...(cfg.pessoas[0] ? { responsavel_ref: cfg.pessoas[0] } : {}), titulo: `${o.numero || 'Ocorrência'} — ${TIPOS[tipo]} · ${resumoTxt(o).slice(0, 120)}`,
+    const t = await T.criar(supabase, tenantId, { id: quem.usuarioId || null, nome: quem.usuarioNome || 'Witanis' }, { _sem_aviso: true, tipo: cfg.tipo_tarefa || 'MT', ...(cfg.pessoas[0] ? { responsavel_ref: cfg.pessoas[0] } : {}), titulo: `${o.numero || 'Ocorrência'} — ${TIPOS[tipo]} · ${resumoTxt(o).slice(0, 120)}`,
       detalhe: `${descricao}${linha.parado ? '\n\n⛔ Informado como PARADO.' : ''}`, prioridade: linha.parado || ['acidente', 'furto'].includes(tipo) ? 'alta' : 'media', prazo,
       vinculos: [{ tipo: 'ocorrencia', id: String(o.id), numero: o.numero || null },
         ...(o.execucao_id ? [{ tipo: 'at', id: String(o.execucao_id), numero: o.contexto?.at?.numero || null }] : []),
@@ -317,7 +317,7 @@ async function sincronizarTarefa(supabase, tenantId, tarefaId, status, quem, num
     const t = (await q(supabase.from('tarefas').select('*').eq('tenant_id', tenantId).eq('id', tarefaId)))[0];
     if (!t || !alvo || t.status === alvo || t.status === 'cancelada') return;
     if (alvo === 'pendente' && t.status === 'em_andamento') return; // voltou para "registrada": não desfaz o trabalho já iniciado
-    await T.atualizar(supabase, tenantId, { id: quem.usuarioId || null, nome: `${quem.usuarioNome || 'QuotaFlow'} (pela ${numero})` }, tarefaId, { status: alvo });
+    await T.atualizar(supabase, tenantId, { id: quem.usuarioId || null, nome: `${quem.usuarioNome || 'Witanis'} (pela ${numero})` }, tarefaId, { status: alvo });
   } catch (e) { console.error('⚠️ [ocorrencias] tarefa não sincronizada:', e?.message || e); }
 }
 /** empresa: status e responsabilidade */

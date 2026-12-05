@@ -1,11 +1,11 @@
 // components/comercial/TelaComercial.jsx — etapa 15a
-// 📈 Comercial — mini-CRM dentro do QuotaFlow (inspirado em RD Station CRM / Pipedrive / HubSpot), ver: admin, gestor, comercial.
+// 📈 Comercial — mini-CRM dentro do Witanis (inspirado em RD Station CRM / Pipedrive / HubSpot), ver: admin, gestor, comercial.
 //   📊 Funil     — indicadores (em aberto, ganhos, conversão, ticket médio, tempo até o aceite) + 15b: envio → visualização →
 //                  resposta, taxa de abertura, abertos sem resposta. KANBAN por fase — 15b: a fase muda pelo CLIENTE; o cartão só
 //                  é arrastado para Perdido (pede o motivo). Cartão com ✓ / ✓✓ e alertas. ⏰ tarefas e motivos de perda do período.
 //   📝 BIDs      — lista com busca e filtro por fase. ＋ Novo BID: cliente (CNPJ primeiro — mesmo cadastro dos contratos) + modelo.
 //   👥 Clientes  — mesmo cadastro de 📑 Contratos (por /comercial/clientes); clicar abre a ficha 360° (BIDs, contratos, atividades).
-//   🧩 Modelos   — modelos de BID (biblioteca do QuotaFlow → cópia da empresa).
+//   🧩 Modelos   — modelos de BID (biblioteca do Witanis → cópia da empresa).
 //   🧾 Pedidos   — 15c: PV-AAAA-NNNN, nasce sozinho no aceite (aviso "🎉 Novos pedidos" no Funil); status por item; ➕ aditivo pelo link.
 import { useState, useEffect, useMemo } from "react";
 import apiService from "../../services/apiService";

@@ -2,7 +2,7 @@
 // ⚙️ Configurações → 🏢 Empresa → Dados cadastrais.
 //   • CEP primeiro: com 8 dígitos busca rua, bairro e cidade (BrasilAPI) e pula para o Número. Tudo continua editável.
 //   • 🔍 Buscar na Receita: completa os campos VAZIOS com os dados do CNPJ da empresa (não apaga o que já foi digitado).
-//   • CNPJ travado depois de informado — só a administração do QuotaFlow troca (Console, com motivo, fica no histórico).
+//   • CNPJ travado depois de informado — só a administração do Witanis troca (Console, com motivo, fica no histórico).
 //   • 🕓 Histórico de alterações: campo, antes → depois, quem e quando.
 // Vão no contrato ({{empresa.endereco_completo}}, {{empresa.telefone}}, {{empresa.email}}). Editar: admin ou gestor.
 // 15a: Inscrição estadual (números ou ISENTO) e Opção fiscal — vão na "Identificação" do BID (📈 Comercial).
@@ -13,7 +13,7 @@ import CampoTelefone, { telefoneExibir } from "../shared/CampoTelefone";
 const mCNPJ = (v) => String(v || "").replace(/\D/g, "").slice(0, 14).replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
 const mCEP = (v) => String(v || "").replace(/\D/g, "").slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2");
 const dataHora = (d) => (d ? new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "");
-const ORIGEM = { empresa: "", plataforma: " · pela administração do QuotaFlow", banco: " · direto no banco" };
+const ORIGEM = { empresa: "", plataforma: " · pela administração do Witanis", banco: " · direto no banco" };
 const valorHist = (campo, v) => (v == null || v === "" ? "(vazio)" : campo === "cnpj" ? mCNPJ(v) : campo === "cep" ? mCEP(v) : campo === "telefone" ? telefoneExibir(v) : v);
 
 export default function DadosEmpresa({ C, s, onErro, onSalvo }) {
@@ -98,11 +98,11 @@ export default function DadosEmpresa({ C, s, onErro, onSalvo }) {
         )}
         {linha(
           campo("CNPJ", f.cnpj_travado
-            ? <div style={{ ...s.input, display: "flex", alignItems: "center", gap: 8, opacity: 0.85, cursor: "not-allowed" }} title="Para trocar o CNPJ, fale com o suporte do QuotaFlow">🔒 {f.cnpj}</div>
+            ? <div style={{ ...s.input, display: "flex", alignItems: "center", gap: 8, opacity: 0.85, cursor: "not-allowed" }} title="Para trocar o CNPJ, fale com o suporte do Witanis">🔒 {f.cnpj}</div>
             : inp("cnpj", { mask: mCNPJ, ph: "00.000.000/0000-00" }), "1 1 220px", "cnpj"),
           campo(<>CEP {buscandoCep && <span style={{ color: C.accent }}>· buscando…</span>}</>, inp("cep", { mask: mCEP, ph: "00000-000", onValor: buscarCep }), "0 1 150px", "cep"),
         )}
-        {f.cnpj_travado && <div style={{ fontSize: 11, color: C.muted, margin: "-4px 0 10px" }}>🔒 O CNPJ não é alterado por aqui. Para trocar, fale com o suporte do QuotaFlow — a troca é analisada e fica registrada no histórico.</div>}
+        {f.cnpj_travado && <div style={{ fontSize: 11, color: C.muted, margin: "-4px 0 10px" }}>🔒 O CNPJ não é alterado por aqui. Para trocar, fale com o suporte do Witanis — a troca é analisada e fica registrada no histórico.</div>}
         {linha(
           campo("ENDEREÇO", inp("endereco", { ph: "Rua, avenida…" }), "3 1 300px", "end"),
           campo("NÚMERO", inp("numero", { ref: refNumero }), "0 1 100px", "num"),

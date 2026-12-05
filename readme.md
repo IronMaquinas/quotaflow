@@ -1,4 +1,6 @@
-# 📦 QuotaFlow — Estrutura Completa do Projeto
+# 📦 Witanis — Estrutura Completa do Projeto
+
+> **Nome do produto:** Witanis (até a Q42 se chamava QuotaFlow; o repositório, os pacotes e os endereços de servidor continuam `quotaflow`). Domínios: witanis.com e witanis.com.br. E-mail: marcony@witanis.com.
 
 **Versão:** 4.37 (… + Painel e Convites do Fornecedor + Criar Conta + Console da Plataforma + Calendário de Manutenção + Planos Recorrentes + Pessoas e Documentos + Aviso de Vencimento por E-mail + Funções e Biblioteca + Detalhes da Função + EPI + Catálogo de EPI + Entrega de EPI e Selo de Conformidade + Histórico de Funções e Avisos de EPI + Treinamentos + Conteúdo, Prova, Biblioteca de Treinamentos e Horas + Prova Online, Perfil Colaborador e Aniversariantes + Certificado e Comprovante da Avaliação + Competências + Dossiê do Colaborador + Multas + Disciplinar + Autuações da Empresa + Comercial / BID + BID com o cliente + Pedido de Venda)
 **Última atualização:** 27/10/2026
@@ -1071,6 +1073,14 @@ npm run dev
     - **Tempo real por espera longa:** a tela pergunta "tem algo depois da última mensagem?" e o servidor segura a resposta até chegar mensagem nova (aviso em memória, na hora) ou ~25 s — então pergunta de novo. A mensagem do outro lado aparece **sozinha, em menos de 1 s**, sem recarregar, sem consultar o banco a cada poucos segundos e sem chave do banco no navegador. (Com mais de um servidor rodando, a mensagem de outro servidor chega na próxima volta, ≤ 25 s.) Sem conexão, tenta de novo em 5 s.
     - **✓ lida** para quem mandou; contador de não lidas zera ao abrir. Enter envia, Shift+Enter quebra a linha. Demanda **encerrada**: conversa só para consulta (409 ao escrever). Acesso conferido nos dois lados (a empresa só vê as conversas das demandas dela; o fornecedor, só as dele).
     - Rotas: `GET/POST /api/spot/demandas/:id/interesses/:iid/mensagens` (comprador) e `GET/POST /api/spot/fornecedor/interesses/:iid/mensagens` (fornecedor) — o GET aceita `?desde=<id>&esperar=1`. Arquivos: `services/chatSpot.js`, `components/spot/ChatSpot.jsx`.
+  - **Q43 (04/12):** 🏷 **Troca de nome: QuotaFlow → Witanis.**
+    - O nome visível mudou em todas as telas, na landing, nos e-mails, nos PDFs e relatórios, no título da aba, no manifesto do app (nome no celular) e no `marca` padrão dos termos.
+    - O e-mail do encarregado no texto-modelo dos termos agora é `marcony@witanis.com`, e o remetente padrão antigo (`contato@quotaflow.com`) virou `marcony@witanis.com`.
+    - O subtítulo do login passou a ser "Gestão com IA e experiência".
+    - **Ícones provisórios:** W branco geométrico num quadrado azul-marinho (favicon, 192, 512, maskable e apple-touch), até o símbolo definitivo.
+    - **Não mudaram, de propósito:** nomes de variáveis, chaves do navegador e bancos offline (`quotaflow-inspecoes`, `quotaflow-fotos-cartao`; renomear perderia a fila offline), nomes dos pacotes, a variável `QUOTAFLOW_PORTAL_URL` e os endereços do Render, Netlify e GitHub.
+    - **Remetente dos e-mails:** vem da variável `EMAIL_FROM` no Render, que deve ficar `Witanis <marcony@witanis.com>`, depois de verificar o domínio witanis.com no Resend.
+    - O histórico abaixo mantém o nome antigo.
   - **Q42 (01/12):** 🌐 **Página inicial (landing)** na raiz do site (e em `#inicio`); quem já está logado vai direto ao sistema, e o login continua em `#login`. A página tem:
     - abertura "A IA sozinha sabe muito. Mas não conhece gestão de verdade.", com o painel do que o sistema avisa sozinho;
     - a estrada da evolução (manual → sistema convencional → sistema com IA → IA com experiência);

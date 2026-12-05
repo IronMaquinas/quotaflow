@@ -4495,7 +4495,7 @@ router.post("/chamados/templates-globais", tenantMiddleware, async (req, res) =>
       intervalo_km: intervalo_km || null,
       intervalo_dias: intervalo_dias || null,
       origem: "oficial",
-      publicado_por_nome: operadorNome || "Curadoria QuotaFlow",
+      publicado_por_nome: operadorNome || "Curadoria Witanis",
     }, null);
 
     const itensCriados = [];

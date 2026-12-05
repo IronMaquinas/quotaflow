@@ -76,7 +76,7 @@ export function gerarHtmlFichaEpi({ empresa = {}, colaborador = {}, entregas = [
       <tbody>${linhas.join("") || `<tr><td colspan="11" style="text-align:center;color:#666;padding:14px">Nenhuma entrega registrada.</td></tr>`}</tbody>
     </table>
     <div class="rod">
-      <div>Assinaturas coletadas na tela do QuotaFlow, no momento da entrega. Cada entrega guarda um código de integridade (SHA-256):</div>
+      <div>Assinaturas coletadas na tela do Witanis, no momento da entrega. Cada entrega guarda um código de integridade (SHA-256):</div>
     </div>
     <div class="hash">${entregas.map((e) => `${esc(e.numero)}: ${esc(e.assinatura_hash || "")}`).join(" · ")}</div>
     <div class="nao-imprimir" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-size:13px">🖨 Imprimir / Salvar em PDF</button></div>

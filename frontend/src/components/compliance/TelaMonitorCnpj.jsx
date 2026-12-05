@@ -76,7 +76,7 @@ export default function TelaMonitorCnpj({ C, s, onAbrir }) {
       </>}
 
       {aba === "plataforma" && <>
-        <div style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>Fornecedores da plataforma QuotaFlow aparecem aqui só quando estão com CNPJ irregular <b>e</b> têm cotação aberta ou OC em andamento com você.</div>
+        <div style={{ fontSize: 12, color: C.muted, marginBottom: 10 }}>Fornecedores da plataforma Witanis aparecem aqui só quando estão com CNPJ irregular <b>e</b> têm cotação aberta ou OC em andamento com você.</div>
         {d.globais.length === 0 && <div style={{ ...s.card, padding: 18, color: C.muted, fontSize: 13 }}>✓ Nenhum fornecedor da plataforma com CNPJ irregular nos seus processos.</div>}
         {d.globais.map((g) => (
           <div key={g.id} style={{ ...s.card, padding: "12px 14px", marginBottom: 8, borderColor: `${C.danger}66` }}>

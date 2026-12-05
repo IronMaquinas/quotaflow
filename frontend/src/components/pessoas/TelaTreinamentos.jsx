@@ -6,7 +6,7 @@
 //      🖨 lista de presença (PDF); "Registrar treinamento já realizado" (manual: participantes + evidência anexa).
 //   📚 Catálogo — treinamentos da empresa (norma, carga horária, validade, conteúdo programático).
 //   ⏱ Horas (12e.2a) — horas creditadas por colaborador no período, por tipo (regulatório · integração · desenvolvimento).
-// 12e.2a: conteúdo em seções (texto, vídeo, material) + prova no catálogo; "📚 Importar da biblioteca" do QuotaFlow
+// 12e.2a: conteúdo em seções (texto, vídeo, material) + prova no catálogo; "📚 Importar da biblioteca" do Witanis
 //   e "✨ Versão nova".
 // 12e.2b: turma ONLINE — o colaborador faz a prova logado ("🎓 Meus treinamentos") ou pelo 🔗 link (CPF + nascimento);
 //   na turma: situação da prova por participante, "↻ Liberar tentativas" e o link para copiar. PDF de apoio enviado.
@@ -51,7 +51,7 @@ export default function TelaTreinamentos({ C, s, modal, campo, colabs = [], onAv
   const [addPart, setAddPart] = useState(null);  // ids selecionados para adicionar
   const [confirmar, setConfirmar] = useState(null);
   const [salvando, setSalvando] = useState(false);
-  const [bib, setBib] = useState(null);           // 12e.2a: modelos da biblioteca do QuotaFlow
+  const [bib, setBib] = useState(null);           // 12e.2a: modelos da biblioteca do Witanis
   const [horas, setHoras] = useState(null);       // 12e.2a: relatório de horas
   const [periodo, setPeriodo] = useState(() => { const a = hoje().slice(0, 4); return { de: `${a}-01-01`, ate: `${a}-12-31` }; });
 
@@ -281,11 +281,11 @@ export default function TelaTreinamentos({ C, s, modal, campo, colabs = [], onAv
                   <div style={{ fontWeight: 600, fontSize: 13 }}>{t.nome}{t.norma ? <span style={{ color: C.muted, fontWeight: 400 }}> · {t.norma}</span> : ""}</div>
                   <div style={{ fontSize: 12, color: C.textSub }}>{TIPO[t.tipo] || t.tipo}{t.carga_horaria ? ` · ${Number(t.carga_horaria).toLocaleString("pt-BR")} h` : ""} · {t.validade_meses ? `reciclagem a cada ${t.validade_meses} meses` : "não vence"}</div>
                 </div>
-                {t.origem_id != null && <span style={s.tag(C.accent)} title="Veio da biblioteca do QuotaFlow">📚 QuotaFlow</span>}
+                {t.origem_id != null && <span style={s.tag(C.accent)} title="Veio da biblioteca do Witanis">📚 Witanis</span>}
                 {(t.secoes || []).length > 0 && <span style={s.tag("#64748b")}>📖 {t.secoes.length} seç.{t.secoes.some((x) => x.video_url) ? " · 🎬" : ""}</span>}
                 {(t.procedimentos || []).length > 0 && <span style={s.tag("#8b5cf6")} title="Procedimentos citados como material de apoio">📘 {t.procedimentos.length} proc.</span>}
                 {t.prova?.perguntas?.length > 0 && <span style={s.tag("#22c55e")}>📝 prova ({t.prova.perguntas.length})</span>}
-                {editar && t.versao_nova && <button onClick={() => setConfirmar({ titulo: "Atualizar da biblioteca", texto: `Trazer a versão nova de “${t.nome}”? O conteúdo, a prova e a carga horária ficam iguais aos do QuotaFlow (o que você mudou aqui é substituído). Turmas já feitas não mudam.`, botao: "Atualizar", acao: async () => { await apiService.post(`/pessoas/treinamentos/${t.id}/atualizar`); return "Treinamento atualizado com a versão nova."; } })} style={{ ...s.btn(true, "#f59e0b"), cursor: "pointer", padding: "5px 10px", fontSize: 12 }}>✨ Versão nova</button>}
+                {editar && t.versao_nova && <button onClick={() => setConfirmar({ titulo: "Atualizar da biblioteca", texto: `Trazer a versão nova de “${t.nome}”? O conteúdo, a prova e a carga horária ficam iguais aos do Witanis (o que você mudou aqui é substituído). Turmas já feitas não mudam.`, botao: "Atualizar", acao: async () => { await apiService.post(`/pessoas/treinamentos/${t.id}/atualizar`); return "Treinamento atualizado com a versão nova."; } })} style={{ ...s.btn(true, "#f59e0b"), cursor: "pointer", padding: "5px 10px", fontSize: 12 }}>✨ Versão nova</button>}
                 {editar && <button onClick={() => setFormTr({ id: t.id, nome: t.nome, norma: t.norma || "", carga_horaria: t.carga_horaria ?? "", validade_meses: t.validade_meses ?? "", tipo: t.tipo || "regulatorio", conteudo: t.conteudo || "", secoes: t.secoes || [], prova: t.prova || null, ...(t.procedimentos ? { procedimentos: t.procedimentos } : {}) })} style={{ ...s.btn(false), cursor: "pointer", padding: "5px 10px", fontSize: 12, color: C.text }}>Editar</button>}
                 {editar && <button onClick={() => setConfirmar({ titulo: "Tirar do catálogo", texto: `“${t.nome}” deixa de aparecer para novas turmas. O histórico das turmas já feitas fica.`, acao: async () => { await apiService.delete(`/pessoas/treinamentos/${t.id}`); return "Treinamento retirado do catálogo."; } })} style={{ ...s.btn(false), cursor: "pointer", padding: "5px 10px", fontSize: 12, color: C.danger }}>Tirar</button>}
               </div>
@@ -331,10 +331,10 @@ export default function TelaTreinamentos({ C, s, modal, campo, colabs = [], onAv
         </div>
       </>, () => setFormTr(null), 720)}
 
-      {/* ─── modal biblioteca do QuotaFlow (12e.2a) ─── */}
+      {/* ─── modal biblioteca do Witanis (12e.2a) ─── */}
       {bib && modal(<>
-        <div style={{ fontSize: 17, fontWeight: 700 }}>📚 Biblioteca de treinamentos do QuotaFlow</div>
-        <div style={{ fontSize: 12, color: C.textSub, margin: "4px 0 12px" }}>Importar traz uma cópia para o seu catálogo (conteúdo, vídeos e prova). Você pode ajustar depois; quando o QuotaFlow publicar versão nova, aparece “✨ Versão nova”.</div>
+        <div style={{ fontSize: 17, fontWeight: 700 }}>📚 Biblioteca de treinamentos do Witanis</div>
+        <div style={{ fontSize: 12, color: C.textSub, margin: "4px 0 12px" }}>Importar traz uma cópia para o seu catálogo (conteúdo, vídeos e prova). Você pode ajustar depois; quando o Witanis publicar versão nova, aparece “✨ Versão nova”.</div>
         {bib.length === 0 ? <div style={{ padding: 16, color: C.muted, textAlign: "center" }}>A biblioteca ainda está vazia.</div> : (
           <div style={{ display: "grid", gap: 8, maxHeight: "60vh", overflowY: "auto" }}>
             {bib.map((m) => (

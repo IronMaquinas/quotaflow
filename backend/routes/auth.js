@@ -200,7 +200,7 @@ router.post("/reenviar-confirmacao-fornecedor", fornecedorMiddleware, async (req
 // Login com email + senha
 // ─────────────────────────────────────────────────────────────────────────────
 
-const MSG_RECUSADO = "O cadastro da sua empresa não foi aprovado pela plataforma QuotaFlow. Veja o e-mail com o motivo — responda a ele se quiser pedir uma nova análise."; // Q15
+const MSG_RECUSADO = "O cadastro da sua empresa não foi aprovado pela plataforma Witanis. Veja o e-mail com o motivo — responda a ele se quiser pedir uma nova análise."; // Q15
 
 router.post("/login", async (req, res) => {
   try {
@@ -527,7 +527,7 @@ router.post('/forgot-password', async (req, res) => {
       const baseUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
       const link = `${baseUrl}/#/reset-senha?token=${r.token}`;
       const corpo = `
-        <h2>Redefinir senha — QuotaFlow</h2>
+        <h2>Redefinir senha — Witanis</h2>
         <p>Olá <strong>${r.alvo.nome || 'usuário'}</strong>,</p>
         <p>Recebemos um pedido para redefinir sua senha.</p>
         <p>O link abaixo é válido por <strong>${TTL_MINUTOS} minutos</strong>:</p>
@@ -535,7 +535,7 @@ router.post('/forgot-password', async (req, res) => {
         <p style="font-size:12px;color:#666">Se você não pediu, ignore este email.</p>
       `;
       try {
-        await enviarEmailCotacao(email, 'Redefinir senha — QuotaFlow', corpo);
+        await enviarEmailCotacao(email, 'Redefinir senha — Witanis', corpo);
       } catch (e) {
         console.warn('⚠ Falha ao enviar email de reset:', e.message);
       }
@@ -615,7 +615,7 @@ const MSG_CONVITE = {
   // fornecedor novo (etapa 10b)
   cnpj_invalido: 'CNPJ inválido. Confira os 14 dígitos.',
   empresa_incompleta: 'Informe o nome fantasia da empresa.',
-  cnpj_global: 'Sua empresa já faz parte da rede de fornecedores QuotaFlow e já pode receber as cotações deste cliente. Entre com seu login (ou use "Esqueci minha senha").',
+  cnpj_global: 'Sua empresa já faz parte da rede de fornecedores Witanis e já pode receber as cotações deste cliente. Entre com seu login (ou use "Esqueci minha senha").',
   cnpj_ja_no_portal: 'Sua empresa já tem acesso ao portal para este cliente. Entre com seu login (ou use "Esqueci minha senha").',
   cnpj_nao_encontrado: 'CNPJ não encontrado na Receita Federal. Confira o número digitado.',
   cnpj_inativo: 'Este CNPJ não está ativo na Receita Federal.',

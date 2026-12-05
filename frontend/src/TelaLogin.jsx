@@ -182,11 +182,11 @@ export default function TelaLogin({ onLogin, onNavegarPara }) {
                 letterSpacing: "0.02em",
               }}
             >
-              QuotaFlow
+              Witanis
             </span>
           </div>
           <div style={{ fontSize: 13, color: C.muted }}>
-            Gestão inteligente de suprimentos
+            Gestão com IA e experiência
           </div>
         </div>
 

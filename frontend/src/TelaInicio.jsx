@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { API_URL } from "./utils/constants";
 
-const MARCA = "QuotaFlow"; // troca de nome: só aqui
+const MARCA = "Witanis"; // troca de nome: só aqui
 
 const EVOLUCAO = [
   { t: "Manual", d: "Papel, planilha e WhatsApp. Lento, cheio de retrabalho, e ninguém acha nada." },

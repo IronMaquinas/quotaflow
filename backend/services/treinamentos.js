@@ -9,12 +9,12 @@
 //   • Situação por colaborador e treinamento exigido: ok · vence (≤ 30 dias) · vencido · agendado (inscrito numa
 //     turma futura — ainda conta como falta no selo) · falta.
 // 12e.2a: conteúdo em seções (texto + vídeo por link + material), prova de múltipla escolha (nota mínima,
-//   até 3 tentativas), BIBLIOTECA do QuotaFlow (tenant_id NULL, mantida no Console → a empresa importa uma cópia
+//   até 3 tentativas), BIBLIOTECA do Witanis (tenant_id NULL, mantida no Console → a empresa importa uma cópia
 //   com origem_id/origem_versao, e vê "✨ versão nova") e HORAS creditadas por participação (⏱ por colaborador,
 //   por tipo e por período).
 // 12e.2b: turma ONLINE — o colaborador faz a prova (logado em "Meus treinamentos" ou pelo link com CPF + nascimento;
 //   services/provaOnline.js). Aprovado = presente + horas creditadas + válido a partir da data da aprovação,
-//   mesmo com a turma ainda aberta. PDF de apoio pode ser enviado ao QuotaFlow (material_path, bucket privado).
+//   mesmo com a turma ainda aberta. PDF de apoio pode ser enviado ao Witanis (material_path, bucket privado).
 //
 // Regras do backend: sem DB.raw; ids com String(); filtros sem null.
 
@@ -116,7 +116,7 @@ function corrigirProva(prova, respostas) {
 /** Prova sem o gabarito (o que o colaborador vê) */
 const provaSemGabarito = (prova) => (prova ? { nota_minima: prova.nota_minima, tentativas_max: prova.tentativas_max, perguntas: prova.perguntas.map((x) => ({ enunciado: x.enunciado, alternativas: x.alternativas })) } : null);
 
-/** 12e.2b: PDF de apoio enviado ao QuotaFlow (bucket privado). prefixo = 'tenant-{id}' ou 'biblioteca' */
+/** 12e.2b: PDF de apoio enviado ao Witanis (bucket privado). prefixo = 'tenant-{id}' ou 'biblioteca' */
 async function subirMaterial(supabase, prefixo, { base64, nome }) {
   if (!['biblioteca'].includes(prefixo) && !/^tenant-\d+$/.test(prefixo)) return { status: 400, erro: 'Destino inválido' };
   const msg = D.validarArquivo({ base64, mime: 'application/pdf', nome }); if (msg) return { status: 400, erro: msg };
@@ -133,7 +133,7 @@ async function linkMaterialGestor(supabase, path, prefixos) {
   return { url: await D.linkArquivo(supabase, path) };
 }
 
-// ─── biblioteca do QuotaFlow (tenant_id NULL) ─────────────────────────────
+// ─── biblioteca do Witanis (tenant_id NULL) ─────────────────────────────
 const CAMPOS_CONTEUDO = ['nome', 'norma', 'carga_horaria', 'validade_meses', 'conteudo', 'tipo', 'secoes', 'prova'];
 async function bibliotecaTodos(supabase) {
   return (await q(supabase.from('treinamentos').select('*').is('tenant_id', null))).sort((a, b) => String(a.nome).localeCompare(String(b.nome)));

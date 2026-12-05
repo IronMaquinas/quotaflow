@@ -1,7 +1,7 @@
 {
   "name": "quotaflow-backend",
   "version": "1.0.0",
-  "description": "QuotaFlow API - Gestão de Cotações",
+  "description": "Witanis API - Gestão de Cotações",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

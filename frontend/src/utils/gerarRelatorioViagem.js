@@ -61,7 +61,7 @@ export function gerarHtmlRelatorioViagem(d) {
     ${(d.anexos || []).length ? `<h2>Documentos da viagem</h2><p style="margin:0">${d.anexos.map((a) => `${ANEXO[a.tipo] || a.tipo}: ${esc(a.nome)}${a.versao > 1 ? ` (v${a.versao})` : ""}`).join(" · ")}</p>` : ""}
     ${(d.historico_docs || []).length ? `<h3>Histórico dos documentos</h3><table><thead><tr><th>Quando</th><th>Quem</th><th>Documento</th><th>O que aconteceu</th></tr></thead><tbody>${d.historico_docs.map((h) => `<tr><td>${dataHora(h.em)}</td><td>${esc(h.por || "—")}</td><td>${esc(h.doc)}</td><td>${esc(h.texto)}</td></tr>`).join("")}</tbody></table>` : ""}
     ${d.observacoes ? `<h2>Observações</h2><p style="white-space:pre-wrap;margin:0">${esc(d.observacoes)}</p>` : ""}
-    <div style="font-size:9px;color:#777;margin-top:8mm">${esc(d.empresa?.razao_social || d.empresa?.nome)}${d.empresa?.cnpj ? ` · CNPJ ${esc(d.empresa.cnpj)}` : ""} · relatório gerado pelo QuotaFlow a partir dos registros da viagem (horários e GPS gravados no momento de cada etapa; fotos com tarja de rastreabilidade).</div>
+    <div style="font-size:9px;color:#777;margin-top:8mm">${esc(d.empresa?.razao_social || d.empresa?.nome)}${d.empresa?.cnpj ? ` · CNPJ ${esc(d.empresa.cnpj)}` : ""} · relatório gerado pelo Witanis a partir dos registros da viagem (horários e GPS gravados no momento de cada etapa; fotos com tarja de rastreabilidade).</div>
     <div class="nao-imprimir" style="margin-top:14px;text-align:center"><button onclick="window.print()" style="padding:8px 18px;font-size:13px">🖨 Imprimir / Salvar em PDF</button></div>
   </div></body></html>`;
 }

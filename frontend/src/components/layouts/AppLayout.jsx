@@ -63,10 +63,10 @@ export default function AppLayout({ currentPage, onPageChange, children }) {
             gap: 12,
           }}
         >
-          <div style={{ fontSize: 18, fontWeight: 700, color: C.accent }}>Q</div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: C.accent }}>W</div>
           {sidebarOpen && (
             <div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>Quotaflow</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>Witanis</div>
               <div style={{ fontSize: 10, color: C.muted }}>{tenant?.nome || "Carregando..."}</div>
             </div>
           )}

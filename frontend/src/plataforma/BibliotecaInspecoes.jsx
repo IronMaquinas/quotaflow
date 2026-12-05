@@ -1,6 +1,6 @@
 // src/plataforma/BibliotecaInspecoes.jsx — etapa 14a
 // Console da Plataforma → aba "🔍 Biblioteca de inspeções". Modelos (tenant_id NULL) com vistas (esquemas genéricos do
-// QuotaFlow ou imagem enviada) e pontos. A empresa importa em 🔍 Inspeções → Modelos. Mudou vistas/pontos → a versão sobe
+// Witanis ou imagem enviada) e pontos. A empresa importa em 🔍 Inspeções → Modelos. Mudou vistas/pontos → a versão sobe
 // e quem importou vê "✨ Versão nova".
 import { useState, useEffect, useCallback } from "react";
 import EditorModeloInspecao, { modeloVazio } from "../components/inspecoes/EditorModeloInspecao";

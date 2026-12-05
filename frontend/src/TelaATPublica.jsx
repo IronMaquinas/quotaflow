@@ -178,7 +178,7 @@ export default function TelaATPublica({ tokenFixo, onVoltar } = {}) { // 17a: ta
         </div>
         {d.observacoes && <div style={caixa}><div style={rot}>📝 Observações</div><div style={{ fontSize: 14, whiteSpace: "pre-wrap" }}>{d.observacoes}</div></div>}
         {d.empresa?.telefone && <a href={`tel:${String(d.empresa.telefone).replace(/\D/g, "")}`} style={{ ...caixa, display: "block", textAlign: "center", fontWeight: 700, color: "#0f172a", textDecoration: "none" }}>📞 Falar com a programação — {d.empresa.telefone}</a>}
-        <div style={{ textAlign: "center", fontSize: 11, color: "#94a3b8", padding: "8px 0 20px" }}>Pedido {d.pv_numero} · QuotaFlow</div>
+        <div style={{ textAlign: "center", fontSize: 11, color: "#94a3b8", padding: "8px 0 20px" }}>Pedido {d.pv_numero} · Witanis</div>
       </div>
     </div>
   );

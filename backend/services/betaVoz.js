@@ -57,7 +57,7 @@ async function transcrever(sb, tenantId, base64, tipo = 'audio/webm', fetcher = 
   const bloq = await liberada(sb, tenantId); if (bloq) return bloq; const c = config();
   const fd = new FormData(); const ext = /mp4|m4a|aac/.test(tipo) ? 'mp4' : /ogg/.test(tipo) ? 'ogg' : 'webm';
   fd.append('file', new Blob([buf], { type: tipo }), `fala.${ext}`); fd.append('model', c.ouvir); fd.append('language', 'pt');
-  fd.append('prompt', 'Termos do QuotaFlow: TSK, PV, AT, OS, CT-e, MDF-e, BID, CNH, carreta, cavalo, programação, cotação, férias.');
+  fd.append('prompt', 'Termos do Witanis: TSK, PV, AT, OS, CT-e, MDF-e, BID, CNH, carreta, cavalo, programação, cotação, férias.');
   const r = await fetcher(`${BASE}/audio/transcriptions`, { method: 'POST', headers: { Authorization: `Bearer ${c.chave}` }, body: fd });
   if (!r.ok) { console.error('❌ [voz] ouvir', r.status); return { status: 502, erro: 'Não consegui entender agora.', reserva: true }; }
   await anotar(sb, tenantId, 'voz_ouvir', Math.max(1, buf.length / 2000), c.ouvir); // ~16 kbps (opus): bytes/2000 ≈ segundos

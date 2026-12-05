@@ -1,6 +1,6 @@
 // backend/services/dossie.js — etapa 12f
 //
-// Dossiê do colaborador — junta, num só documento para imprimir/PDF, tudo o que o QuotaFlow sabe da pessoa
+// Dossiê do colaborador — junta, num só documento para imprimir/PDF, tudo o que o Witanis sabe da pessoa
 // num período (ano, intervalo ou todo o histórico): dados, histórico de funções e descritivo atual, selo,
 // documentos, entregas de EPI (com assinatura), treinamentos (horas, notas, certificados, tentativas) e a
 // EVOLUÇÃO das competências (nota a nota). Uso: auditoria ISO, processo trabalhista, pedido do colaborador.

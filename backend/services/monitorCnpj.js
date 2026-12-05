@@ -97,7 +97,7 @@ async function enviar(para, assunto, html) {
 async function gestoresDe(tenantId) {
   try { return (await require('./avisosVencimento').destinatariosDoTenant(tenantId)).gestores || []; } catch { return []; }
 }
-const caixa = (titulo, corpo) => `<div style="font-family:Arial,sans-serif;max-width:640px;color:#111"><h2 style="font-size:18px">${titulo}</h2>${corpo}<p style="font-size:12px;color:#666;margin-top:24px">QuotaFlow · Monitor de CNPJs — situação cadastral na Receita Federal (BrasilAPI / CNPJ.ws). Confira sempre a certidão antes de pagar.</p></div>`;
+const caixa = (titulo, corpo) => `<div style="font-family:Arial,sans-serif;max-width:640px;color:#111"><h2 style="font-size:18px">${titulo}</h2>${corpo}<p style="font-size:12px;color:#666;margin-top:24px">Witanis · Monitor de CNPJs — situação cadastral na Receita Federal (BrasilAPI / CNPJ.ws). Confira sempre a certidão antes de pagar.</p></div>`;
 const tabela = (linhas, cab) => `<table style="border-collapse:collapse;width:100%;font-size:13px"><tr>${cab.map((c) => `<th style="text-align:left;border-bottom:2px solid #111;padding:4px">${c}</th>`).join('')}</tr>${linhas.map((l) => `<tr>${l.map((c) => `<td style="border-bottom:1px solid #ddd;padding:4px">${c}</td>`).join('')}</tr>`).join('')}</table>`;
 
 /** Mudou para irregular fora do ciclo → avisa na hora os tenants com processo em andamento com esse fornecedor */
@@ -232,7 +232,7 @@ async function emailsDoCiclo(supabase, inicio) {
       let corpo = `<p>Ciclo de ${inicio.split('-').reverse().join('/')}: <b>${p.base.length}</b> CNPJ(s) da sua base verificados na Receita.</p>`;
       corpo += irr.length ? `<p><b>Sua base — situação irregular:</b></p>${tabela(irr.map((b) => [b.tipo === 'cliente' ? 'Cliente' : 'Fornecedor', esc(b.nome), fmtCnpj(b.documento), `<b style="color:#dc2626">${esc(b.situacao)}</b>`]), ['Tipo', 'Nome', 'CNPJ', 'Situação'])}` : '<p>Nenhum CNPJ da sua base com situação irregular.</p>';
       if (p.globais.length) corpo += `<p><b>Fornecedores da plataforma em processos seus:</b></p>${tabela(p.globais.map((g) => [esc(g.nome), fmtCnpj(g.documento), `<b style="color:#dc2626">${esc(g.situacao)}</b>`, g.processos.map((x) => `${x.tipo === 'oc' ? 'OC' : 'Cotação'} ${esc(x.numero)}`).join(', ')]), ['Fornecedor', 'CNPJ', 'Situação', 'Processos'])}`;
-      corpo += '<p>Detalhes em <b>🛡 Monitor de CNPJs</b> no QuotaFlow.</p>';
+      corpo += '<p>Detalhes em <b>🛡 Monitor de CNPJs</b> no Witanis.</p>';
       for (const g of await gestoresDe(t.id)) if (await enviar(g.email, titulo, caixa(titulo, corpo))) n++;
     } catch (e) { console.error(`⚠️ [monitor cnpj] e-mail do tenant ${t.id}:`, e.message); }
   }

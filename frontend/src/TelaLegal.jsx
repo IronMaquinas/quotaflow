@@ -34,7 +34,7 @@ export default function TelaLegal({ doc }) {
         <button type="button" onClick={() => window.print()} style={{ background: "none", border: `1px solid ${K.borda}`, borderRadius: 6, padding: "3px 10px", cursor: "pointer", color: K.sub }}>🖨 Imprimir</button>
         <a href="#login" style={{ color: K.azul }}>Entrar</a>
       </div>
-      <h1 style={{ fontSize: 24, margin: "4px 0 2px" }}>{titulo} — {L.dados?.marca || "QuotaFlow"}</h1>
+      <h1 style={{ fontSize: 24, margin: "4px 0 2px" }}>{titulo} — {L.dados?.marca || "Witanis"}</h1>
       <div style={{ fontSize: 13, color: K.sub }}>Versão de {dataBR(L.versao)}</div>
       <Secoes secoes={preencher(privacidade ? L.privacidade : L.termos, L.dados)} />
     </article>

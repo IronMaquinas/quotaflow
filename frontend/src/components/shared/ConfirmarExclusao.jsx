@@ -1,5 +1,5 @@
 // components/shared/ConfirmarExclusao.jsx — etapa 18ze: 🗑 modal padrão "Excluir esta foto?" (Cancelar | Excluir)
-//   Padrão do QuotaFlow para fotos/anexos: o ✕ NUNCA apaga direto — no campo (sol, chuva, em cima do caminhão) um toque sem
+//   Padrão do Witanis para fotos/anexos: o ✕ NUNCA apaga direto — no campo (sol, chuva, em cima do caminhão) um toque sem
 //   querer não pode sumir com a foto. Mostra a miniatura do que vai ser excluído. Nunca window.confirm.
 export default function ConfirmarExclusao({ C, s, titulo = "Excluir esta foto?", texto = "Se excluir, terá que tirar de novo.", imagem = null, rotulo = "Excluir", ocupado = false, onConfirmar, onCancelar, z = 1400 }) {
   return <div onClick={(e) => { e.stopPropagation(); if (!ocupado) onCancelar?.(); }} style={{ position: "fixed", inset: 0, background: "#000000aa", zIndex: z, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>

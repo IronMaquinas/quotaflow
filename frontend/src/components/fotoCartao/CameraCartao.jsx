@@ -133,7 +133,7 @@ export default function CameraCartao({ modelo, projeto = null, referencia, tenan
       {sair && <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: Z_TOPO + 2, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
         <div style={{ background: "#111827", color: "#e5e7eb", border: "1px solid #334155", borderRadius: 12, padding: 18, maxWidth: 420, display: "grid", gap: 10 }}>
           <b>📶 {pend} foto(s) guardada(s) no aparelho, ainda sem enviar</b>
-          <div style={{ fontSize: 14 }}>Elas não se perdem ao fechar: sobem sozinhas quando o QuotaFlow for aberto com internet. Só <b>não apague os dados do navegador</b> nem desinstale até aparecer "enviada".</div>
+          <div style={{ fontSize: 14 }}>Elas não se perdem ao fechar: sobem sozinhas quando o Witanis for aberto com internet. Só <b>não apague os dados do navegador</b> nem desinstale até aparecer "enviada".</div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}><button type="button" onClick={() => setSair(false)} style={{ padding: "10px 14px", borderRadius: 8, border: "1px solid #334155", background: "transparent", color: "#e5e7eb" }}>Voltar à câmera</button><button type="button" onClick={onFechar} style={{ padding: "10px 14px", borderRadius: 8, border: "none", background: "#1d4ed8", color: "#fff", fontWeight: 700 }}>Fechar</button></div>
         </div></div>}
       {form && <div onClick={() => setForm(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.4)", zIndex: Z_TOPO + 1, display: "flex", alignItems: "flex-end" }}>

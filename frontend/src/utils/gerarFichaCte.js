@@ -13,7 +13,7 @@ export function htmlFichaCte(f) {
   .rodape{font-size:10px;color:#777;margin-top:14px;border-top:1px solid #ddd;padding-top:6px}@media print{body{background:#fff}.pagina{margin:0;max-width:none;padding:0}@page{size:A4 portrait;margin:12mm}}
   </style></head><body><div class="pagina"><div class="topo">${logoHtml ? logoHtml() : ""}<div style="flex:1"><h1>📋 Ficha para emissão do CT-e</h1><div class="sub">${esc(f.pedido.numero)}${f.trecho ? ` · ${esc(f.trecho)}` : ""}${f.at ? ` · ${esc(f.at.numero)}` : ""} · tarefa ${esc(f.tarefa.numero || "")}</div></div></div>
   ${f.faltam.length ? `<div class="aviso">⚠ ${f.faltam.length} campo(s) sem dado no sistema — preencha direto no emissor: ${esc(f.faltam.join(" · "))}</div>` : ""}
-  ${sec}<div class="rodape">Gerado pelo QuotaFlow em ${new Date().toLocaleString("pt-BR")} a partir do pedido, da AT e das NF-e da tarefa fiscal. Confira no emissor antes de transmitir.</div></div>
+  ${sec}<div class="rodape">Gerado pelo Witanis em ${new Date().toLocaleString("pt-BR")} a partir do pedido, da AT e das NF-e da tarefa fiscal. Confira no emissor antes de transmitir.</div></div>
   <script>window.onload=function(){setTimeout(function(){window.print()},300)}</script></body></html>`;
 }
 export function abrirFichaCte(f) {

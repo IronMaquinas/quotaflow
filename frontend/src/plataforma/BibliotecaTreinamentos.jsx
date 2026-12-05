@@ -1,5 +1,5 @@
 // src/plataforma/BibliotecaTreinamentos.jsx — etapa 12e.2a
-// Console da Plataforma → aba "🎓 Biblioteca de treinamentos" (a "Academia QuotaFlow").
+// Console da Plataforma → aba "🎓 Biblioteca de treinamentos" (a "Academia Witanis").
 // Modelos (tenant_id NULL) com conteúdo em seções (texto, vídeo por link, material) e prova de múltipla escolha.
 // A empresa importa uma cópia em Pessoas → Treinamentos → Catálogo. Mudou conteúdo/prova → a versão sobe
 // e as empresas que importaram veem "✨ Versão nova". 12e.2b: PDF de apoio enviado (bucket privado, pasta biblioteca/).
@@ -48,7 +48,7 @@ export default function BibliotecaTreinamentos({ token, chamar, C, input, label,
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
         <div style={{ fontSize: 13, color: C.sub, flex: 1, minWidth: 240 }}>
-          Treinamentos do QuotaFlow (conteúdo + vídeo + prova) que as transportadoras importam. Regulatórios (NR, ANTT) e de desenvolvimento (lean, liderança…).
+          Treinamentos do Witanis (conteúdo + vídeo + prova) que as transportadoras importam. Regulatórios (NR, ANTT) e de desenvolvimento (lean, liderança…).
         </div>
         <button type="button" onClick={() => setForm(vazio())} style={btn(C.accent)}>＋ Novo treinamento</button>
       </div>

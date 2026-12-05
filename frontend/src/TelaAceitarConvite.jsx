@@ -279,7 +279,7 @@ export default function TelaAceitarConvite() {
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
             <div style={{ width: 5, height: 30, background: "#f87171", borderRadius: 2 }} />
-            <span style={{ fontSize: 22, fontWeight: 700, color: C.text }}>QuotaFlow</span>
+            <span style={{ fontSize: 22, fontWeight: 700, color: C.text }}>Witanis</span>
           </div>
           <div style={{ fontSize: 13, color: C.muted, marginTop: 6 }}>Portal do fornecedor</div>
         </div>
@@ -304,7 +304,7 @@ export default function TelaAceitarConvite() {
               </div>
               <div style={{ fontSize: 13, color: C.muted, marginBottom: 20, lineHeight: 1.5 }}>
                 {novo ? (
-                  <><b style={{ color: C.text }}>{convite.cliente || "Seu cliente"}</b> convidou sua empresa para ser fornecedora dela no QuotaFlow. O portal é gratuito.</>
+                  <><b style={{ color: C.text }}>{convite.cliente || "Seu cliente"}</b> convidou sua empresa para ser fornecedora dela no Witanis. O portal é gratuito.</>
                 ) : (
                   <><b style={{ color: C.text }}>{convite.cliente || "Seu cliente"}</b> convidou <b style={{ color: C.text }}>{convite.empresa || "sua empresa"}</b> para o portal.</>
                 )}

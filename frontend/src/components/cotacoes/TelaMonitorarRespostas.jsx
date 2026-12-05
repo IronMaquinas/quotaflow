@@ -1033,9 +1033,9 @@ export default function TelaMonitorarRespostas({
   })();
 
   // Panorama executivo da RC — 3 atos:
-  //   1. Sem o QuotaFlow = pior cotação de cada item (o que o comprador
+  //   1. Sem o Witanis = pior cotação de cada item (o que o comprador
   //      veria se só tivesse 1 fornecedor na mesa)
-  //   2. Com o QuotaFlow = menor cotação de cada item (piso tornado
+  //   2. Com o Witanis = menor cotação de cada item (piso tornado
   //      visível pela plataforma ao agregar múltiplas ofertas)
   //   3. Após negociação = o que o comprador fechou (respeita seleção no
   //      radio + renegociação, CIF/FOB)
@@ -1657,13 +1657,13 @@ export default function TelaMonitorarRespostas({
               gap: 12,
               marginBottom: 12,
             }}>
-              {/* Coluna 1 — SEM o QuotaFlow (range de mercado) */}
+              {/* Coluna 1 — SEM o Witanis (range de mercado) */}
               <div>
                 <div style={{
                   fontSize: 9, color: C.muted, letterSpacing: "0.05em",
                   fontWeight: 600, marginBottom: 4,
                 }}>
-                  SEM O QUOTAFLOW
+                  SEM O WITANIS
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>
                   {fmtBRL(panoramaRC.semQuotaflow)}
@@ -1673,13 +1673,13 @@ export default function TelaMonitorarRespostas({
                 </div>
               </div>
 
-              {/* Coluna 2 — COM o QuotaFlow (piso disponível) */}
+              {/* Coluna 2 — COM o Witanis (piso disponível) */}
               <div>
                 <div style={{
                   fontSize: 9, color: "#22c55e", letterSpacing: "0.05em",
                   fontWeight: 600, marginBottom: 4,
                 }}>
-                  COM O QUOTAFLOW
+                  COM O WITANIS
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: "#22c55e" }}>
                   {fmtBRL(panoramaRC.comQuotaflow)}
@@ -1884,7 +1884,7 @@ export default function TelaMonitorarRespostas({
                       fontSize: 10,
                       letterSpacing: "0.05em",
                     }}>
-                      💡 SUGESTÃO DO QUOTAFLOW
+                      💡 SUGESTÃO DO WITANIS
                     </div>
                     {impactoNegocio.sugestao.nomeUnico ? (
                       <>Consolidar em <strong>{impactoNegocio.sugestao.nomeUnico}</strong>{" "}custaria{" "}</>

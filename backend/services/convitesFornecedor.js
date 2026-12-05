@@ -128,7 +128,7 @@ async function situacaoPortal(tenantId, fornecedorIds) {
 function moldura(conteudo) {
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;">
-    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">QUOTAFLOW · PORTAL DO FORNECEDOR</div>
+    <div style="font-size:12px;color:#64748b;letter-spacing:.08em;">WITANIS · PORTAL DO FORNECEDOR</div>
     ${conteudo}
   </div>`;
 }
@@ -162,11 +162,11 @@ const BENEFICIOS = `
 function emailConvite({ link, fornecedor, tenant, expiraEm }) {
   const empresa = fornecedor.nome_fantasia || fornecedor.nome || 'sua empresa';
   const cliente = tenant?.nome || 'Um cliente';
-  const assunto = `${cliente} convidou ${empresa} para o portal de fornecedores QuotaFlow`;
+  const assunto = `${cliente} convidou ${empresa} para o portal de fornecedores Witanis`;
   const html = moldura(`
     <h2 style="margin:6px 0 10px;font-size:20px;">Você foi convidado</h2>
     <p style="font-size:14px;color:#334155;line-height:1.6;">
-      <b>${esc(cliente)}</b> usa o QuotaFlow para compras e convidou <b>${esc(empresa)}</b> para o portal de fornecedores.
+      <b>${esc(cliente)}</b> usa o Witanis para compras e convidou <b>${esc(empresa)}</b> para o portal de fornecedores.
     </p>
     ${BENEFICIOS}
     ${botao(link, 'Criar meu acesso')}
@@ -177,13 +177,13 @@ function emailConvite({ link, fornecedor, tenant, expiraEm }) {
 function emailConviteNovo({ link, nome, empresa, tenant, expiraEm }) {
   const cliente = tenant?.nome || 'Um cliente';
   const assunto = empresa
-    ? `${cliente} quer receber cotações de ${empresa} pelo QuotaFlow`
-    : `${cliente} quer receber cotações da sua empresa pelo QuotaFlow`;
+    ? `${cliente} quer receber cotações de ${empresa} pelo Witanis`
+    : `${cliente} quer receber cotações da sua empresa pelo Witanis`;
   const saudacao = nome ? `Olá, ${esc(nome)}!` : 'Olá!';
   const html = moldura(`
     <h2 style="margin:6px 0 10px;font-size:20px;">${saudacao}</h2>
     <p style="font-size:14px;color:#334155;line-height:1.6;">
-      <b>${esc(cliente)}</b> usa o QuotaFlow para compras e convidou ${empresa ? `<b>${esc(empresa)}</b>` : 'a sua empresa'} para ser fornecedora dela.
+      <b>${esc(cliente)}</b> usa o Witanis para compras e convidou ${empresa ? `<b>${esc(empresa)}</b>` : 'a sua empresa'} para ser fornecedora dela.
       Os dados da empresa já vêm da Receita Federal: você só confere, completa o contato e cria o seu acesso.
     </p>
     ${BENEFICIOS}

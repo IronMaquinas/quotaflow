@@ -1,7 +1,7 @@
 // backend/services/bids.js — etapa 15a
 //
 // 📈 Comercial (mini-CRM) + BID (decidido com o Marcony, 27/10/2026):
-//   • MODELO de BID (biblioteca do QuotaFlow: tenant_id NULL → a empresa importa uma cópia e adapta):
+//   • MODELO de BID (biblioteca do Witanis: tenant_id NULL → a empresa importa uma cópia e adapta):
 //       seções de texto (antes/depois da precificação), COLUNAS do item, CONDIÇÕES comerciais (com N/A).
 //       O 1º modelo é "Transporte de equipamentos"; modelos futuros (locação, serviços) mudam só colunas e textos.
 //   • BID-AAAA-NNNN: cliente (cadastro Clientes 14b.3.1), itens agrupados por grupo/trecho — valor por item,

@@ -1,5 +1,5 @@
 // components/inspecoes/Esquemas.jsx — etapa 14a
-// Esquemas GENÉRICOS do QuotaFlow para as vistas da inspeção (traço simples, sem marca nem modelo de fabricante —
+// Esquemas GENÉRICOS do Witanis para as vistas da inspeção (traço simples, sem marca nem modelo de fabricante —
 // desenho de fabricante não pode entrar na biblioteca). Todos em viewBox 400×260 — os pontos ficam em % (x, y).
 // O cliente também pode usar a foto/desenho do próprio equipamento (imagem enviada na vista).
 
@@ -155,7 +155,7 @@ export function Esquema({ codigo }) {
   );
 }
 
-/** Fundo de uma vista: esquema do QuotaFlow ("esquema:<codigo>") ou imagem própria (URL resolvida). Mantém 400×260 (proporção). */
+/** Fundo de uma vista: esquema do Witanis ("esquema:<codigo>") ou imagem própria (URL resolvida). Mantém 400×260 (proporção). */
 export function FundoVista({ imagem, url }) {
   if (imagem && imagem.startsWith("esquema:")) return <Esquema codigo={imagem.slice(8)} />;
   if (url) return <div style={{ position: "relative", width: "100%", paddingTop: "65%", background: "#fff" }}><img src={url} alt="vista" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }} /></div>;

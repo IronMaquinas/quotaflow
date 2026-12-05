@@ -1,7 +1,7 @@
 // components/contratos/TelaContratos.jsx — etapa 14b.3
 // 📑 Contratos de locação (visão da EMPRESA): contrato CL-AAAA-NNNN com os equipamentos locados, as rotinas de inspeção
 // (em dia / atrasada), as inspeções de entrega/devolução e os ACESSOS do locatário (perfil "Locatário": e-mail + senha
-// temporária — ele entra no QuotaFlow e vê só os contratos dele). Encerrar o contrato devolve os equipamentos e oferece
+// temporária — ele entra no Witanis e vê só os contratos dele). Encerrar o contrato devolve os equipamentos e oferece
 // pausar os acessos que ficaram sem contrato ativo. Ver: admin, gestor, operação, comprador, qualidade · alterar: admin, gestor.
 import { moduloAtivo } from "../../utils/modulosSessao"; // 18k
 import { useState, useEffect, useMemo } from "react";
@@ -203,7 +203,7 @@ export default function TelaContratos({ C, s, onAbrirInspecoes, abrirContrato, a
           <div style={{ fontWeight: 700, flex: 1 }}>👤 Acessos do locatário</div>
           {editar && aberto.status === "ativo" && <button type="button" onClick={() => setAcesso({ nome: aberto.contato_nome || "", email: aberto.contato_email || "", senha: "", telefone: aberto.contato_telefone || "" })} style={bt(C.accent, false)}>＋ Acesso</button>}
         </div>
-        <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>Quem tem acesso entra no QuotaFlow e vê <b>só os contratos dele</b>{aberto.tipo === "armazenagem" ? <>: assina o contrato, aprova (ou comenta) a medição de cada ciclo e acompanha o histórico.</> : <>: equipamentos, inspeções pendentes, fazer a inspeção e o histórico.</>} Não conta na cobrança.</div>
+        <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>Quem tem acesso entra no Witanis e vê <b>só os contratos dele</b>{aberto.tipo === "armazenagem" ? <>: assina o contrato, aprova (ou comenta) a medição de cada ciclo e acompanha o histórico.</> : <>: equipamentos, inspeções pendentes, fazer a inspeção e o histórico.</>} Não conta na cobrança.</div>
         {aberto.acessos.map((a) => (
           <div key={a.usuario_id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 0", borderBottom: `1px solid ${C.border}`, fontSize: 13, flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 200px" }}>{a.nome} <span style={{ color: C.muted }}>· {a.email}</span></div>

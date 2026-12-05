@@ -287,7 +287,7 @@ export default function TelaEpi({ C, s, funcoes = [], listas = {}, modal, campo,
         <div style={{ fontSize: 17, fontWeight: 700 }}>{form.id ? "Editar EPI" : form.modo === "estoque" ? "Ligar item do Estoque ao EPI" : "Novo EPI"}</div>
         {form.titulo && <div style={{ fontSize: 12, color: C.textSub, marginTop: 4 }}>{form.titulo}</div>}
         <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 16 }}>
-          {/* tipo — busca com autocompletar no catálogo (QuotaFlow + da empresa) */}
+          {/* tipo — busca com autocompletar no catálogo (Witanis + da empresa) */}
           <div style={{ position: "relative" }}>
             <span style={s.label}>TIPO DE EPI</span>
             <input value={buscaTipo} onChange={(e) => { setBuscaTipo(e.target.value); setAbrirTipos(true); setForm({ ...form, tipo: "" }); }} onFocus={() => setAbrirTipos(true)}

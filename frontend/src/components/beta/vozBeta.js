@@ -73,7 +73,7 @@ function ouvirNavegador({ aoTexto, aoEstado, aoErro }) {
   if (!SR) { aoErro?.("Este navegador não reconhece fala. Use Chrome, Edge ou Safari."); return { parar() {} }; }
   const r = new SR(); r.lang = "pt-BR"; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false; let ok = false;
   r.onresult = (e) => { ok = true; const t = Array.from(e.results).map((x) => x[0].transcript).join(" ").trim(); if (t) aoTexto?.(t); };
-  r.onerror = (e) => { if (e.error === "not-allowed") aoErro?.("Libere o microfone para o QuotaFlow no navegador."); else if (e.error !== "aborted" && e.error !== "no-speech") aoErro?.("Não entendi. Tente de novo."); };
+  r.onerror = (e) => { if (e.error === "not-allowed") aoErro?.("Libere o microfone para o Witanis no navegador."); else if (e.error !== "aborted" && e.error !== "no-speech") aoErro?.("Não entendi. Tente de novo."); };
   r.onend = () => { aoEstado?.(null); if (!ok) { /* silêncio: só fecha */ } };
   try { r.start(); aoEstado?.("ouvindo"); } catch { aoErro?.("Não consegui abrir o microfone."); }
   return { parar() { try { r.stop(); } catch { /* ok */ } } };
@@ -94,7 +94,7 @@ function gravarNeural({ aoTexto, aoEstado, aoErro }) {
       catch (e) { aoEstado?.(null); if (e?.response?.data?.reserva && SR) { aoErro?.("Toque no 🎤 de novo — vou ouvir pelo navegador."); window.qfBetaVozReserva = true; } else aoErro?.(e?.response?.data?.erro || "Não consegui entender agora."); }
     };
     rec.start(); aoEstado?.("ouvindo"); silencio = setTimeout(fim, 20000); // até 20 s por fala
-  }).catch(() => { aoEstado?.(null); aoErro?.("Libere o microfone para o QuotaFlow no navegador."); });
+  }).catch(() => { aoEstado?.(null); aoErro?.("Libere o microfone para o Witanis no navegador."); });
   return { parar() { parado = true; fim(); if (!rec && stream) stream.getTracks().forEach((t) => t.stop()); } };
 }
 
@@ -107,7 +107,7 @@ export function ouvirConversa(modo, { aoTexto, aoEstado, aoErro, aoSilencio, aoR
       if (!vivo) return; if (!SR) { aoErro?.("Este navegador não reconhece fala."); return; }
       r = new SR(); r.lang = "pt-BR"; r.interimResults = false; r.continuous = false; let ok = false;
       r.onresult = (e) => { const t = Array.from(e.results).map((x) => x[0].transcript).join(" ").trim(); if (t) { ok = true; vivo = false; aoEstado?.(null); aoTexto?.(t); } };
-      r.onerror = (e) => { if (e.error === "not-allowed") { vivo = false; aoErro?.("Libere o microfone para o QuotaFlow."); } };
+      r.onerror = (e) => { if (e.error === "not-allowed") { vivo = false; aoErro?.("Libere o microfone para o Witanis."); } };
       r.onend = () => { if (!vivo || ok) return; if (Date.now() - t0 > 45000) { vivo = false; aoEstado?.(null); aoSilencio?.(); return; } setTimeout(ciclo, 150); };
       try { r.start(); aoEstado?.("ouvindo"); } catch { setTimeout(ciclo, 400); }
     };
@@ -137,7 +137,7 @@ export function ouvirConversa(modo, { aoTexto, aoEstado, aoErro, aoSilencio, aoR
       if (!falou && agora - t0 > 45000) { encerrar(); aoEstado?.(null); aoSilencio?.(); return; }
       raf = requestAnimationFrame(loop);
     }; loop();
-  }).catch(() => { aoEstado?.(null); aoErro?.("Libere o microfone para o QuotaFlow."); });
+  }).catch(() => { aoEstado?.(null); aoErro?.("Libere o microfone para o Witanis."); });
   return { parar() { const gravando = vivo; vivo = false; cancelAnimationFrame(raf); partes.length = 0; if (gravando) encerrar(); } };
 }
 /** fala e devolve uma Promise que resolve quando termina */

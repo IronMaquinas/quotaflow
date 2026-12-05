@@ -41,7 +41,7 @@ const https = require('https');
 const TEMPO_LIMITE_MS = 10000;
 const CABECALHOS = {
   Accept: 'application/json',
-  'User-Agent': 'QuotaFlow/1.0 (cadastro de empresas)',
+  'User-Agent': 'Witanis/1.0 (cadastro de empresas)',
 };
 
 function obterJson(url) {

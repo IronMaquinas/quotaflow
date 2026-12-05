@@ -55,7 +55,7 @@ async function destinatarios(supabase, tenantId, responsavelId) {
 }
 async function avisar(supabase, tenantId, responsavelId, assunto, corpo) {
   const emp = (await q(supabase.from('tenants').select('*').eq('id', tenantId)))[0] || {};
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#111;font-size:14px;line-height:1.55"><div style="font-weight:700;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px">${esc(emp.nome_fantasia || emp.razao_social || emp.nome || 'QuotaFlow')}</div>${corpo}<p style="margin:20px 0"><a href="${frontend()}" style="background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:700">Abrir o QuotaFlow → 📈 Comercial</a></p></div>`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#111;font-size:14px;line-height:1.55"><div style="font-weight:700;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px">${esc(emp.nome_fantasia || emp.razao_social || emp.nome || 'Witanis')}</div>${corpo}<p style="margin:20px 0"><a href="${frontend()}" style="background:#2563eb;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:700">Abrir o Witanis → 📈 Comercial</a></p></div>`;
   for (const para of await destinatarios(supabase, tenantId, responsavelId)) {
     try { await enviarEmail(para, assunto, html); } catch (e) { console.error('⚠️ [PV] e-mail não enviado:', para, e?.message || e); }
   }

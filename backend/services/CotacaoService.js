@@ -1590,7 +1590,7 @@ class CotacaoService {
         const empresa = await this.db.selectOne('tenants', { id: tenantId });
 
         if (fornecedor?.email) {
-          const assunto = `Ordem de Venda ${numeroOV} - Quotaflow`;
+          const assunto = `Ordem de Venda ${numeroOV} - Witanis`;
           const listaItens = itensComNomes.map(i => 
             `<li>${i.nome_item || 'Item'} - Qtd: ${i.quantidade} - Valor: R$ ${(valorFinal / (itens.length || 1)).toFixed(2)}</li>`
           ).join('');

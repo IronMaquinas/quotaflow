@@ -2,7 +2,7 @@
 //
 // Dois documentos "printáveis" (mesmo padrão do gerarFichaEpi.js / gerarListaPresenca.js: aba nova + window.print()):
 //   • CERTIFICADO de treinamento (A4 paisagem) — empresa, colaborador/CPF, treinamento, norma, carga, conteúdo,
-//     conclusão, nota, validade, instrutor e código de verificação. Rodapé "Emitido pelo QuotaFlow".
+//     conclusão, nota, validade, instrutor e código de verificação. Rodapé "Emitido pelo Witanis".
 //   • COMPROVANTE DA AVALIAÇÃO (A4 retrato) — cada tentativa: data/hora, meio, IP, nota, cada pergunta com a resposta
 //     marcada × a correta e o hash. Só para o gestor (mostra o gabarito). Serve de prova em auditoria e no dossiê (12f).
 import { logoHtml } from "./logoEmpresa"; // 14c
@@ -55,7 +55,7 @@ export function gerarHtmlCertificado(d) {
       <div>${esc(turma.instrutor || "Instrutor / responsável")}<br/><span style="color:#777">Instrutor / responsável técnico</span></div>
       <div>${esc(empresa.razao_social || empresa.nome)}<br/><span style="color:#777">Empresa</span></div>
     </div>
-    <div class="cod"><span>Código de verificação: <b>${esc(d.codigo)}</b> · emitido em ${dataHora(d.gerado_em)}</span><span>Emitido pelo QuotaFlow</span></div>
+    <div class="cod"><span>Código de verificação: <b>${esc(d.codigo)}</b> · emitido em ${dataHora(d.gerado_em)}</span><span>Emitido pelo Witanis</span></div>
   </div>
   ${BOTAO}
 </body></html>`;
@@ -100,7 +100,7 @@ export function gerarHtmlAvaliacao(d) {
     <div><b>Resultado</b><span class="${d.situacao === "aprovado" ? "ok" : "no"}">${d.situacao === "aprovado" ? "Aprovado" : "Não aprovado"}</span>${d.tentativas_extra ? ` · ${d.tentativas_extra} tentativa(s) liberada(s) pelo instrutor` : ""}</div>
   </div>
   ${blocos}
-  <div class="sub">Prova feita no QuotaFlow. Cada tentativa guarda as respostas, a cópia da prova do momento, o meio de acesso e o código de integridade acima.</div>
+  <div class="sub">Prova feita no Witanis. Cada tentativa guarda as respostas, a cópia da prova do momento, o meio de acesso e o código de integridade acima.</div>
   ${BOTAO}
 </div></body></html>`;
 }

@@ -1,7 +1,7 @@
 -- 030_treinamentos.sql — etapa 12e.1: treinamentos (catálogo, turmas, presença assinada, registro manual)
 -- Idempotente (pode rodar 2×). Rodar no SQL Editor do Supabase, depois da 029.
 --
---   treinamentos               → catálogo. tenant_id NULL = BIBLIOTECA do QuotaFlow (conteúdo + prova — 12e.2);
+--   treinamentos               → catálogo. tenant_id NULL = BIBLIOTECA do Witanis (conteúdo + prova — 12e.2);
 --                                tenant_id preenchido = treinamento da empresa. codigo (único por tenant) é o que
 --                                as funções usam em funcoes.treinamentos [{ codigo }]. validade_meses NULL = não vence.
 --   treinamento_turmas         → uma realização: data, carga horária, instrutor, local, modalidade

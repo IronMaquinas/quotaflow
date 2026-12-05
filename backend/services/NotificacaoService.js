@@ -20,7 +20,7 @@ class NotificacaoService {
       );
     }
 
-    this.sendgridFromEmail = process.env.SENDGRID_FROM_EMAIL || 'contato@quotaflow.com';
+    this.sendgridFromEmail = process.env.SENDGRID_FROM_EMAIL || 'marcony@witanis.com';
     this.twilioPhoneNumber = process.env.TWILIO_PHONE_NUMBER || '+55119999999';
   }
 
@@ -194,7 +194,7 @@ Você ainda não respondeu esta solicitação. Por favor, clique no link abaixo 
 ${portalUrl}
 
 Obrigado,
-QuotaFlow
+Witanis
       `;
 
       await this.enviarEmail(
@@ -306,7 +306,7 @@ Detalhes:
 Por favor, confirme o recebimento e processe conforme habitual.
 
 Obrigado,
-QuotaFlow
+Witanis
       `;
 
       await this.enviarEmail(
@@ -427,7 +427,7 @@ QuotaFlow
     </div>
     
     <div class="footer">
-      <p>QuotaFlow - Gestão de Cotações para Frotistas</p>
+      <p>Witanis — gestão com IA e experiência</p>
       <p>Não responda este email. Use o portal para responder.</p>
     </div>
   </div>
@@ -443,7 +443,7 @@ QuotaFlow
     return `
 Olá ${nomeFornecedor}! 👋
 
-${nomeEmpresa} enviou uma cotação para você através do QuotaFlow.
+${nomeEmpresa} enviou uma cotação para você através do Witanis.
 
 📋 *Cotação #${numeroCotacao}*
 
@@ -453,7 +453,7 @@ ${portalUrl}
 
 Obrigado! 🙏
 
-QuotaFlow
+Witanis
     `;
   }
 

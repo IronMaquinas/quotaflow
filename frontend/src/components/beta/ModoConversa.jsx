@@ -1,7 +1,7 @@
 // components/beta/ModoConversa.jsx — etapa B5.1: 🚗 modo Conversa da Beta (gestor/admin, mãos livres para quem está dirigindo)
 //   Abre, cumprimenta pelo nome e fica escutando: pergunta → resposta falada → volta a escutar. "Obrigada, Beta" / "tchau" encerra.
 //   Respostas longas: fala o começo e oferece continuar. Ações: a Beta repete o pedido e só faz com "sim/confirma" falado.
-//   Bloqueado (erro legal) ou não entendeu → vira tarefa para a pessoa ver quando parar. Fora do QuotaFlow: recusa com gentileza.
+//   Bloqueado (erro legal) ou não entendeu → vira tarefa para a pessoa ver quando parar. Fora do Witanis: recusa com gentileza.
 //   Voz paga (neural) se a empresa tiver no plano; se falhar ou acabar o teto, segue com a voz do navegador.
 import { useEffect, useRef, useState } from "react";
 import apiService from "../../services/apiService";
@@ -64,7 +64,7 @@ export default function ModoConversa({ C, voz, onFechar }) {
       pend.current = { token: pr.token, pedido: t }; const av = pr.avisos.length ? ` Atenção: ${pr.avisos.map(limpa).join(". ")}.` : "";
       await dizer(`${resumo}.${av} Confirma?`); return escutar();
     }
-    if (r.aprendendo) { await dizer("Isso eu ainda não sei responder. Eu cuido só do seu negócio aqui no QuotaFlow. Anotei para aprender. Quer perguntar outra coisa?"); return escutar(); }
+    if (r.aprendendo) { await dizer("Isso eu ainda não sei responder. Eu cuido só do seu negócio aqui no Witanis. Anotei para aprender. Quer perguntar outra coisa?"); return escutar(); }
     const [a, b] = partir(r.texto); mais.current = b; await dizer(b ? `${a} Quer que eu continue?` : a); escutar();
   }
   async function lembrete(pedido, motivo) {

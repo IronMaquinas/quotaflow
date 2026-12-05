@@ -1,6 +1,6 @@
 // components/estoque/ModalNaoConformidade.jsx
 //
-// Modal padrão QuotaFlow (tema escuro) pra registrar uma Não Conformidade
+// Modal padrão Witanis (tema escuro) pra registrar uma Não Conformidade
 // durante o recebimento. Substitui o `window.prompt` que era usado antes
 // e adiciona upload de evidências (fotos / PDF).
 //

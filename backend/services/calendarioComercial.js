@@ -303,7 +303,7 @@ async function sincronizarProspeccao(supabase, tenantId, eventoId, { reabrir = f
     const titulo = `📣 Prospectar ${c ? c.nome : 'clientes'} — ${ev.nome} (${quando})`.slice(0, 200);
     const andamento = c ? (c.contatos_campanha ? `${c.contatos_campanha} contato(s) registrado(s).` : 'Ainda não contatado.') : `${p.resumo.contatados} de ${p.resumo.total} contatados · ${p.resumo.bids} BID(s) · ${p.resumo.cancelados} cancelado(s).`;
     const detalhe = [fim || `Encerra sozinha quando ${c ? 'o BID for criado' : 'todos os clientes tiverem BID ou forem cancelados'} ou o comercial cancelar.`, andamento,
-      obs && !fim ? `Obs.: ${obs}` : null, 'Resolva em 📈 Comercial → 📣 Prospecção (tarefa criada pelo QuotaFlow).'].filter(Boolean).join(' ');
+      obs && !fim ? `Obs.: ${obs}` : null, 'Resolva em 📈 Comercial → 📣 Prospecção (tarefa criada pelo Witanis).'].filter(Boolean).join(' ');
     try {
       if (rg.tarefa_id) {
         const ts = await q(supabase.from('tarefas').select('*').eq('tenant_id', tenantId).eq('id', rg.tarefa_id)).catch(() => []);

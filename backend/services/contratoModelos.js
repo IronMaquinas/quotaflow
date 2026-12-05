@@ -2,7 +2,7 @@
 //
 // 📄 Modelos de contrato de locação (decidido com o Marcony, 23/10/2026):
 //   • modelo = texto com CAMPOS AUTOMÁTICOS ({{cliente.razao_social}}, {{contrato.numero}}, {{tabela_equipamentos}}…).
-//     Biblioteca do QuotaFlow no Console (tenant_id NULL) → a empresa importa uma cópia e adapta (versão nova = aviso).
+//     Biblioteca do Witanis no Console (tenant_id NULL) → a empresa importa uma cópia e adapta (versão nova = aviso).
 //   • no contrato: escolhe o modelo, preenche as CONDIÇÕES COMERCIAIS (caução, franquia, hora excedente, reajuste, multa,
 //     vencimento, forma de pagamento, foro, condições específicas) e o valor mensal de cada equipamento.
 //   • 👁 prévia a qualquer momento; 📄 EMITIR congela o texto + a tabela (hash SHA-256, versão 1, 2…). Emitir de novo

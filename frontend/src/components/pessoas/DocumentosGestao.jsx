@@ -242,8 +242,8 @@ export default function DocumentosGestao({ C, s, onErro, onAviso }) {
     </div>}
     {bib && <div onClick={() => setBib(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: 80, display: "flex", justifyContent: "center", alignItems: "flex-start", padding: 16, overflowY: "auto" }}>{/* 18zt */}
       <div onClick={(e) => e.stopPropagation()} role="dialog" style={{ ...s.card, background: C.surface, width: "min(780px, 100%)", padding: 22 }}>
-        <div style={{ fontSize: 17, fontWeight: 700 }}>📚 Modelos ISO 9001 do QuotaFlow</div>
-        <div style={{ fontSize: 12, color: C.textSub, margin: "4px 0 10px" }}>Cada procedimento descreve o fluxo que o próprio QuotaFlow executa — o documento e a prática batem. Entra como <b>rascunho</b> com o nome e o CNPJ da sua empresa; complete os [colchetes], revise e aprove. {bib.aviso}</div>
+        <div style={{ fontSize: 17, fontWeight: 700 }}>📚 Modelos ISO 9001 do Witanis</div>
+        <div style={{ fontSize: 12, color: C.textSub, margin: "4px 0 10px" }}>Cada procedimento descreve o fluxo que o próprio Witanis executa — o documento e a prática batem. Entra como <b>rascunho</b> com o nome e o CNPJ da sua empresa; complete os [colchetes], revise e aprove. {bib.aviso}</div>
         <input value={buscaBib} onChange={(e) => setBuscaBib(e.target.value)} placeholder="🔍 Buscar (título, requisito, palavra do texto…)" style={{ ...s.input, marginBottom: 8 }} />
         {bib.modelos.filter((m) => !buscaBib.trim() || `${m.codigo} ${m.titulo} ${m.norma} ${m.conteudo}`.toLowerCase().includes(buscaBib.trim().toLowerCase())).map((m) => <div key={m.id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "9px 0", borderBottom: `1px solid ${C.border}`, flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 260px" }}><div style={{ fontWeight: 600, fontSize: 13 }}>{ICONE[m.tipo]} <span style={{ color: C.accent }}>{m.codigo}</span> · {m.titulo}</div><div style={{ fontSize: 11.5, color: C.muted }}>{m.norma}{m.area ? ` · ${m.area}` : ""}</div></div>

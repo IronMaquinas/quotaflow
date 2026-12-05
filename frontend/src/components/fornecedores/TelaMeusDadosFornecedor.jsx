@@ -234,9 +234,9 @@ export default function TelaMeusDadosFornecedor({ C, s }) {
             <label style={s.label}>RAZÃO SOCIAL {razaoTravada && "🔒"}</label>
             <input value={formEmpresa.razao_social} readOnly={razaoTravada}
               onChange={e => setFormEmpresa(f => ({ ...f, razao_social: e.target.value }))}
-              title={razaoTravada ? "A razão social segue o CNPJ na Receita. Para corrigir, fale com o suporte do QuotaFlow." : undefined}
+              title={razaoTravada ? "A razão social segue o CNPJ na Receita. Para corrigir, fale com o suporte do Witanis." : undefined}
               placeholder="Razão social" style={{ ...s.input, ...(razaoTravada ? { opacity: 0.75, cursor: "not-allowed" } : {}) }} />
-            {razaoTravada && <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>🔒 CNPJ e razão social seguem a Receita — para corrigir, fale com o suporte do QuotaFlow.</div>}
+            {razaoTravada && <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>🔒 CNPJ e razão social seguem a Receita — para corrigir, fale com o suporte do Witanis.</div>}
           </div>
         </div>
 
@@ -356,7 +356,7 @@ export default function TelaMeusDadosFornecedor({ C, s }) {
             recomendações do Canal Spot aqui no portal.
             <div style={{ marginTop: 6, color: C.text }}>
               ⭐ <b>Com o plano Pro</b>, você recebe por e-mail — antes dos concorrentes — as demandas que combinam com a sua empresa.
-              Para ativar, fale com o time QuotaFlow.
+              Para ativar, fale com o time Witanis.
             </div>
           </div>
         )}

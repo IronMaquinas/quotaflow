@@ -3,7 +3,7 @@
 --   tenants (+)       → inscricao_estadual, opcao_fiscal (cabeçalho "Identificação" do BID)
 --   perfil comercial  → quem vende: vê a seção 📈 Comercial (gestor e admin também veem)
 --   bid_modelos       → modelo do BID: seções de texto, colunas do item, condições comerciais.
---                       tenant_id NULL = BIBLIOTECA do QuotaFlow; a empresa importa uma cópia e adapta (versão nova = aviso).
+--                       tenant_id NULL = BIBLIOTECA do Witanis; a empresa importa uma cópia e adapta (versão nova = aviso).
 --   bids              → BID-AAAA-NNNN: cliente, responsável, fase do funil, itens agrupados por trecho, condições, validade.
 --   bid_versoes       → v1, v2… congeladas (o que mudou em cada uma + hash)
 --   bid_atividades    → linha do tempo do CRM: ligação, e-mail, reunião, nota, tarefa com data, eventos automáticos

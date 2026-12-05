@@ -52,7 +52,7 @@ async function mandar(para, assunto, html) {
 }
 const casca = (emp, corpo) => `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#111;font-size:14px;line-height:1.55">
   <div style="font-weight:700;font-size:15px;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:14px">${esc(emp.nome_fantasia || emp.razao_social || emp.nome || '')}</div>${corpo}
-  <div style="color:#888;font-size:11px;margin-top:24px">Enviado pelo QuotaFlow em nome de ${esc(emp.nome_fantasia || emp.razao_social || emp.nome || '')}.</div></div>`;
+  <div style="color:#888;font-size:11px;margin-top:24px">Enviado pelo Witanis em nome de ${esc(emp.nome_fantasia || emp.razao_social || emp.nome || '')}.</div></div>`;
 const botao = (url, txt) => `<p style="margin:20px 0"><a href="${url}" style="background:#2563eb;color:#fff;text-decoration:none;padding:11px 20px;border-radius:6px;font-weight:700">${esc(txt)}</a></p><p style="font-size:12px;color:#666">Se o botão não abrir, use este endereço: <a href="${url}" style="color:#2563eb;word-break:break-all">${esc(url)}</a></p>`; // 15c.1: o endereço também é link (o # não corta)
 
 // ─── checklist e revisão antes de enviar ────────────────────────────────────

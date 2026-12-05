@@ -2,7 +2,7 @@
 // 🔍 Inspeções de equipamento (pré-uso e rotina).
 //   🚚 Equipamentos — situação de cada um (⛔ bloqueado / última inspeção), inspecionar, liberar (evidência), modelo padrão
 //   📋 Inspeções   — histórico, detalhe com o desenho e as fotos, "🛠 Abrir OS" do item não OK, relatório (seguradora/cliente)
-//   🧩 Modelos     — importar da biblioteca do QuotaFlow, editar, criar
+//   🧩 Modelos     — importar da biblioteca do Witanis, editar, criar
 // Inspeções feitas sem internet ficam no aparelho e são enviadas sozinhas quando a conexão volta.
 // 14b.1: número INSP-AAAA-NNNN, tipo do modelo, "🔧 resolvido na hora", 🔗 links de inspeção de terceiros e o modo
 //   colaborador ("Minhas inspeções" na tela própria do colaborador — sem modelos, liberação nem OS).
@@ -246,7 +246,7 @@ export default function TelaInspecoes({ C, s, onAbrirOS, onIrParaOS, embutida = 
       {painel && aba === "modelos" && (
         <div>
           {editar && <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-            <button type="button" onClick={abrirBiblioteca} style={bt(C.accent)}>📚 Importar da biblioteca QuotaFlow</button>
+            <button type="button" onClick={abrirBiblioteca} style={bt(C.accent)}>📚 Importar da biblioteca Witanis</button>
             <button type="button" onClick={() => abrirEditor(null)} style={bt(C.accent, false)}>＋ Criar do zero</button>
           </div>}
           <div style={{ ...s.card, overflow: "hidden" }}>
@@ -254,7 +254,7 @@ export default function TelaInspecoes({ C, s, onAbrirOS, onIrParaOS, embutida = 
               <div key={m.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 14px", borderBottom: k < modelos.length - 1 ? `1px solid ${C.border}` : "none", flexWrap: "wrap" }}>
                 <div style={{ flex: "2 1 220px" }}><div style={{ fontWeight: 600, fontSize: 13 }}>{m.nome}{m.tipo && m.tipo !== "equipamento" && <span style={{ ...s.tag(C.violet || "#a855f7"), marginLeft: 6 }}>{tipoNome(m.tipo)}</span>}</div>
                   <div style={{ fontSize: 11, color: C.muted }}>{painel.categorias.find((c) => c.codigo === m.categoria)?.nome} · {painel.frequencias.find((c) => c.codigo === m.frequencia)?.nome} · {m.vistas_qtd ?? m.vistas?.length} vistas · {m.pontos_qtd ?? ""} pontos{m.origem_id ? " · da biblioteca" : ""}</div></div>
-                {m.versao_nova && editar && <button type="button" onClick={() => setConfirmar({ titulo: "Atualizar para a versão nova da biblioteca?", texto: "As mudanças que vocês fizeram neste modelo serão substituídas pela versão nova do QuotaFlow. Inspeções já feitas não mudam.", acao: async () => { await apiService.post(`/inspecoes/modelos/${m.id}/atualizar`); return "Modelo atualizado."; } })} style={bt(C.violet || "#a855f7")}>✨ Versão nova</button>}
+                {m.versao_nova && editar && <button type="button" onClick={() => setConfirmar({ titulo: "Atualizar para a versão nova da biblioteca?", texto: "As mudanças que vocês fizeram neste modelo serão substituídas pela versão nova do Witanis. Inspeções já feitas não mudam.", acao: async () => { await apiService.post(`/inspecoes/modelos/${m.id}/atualizar`); return "Modelo atualizado."; } })} style={bt(C.violet || "#a855f7")}>✨ Versão nova</button>}
                 {editar && <button type="button" onClick={() => abrirEditor(m)} style={bt(C.accent, false)}>Editar</button>}
                 {editar && <button type="button" onClick={() => setConfirmar({ titulo: `Desativar “${m.nome}”?`, texto: "Ele some da lista para novas inspeções. As inspeções já feitas continuam guardadas.", acao: async () => { await apiService.delete(`/inspecoes/modelos/${m.id}`); return "Modelo desativado."; } })} style={bt(C.danger, false)}>Desativar</button>}
               </div>
@@ -323,7 +323,7 @@ export default function TelaInspecoes({ C, s, onAbrirOS, onIrParaOS, embutida = 
         onSalvar={salvarModelo} onCancelar={() => setEditor(null)} />, () => {}, 1000)}
 
       {biblioteca && modal(<>
-        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>📚 Biblioteca de inspeções do QuotaFlow</div>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>📚 Biblioteca de inspeções do Witanis</div>
         <div style={{ fontSize: 12, color: C.muted, marginBottom: 12 }}>Importe e ajuste à sua frota (pontos, fotos, imagem do seu equipamento).</div>
         <input value={buscaBib} onChange={(e) => setBuscaBib(e.target.value)} placeholder="🔍 Buscar modelo (nome, descrição, ponto…)" style={{ ...s.input, marginBottom: 8 }} />
         {(() => { const f = biblioteca.filter((m) => !buscaBib.trim() || semAcento(`${m.nome} ${m.descricao || ""} ${(m.vistas || []).flatMap((v) => (v.pontos || []).map((p) => p.rotulo)).join(" ")}`).includes(semAcento(buscaBib.trim())));

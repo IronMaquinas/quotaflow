@@ -1,4 +1,4 @@
-// components/beta/Beta.jsx — etapa B1: 👋 BETA — assistente do QuotaFlow por texto (só consulta)
+// components/beta/Beta.jsx — etapa B1: 👋 BETA — assistente do Witanis por texto (só consulta)
 //   Botão flutuante no canto; abre a conversa. A conversa vive só nesta aba (não é guardada).
 //   Respostas com o selo "✓ números conferidos" ou o aviso do que não foi confirmado nos dados.
 // B4: 🎤 falar (navegador ou voz neural do servidor) e 🔊 ouvir as respostas — gestor/admin; o fornecedor nunca aparece
@@ -49,13 +49,13 @@ export default function Beta({ C, s, podeAbrir = () => true }) {
   };
   if (conversa) return <ModoConversa C={C} voz={voz} onFechar={() => setConversa(false)} />;
   if (!aberta) return (
-    <button type="button" onClick={() => setAberta(true)} title="Converse com a Beta, a assistente do QuotaFlow"
+    <button type="button" onClick={() => setAberta(true)} title="Converse com a Beta, a assistente do Witanis"
       style={{ position: "fixed", right: cel ? 12 : 22, bottom: cel ? ALTURA_BARRA + 12 : 22, zIndex: 150, background: `linear-gradient(135deg, ${C.accent}, #8b5cf6)`, color: "#fff", border: "none", borderRadius: 28, padding: "12px 18px", fontSize: 14, fontWeight: 700, cursor: "pointer", boxShadow: "0 8px 24px rgba(0,0,0,.4)", ...(cel ? { padding: 0, width: 48, height: 48, borderRadius: 24, fontSize: 20 } : {}) }} aria-label="Beta">{cel ? "👋" : "👋 Beta"}</button>);
   return (
     <div style={{ position: "fixed", right: cel ? 8 : 18, bottom: cel ? ALTURA_BARRA + 8 : 18, zIndex: 950, width: cel ? "calc(100vw - 16px)" : "min(400px, calc(100vw - 36px))", height: cel ? `calc(100vh - ${ALTURA_BARRA + 64}px)` : "min(560px, calc(100vh - 36px))", display: "flex", flexDirection: "column", ...s.card, padding: 0, overflow: "hidden", boxShadow: "0 12px 40px rgba(0,0,0,.5)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", background: `linear-gradient(135deg, ${C.accent}33, #8b5cf633)`, borderBottom: `1px solid ${C.border}` }}>
         <span style={{ fontSize: 22 }}>👋</span>
-        <div style={{ flex: 1 }}><div style={{ fontWeight: 700 }}>Beta</div><div style={{ fontSize: 11.5, color: C.textSub }}>assistente do QuotaFlow · consulta os dados da sua empresa</div></div>
+        <div style={{ flex: 1 }}><div style={{ fontWeight: 700 }}>Beta</div><div style={{ fontSize: 11.5, color: C.textSub }}>assistente do Witanis · consulta os dados da sua empresa</div></div>
         {temConversa && <button type="button" onClick={() => { V.pararFala(); mic.current?.parar(); V.desbloquearAudio(); setConversa(true); }} title="Modo Conversa — mãos livres (para quem está dirigindo)" style={{ background: `${C.accent}22`, border: `1px solid ${C.accent}66`, color: C.text, borderRadius: 16, padding: "4px 10px", fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>🚗 Conversa</button>}
         {temFala && <button type="button" onClick={() => { const v = !fala; setFala(v); V.gravarPref(v); if (!v) V.pararFala(); }} title={fala ? "Beta fala as respostas — toque para silenciar" : "Ouvir as respostas da Beta"} aria-label="Voz das respostas" style={{ background: "none", border: "none", fontSize: 17, cursor: "pointer", opacity: fala ? 1 : 0.55 }}>{fala ? "🔊" : "🔇"}</button>}
         <button type="button" onClick={() => setAberta(false)} aria-label="Fechar" style={{ background: "none", border: "none", color: C.textSub, fontSize: 20, cursor: "pointer" }}>×</button>

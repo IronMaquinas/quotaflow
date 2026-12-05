@@ -57,7 +57,7 @@ export function htmlRelatorioInspecao(R) {
     ${R.defeitos.length ? `<h2 class="quebra">Evidências dos defeitos</h2>${evid}` : ""}
     ${reparos ? `<div class="quebra"></div>${reparos}` : ""}
     ${assinaturas}
-    <div class="p" style="margin-top:14px">Gerado em ${quandoBR(R.gerado_em)} pelo QuotaFlow. As fotos levam o cartão de registro gravado na imagem; o código SHA-256 confere que o arquivo não foi alterado.</div>
+    <div class="p" style="margin-top:14px">Gerado em ${quandoBR(R.gerado_em)} pelo Witanis. As fotos levam o cartão de registro gravado na imagem; o código SHA-256 confere que o arquivo não foi alterado.</div>
   </body></html>`;
 }
 

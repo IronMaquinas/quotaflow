@@ -1,4 +1,4 @@
-// services/beta.js — etapa B1: 👋 BETA — a assistente do QuotaFlow (por texto, só CONSULTA)
+// services/beta.js — etapa B1: 👋 BETA — a assistente do Witanis (por texto, só CONSULTA)
 //   "Oi Beta, como está minha empresa hoje?" — responde com os dados da própria empresa, logada como a pessoa:
 //   o contexto é montado pelo servidor (Sala de Controle + metas + valor gerado), sempre do tenant da sessão — nada de outro cliente.
 //   Toda resposta passa pela 🛡 conferência de números. Limite diário por pessoa (IA_LIMITE_BETA_DIA, padrão 20).
@@ -13,12 +13,12 @@ const BC = require('./betaConsultas');
 const BA = require('./betaAcoes'); // B3: ações com confirmação
 
 const LIMITE = () => Math.max(1, Number(process.env.IA_LIMITE_BETA_DIA) || 20);
-const SISTEMA = `Você é a Beta, assistente do QuotaFlow (sistema de gestão de transportadoras e locadoras), conversando em português do Brasil com uma pessoa da empresa.
+const SISTEMA = `Você é a Beta, assistente do Witanis (sistema de gestão de transportadoras e locadoras), conversando em português do Brasil com uma pessoa da empresa.
 Responda de forma curta e direta (até 5 frases, sem títulos), no tom de uma colega que conhece a operação.
 Use SOMENTE os dados do JSON "dados da empresa". Nunca invente números, nomes, códigos, datas ou causas.
 Se a pergunta pedir algo que não está nos dados, diga com naturalidade que ainda não consegue ver isso por aqui e indique a tela do sistema onde a pessoa encontra.
 Você só consulta: não cria, altera nem agenda nada (ainda). Se pedirem uma ação, explique que por enquanto só consulta e diga onde fazer.
-Se perguntarem qual inteligência artificial você é, responda apenas que é a Beta, assistente do QuotaFlow.`;
+Se perguntarem qual inteligência artificial você é, responda apenas que é a Beta, assistente do Witanis.`;
 
 async function q(p) { const { data, error } = await p; if (error) throw new Error(error.message); return data || []; }
 const hojeBR = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
@@ -112,7 +112,7 @@ const FALADO = '\n\nIMPORTANTE: a resposta será FALADA para quem está dirigind
 
 const restam = async (sb, tenantId, userId) => Math.max(0, LIMITE() - (await usoHoje(sb, tenantId, userId)));
 
-const ROTEADOR = `Você classifica perguntas para a Beta, assistente do QuotaFlow. Responda SOMENTE um JSON numa linha, sem texto em volta:
+const ROTEADOR = `Você classifica perguntas para a Beta, assistente do Witanis. Responda SOMENTE um JSON numa linha, sem texto em volta:
 {"consulta":"<nome>","args":{...}}  ou  {"consulta":null}
 Escolha a consulta da lista que responde à ÚLTIMA mensagem da Pessoa (use a conversa para completar: se a Beta perguntou "qual delas?" e a Pessoa respondeu um nome, repita a consulta anterior com o nome completo).
 Copie nomes, placas e números exatamente como a Pessoa escreveu (sem inventar). Não preencha argumento que a Pessoa não disse.

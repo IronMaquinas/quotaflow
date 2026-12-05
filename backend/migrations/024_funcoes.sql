@@ -1,7 +1,7 @@
 -- 024_funcoes.sql — etapa 12d.0: funções (cargos) com descritivo e documentos exigidos
 -- Idempotente (pode rodar 2×). Rodar no SQL Editor do Supabase, depois da 023.
 --
---   funcoes                 → tenant_id NULL = BIBLIOTECA do QuotaFlow (todos os tenants veem e importam;
+--   funcoes                 → tenant_id NULL = BIBLIOTECA do Witanis (todos os tenants veem e importam;
 --                             mantida pelo Console da Plataforma). tenant_id preenchido = função da empresa
 --                             (cópia importada ou criada do zero). Importar COPIA: o tenant adapta à vontade.
 --                             origem_id/origem_versao = de qual modelo veio e em qual versão (aviso "versão nova").

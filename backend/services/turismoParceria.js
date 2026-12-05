@@ -48,7 +48,7 @@ async function convidar(sb, tenantId, quem, onibusId, b = {}) {
   const email = String(b.email || '').trim().toLowerCase(); if (!EMAIL.test(email)) return { status: 400, erro: 'Informe um e-mail válido da empresa de ônibus.' };
   const ag = await tenant(sb, tenantId); if (dig(ag?.cnpj) === cnpj) return { status: 400, erro: 'Esse CNPJ é da sua própria empresa — ônibus próprio não precisa de convite.' };
   const ex = await tenantPorCnpj(sb, cnpj);
-  if (ex?.aprovacao_status === 'recusado') return { status: 409, erro: 'Essa empresa não pode receber convites no QuotaFlow. Fale com o suporte.' };
+  if (ex?.aprovacao_status === 'recusado') return { status: 409, erro: 'Essa empresa não pode receber convites no Witanis. Fale com o suporte.' };
   const atuais = await q(sb.from('viagem_parcerias').select('*').eq('tenant_id', tenantId).eq('onibus_id', o.id));
   if (atuais.some((p) => p.status === 'ativo')) return { status: 409, erro: 'Este ônibus já tem empresa parceira. Remova antes de convidar outra.' };
   const agora = new Date().toISOString();
@@ -61,7 +61,7 @@ async function convidar(sb, tenantId, quem, onibusId, b = {}) {
     <h2 style="margin:0 0 8px">🤝 Convite para a viagem ${esc(v.nome || v.destino)}</h2>
     <p><b>${esc(nomeEmp(ag))}</b> convidou a sua empresa (CNPJ ${esc(fmtCnpj(cnpj))}) para operar o <b>${esc(nomeOnibus(o))}</b>:</p>
     <p style="background:#f1f5f9;border-radius:8px;padding:10px 12px">${esc(v.origem || '')} → ${esc(v.destino || '')}<br>Saída ${esc(dataBR(v.saida_em))}${v.retorno_em ? ` · Retorno ${esc(dataBR(v.retorno_em))}` : ''}</p>
-    <p>No QuotaFlow você vê a lista de passageiros do seu ônibus, faz o embarque pelo QR do crachá, imprime a relação de passageiros da ANTT e preenche veículo, motoristas e documentos — sem planilha e sem WhatsApp.</p>
+    <p>No Witanis você vê a lista de passageiros do seu ônibus, faz o embarque pelo QR do crachá, imprime a relação de passageiros da ANTT e preenche veículo, motoristas e documentos — sem planilha e sem WhatsApp.</p>
     <p><a href="${esc(link)}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Ver o convite</a></p>
     <p style="color:#64748b;font-size:12px">${ex ? 'Sua empresa já tem conta: o convite também aparece em 🚌 Viagens e embarque.' : 'É gratuito para a empresa de ônibus.'} Se não esperava este e-mail, ignore.</p></div>`;
   let falha = null; try { await enviarEmail(email, `🤝 Convite: viagem ${v.nome || v.destino} — ${nomeEmp(ag)}`, html); } catch (e) { falha = `O e-mail não foi enviado (${e?.message || 'falha'}). Copie o link e mande por outro canal.`; }
@@ -102,7 +102,7 @@ async function convitePublico(sb, token) {
 async function criarConta(sb, token, b = {}) {
   const a = await porToken(sb, token); if (!a) return { status: 404, erro: 'Convite inválido, encerrado ou substituído — peça um novo à agência.' };
   if (a.p.status !== 'convidado') return { status: 409, erro: 'Este convite já foi aceito. Entre com a sua conta.' };
-  if (await tenantPorCnpj(sb, a.p.cnpj)) return { status: 409, erro: 'Sua empresa já tem conta no QuotaFlow — entre com ela e aceite em 🚌 Viagens e embarque.' };
+  if (await tenantPorCnpj(sb, a.p.cnpj)) return { status: 409, erro: 'Sua empresa já tem conta no Witanis — entre com ela e aceite em 🚌 Viagens e embarque.' };
   const senha = String(b.senha || ''); if (senha.length < 6) return { status: 400, erro: 'A senha deve ter ao menos 6 caracteres.' };
   if (b.aceite_termos !== true) return { status: 400, erro: 'Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.' }; // L1
   const email = String(b.email || a.p.email || '').trim().toLowerCase();

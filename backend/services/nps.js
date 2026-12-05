@@ -6,7 +6,7 @@
 //   • Entrada "satisfação do cliente" da Análise Crítica (ISO 9001, 9.3) e do S do ESG.
 //   N1.1: MODELOS por empresa (⚙ Modelos): perguntas extras (estrelas 1–5, sim/não, escolha, texto) e itens de pontos 👍 "o que foi bem"
 //   / 👎 "o que pode melhorar" (liga/desliga). A pergunta 0–10 é fixa (o NPS continua comparável). A pesquisa guarda uma CÓPIA do modelo
-//   no envio (config) — editar o modelo não muda as já enviadas. "Padrão QuotaFlow" = modelo virtual (sem linha no banco).
+//   no envio (config) — editar o modelo não muda as já enviadas. "Padrão Witanis" = modelo virtual (sem linha no banco).
 //   Leitura: cada abertura do link conta (aberturas, ultima_abertura_em); 1ª = aberta_em → "👁 lida".
 const crypto = require('crypto');
 async function q(p) { const { data, error } = await p; if (error) throw new Error(error.message); return data || []; }
@@ -19,7 +19,7 @@ const DIAS = 60;
 const MOTIVOS = { prazo: 'Prazo / pontualidade', atendimento: 'Atendimento / comunicação', qualidade: 'Qualidade do serviço', equipamento: 'Equipamento / veículo', seguranca: 'Segurança', preco: 'Preço', documentacao: 'Documentação' };
 const TIPOS = { estrelas: 'Nota de 1 a 5 estrelas', sim_nao: 'Sim ou não', escolha: 'Múltipla escolha', texto: 'Texto livre' };
 const ITENS_PADRAO = Object.entries(MOTIVOS).map(([chave, nome]) => ({ chave, nome }));
-const PADRAO = { id: null, nome: 'Padrão QuotaFlow', descricao: 'Nota 0–10, pontos positivos e negativos e comentário.', padrao: true, pontos: true, itens_pontos: ITENS_PADRAO, perguntas: [], virtual: true };
+const PADRAO = { id: null, nome: 'Padrão Witanis', descricao: 'Nota 0–10, pontos positivos e negativos e comentário.', padrao: true, pontos: true, itens_pontos: ITENS_PADRAO, perguntas: [], virtual: true };
 const slug = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
 const semTabela = (m) => /nps_modelos|config|respostas|pontos_|aberturas|modelo_id|does not exist|schema cache|column/.test(String(m || ''));
 function limparModelo(d = {}) {
@@ -48,7 +48,7 @@ async function salvarModelo(sb, tenantId, id, d = {}) {
   const x = await q(sb.from('nps_modelos').insert([{ tenant_id: tenantId, ...r.linha, padrao: false, ativo: true, criado_em: agora, atualizado_em: agora }]).select()); return { modelo: x[0] };
 }
 async function excluirModelo(sb, tenantId, id) { await q(sb.from('nps_modelos').update({ ativo: false, padrao: false }).eq('tenant_id', tenantId).eq('id', id).select()); return { ok: true }; }
-/** id null/'padrao' = volta para o Padrão QuotaFlow */
+/** id null/'padrao' = volta para o Padrão Witanis */
 async function definirPadrao(sb, tenantId, id) {
   const l = (await modelos(sb, tenantId)).filter((m) => !m.virtual);
   for (const m of l.filter((x) => x.padrao && String(x.id) !== String(id))) await q(sb.from('nps_modelos').update({ padrao: false }).eq('tenant_id', tenantId).eq('id', m.id).select());
@@ -76,7 +76,7 @@ function html(emp, p) {
   <p>Concluímos ${p.origem_ref ? `o serviço <b>${esc(p.origem_ref)}</b>` : 'um serviço para vocês'}. Leva 30 segundos: <b>de 0 a 10, quanto você recomendaria a ${esc(n)} a um colega ou parceiro?</b></p>
   <div style="margin:16px 0">${notas}</div>
   <p style="font-size:12px;color:#666">0 = nada provável · 10 = com certeza. Se os números não abrirem, use: <a href="${url}" style="color:#2563eb;word-break:break-all">${esc(url)}</a></p>
-  <div style="color:#888;font-size:11px;margin-top:24px">Enviado pelo QuotaFlow em nome de ${esc(n)}.</div></div>`;
+  <div style="color:#888;font-size:11px;margin-top:24px">Enviado pelo Witanis em nome de ${esc(n)}.</div></div>`;
 }
 async function mandar(sb, tenantId, p) {
   if (!p.email || !EMAIL.test(p.email)) return 'Sem e-mail do contato — copie o link e mande por WhatsApp ou outro canal.';
@@ -141,7 +141,7 @@ async function painel(sb, tenantId, { de, ate } = {}) {
   // N1.1: perguntas extras — agrupadas por modelo + pergunta
   const pergs = new Map();
   for (const p of resp) for (const pg of configDe(p).perguntas || []) {
-    const k = `${p.modelo_nome || 'Padrão QuotaFlow'}|${pg.id}|${pg.texto}`; const x = pergs.get(k) || { modelo: p.modelo_nome || 'Padrão QuotaFlow', id: pg.id, texto: pg.texto, tipo: pg.tipo, opcoes: pg.opcoes || [], respostas: 0, soma: 0, sim: 0, contagem: {}, textos: [] };
+    const k = `${p.modelo_nome || 'Padrão Witanis'}|${pg.id}|${pg.texto}`; const x = pergs.get(k) || { modelo: p.modelo_nome || 'Padrão Witanis', id: pg.id, texto: pg.texto, tipo: pg.tipo, opcoes: pg.opcoes || [], respostas: 0, soma: 0, sim: 0, contagem: {}, textos: [] };
     const v = (p.respostas || {})[pg.id]; if (v == null) { pergs.set(k, x); continue; } x.respostas++;
     if (pg.tipo === 'estrelas') x.soma += Number(v) || 0; else if (pg.tipo === 'sim_nao') { if (v === 'sim') x.sim++; } else if (pg.tipo === 'escolha') for (const o of Array.isArray(v) ? v : [v]) x.contagem[o] = (x.contagem[o] || 0) + 1; else if (x.textos.length < 8) x.textos.push({ texto: v, cliente: p.cliente_nome, nota: p.nota });
     pergs.set(k, x);

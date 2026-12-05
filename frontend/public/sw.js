@@ -1,4 +1,4 @@
-// sw.js — etapa M4: 📲 QuotaFlow instalável (PWA). Service worker SIMPLES e seguro:
+// sw.js — etapa M4: 📲 Witanis instalável (PWA). Service worker SIMPLES e seguro:
 //   • NUNCA guarda a API (/api) nem nada de outro domínio — dado sempre vem fresco do servidor
 //   • arquivos com hash do build (/assets/…) → guardados (abrem rápido); o resto → rede primeiro, cópia só se cair a rede
 //   • página: rede primeiro; sem rede, abre a última versão guardada (o app mostra o aviso de sem conexão nas chamadas)

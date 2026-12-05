@@ -1275,9 +1275,9 @@ router.post('/meus-pedidos/:ordemVendaId/anexar-nfe', fornecedorMiddleware, asyn
               ? '✅ <strong style="color:#10b981;">Validação 100% OK.</strong> Pedido pronto para recebimento.'
               : `⚠️ <strong style="color:#f59e0b;">${totalDiv} divergência(s) detectada(s).</strong> Revise antes do recebimento.`}
           </p>
-          <p>Abra o QuotaFlow → Recebimento para conferir os detalhes.</p>
+          <p>Abra o Witanis → Recebimento para conferir os detalhes.</p>
           <hr/>
-          <p><small>Mensagem automática do QuotaFlow.</small></p>
+          <p><small>Mensagem automática do Witanis.</small></p>
         `;
 
         await enviarEmailCotacao(comprador.email, assunto, corpo);
@@ -1412,7 +1412,7 @@ router.put('/me', fornecedorMiddleware, async (req, res) => {
     if (razao_social !== undefined) {
       const atualRS = String(fornecedorAtual.razao_social || '').trim();
       if (!atualRS) dadosEmpresa.razao_social = razao_social;
-      else if (String(razao_social || '').trim() !== atualRS) return res.status(409).json({ erro: 'A razão social segue o CNPJ na Receita e não é alterada por aqui. Para corrigir, fale com o suporte do QuotaFlow.' });
+      else if (String(razao_social || '').trim() !== atualRS) return res.status(409).json({ erro: 'A razão social segue o CNPJ na Receita e não é alterada por aqui. Para corrigir, fale com o suporte do Witanis.' });
     }
     if (endereco !== undefined) dadosEmpresa.endereco = endereco;
     if (cidade !== undefined) dadosEmpresa.cidade = cidade;
